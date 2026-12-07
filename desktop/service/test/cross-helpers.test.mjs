@@ -66,7 +66,10 @@ test('cross helpers run on their opener\'s cards: images, failures, the limit an
   } finally { if (previous === undefined) delete process.env.CODEX_HOME; else process.env.CODEX_HOME = previous; }
 });
 
-test('a stopped helper stays stopped, never starts after its opener closed, and its result outlives a restart', async () => {
+test('a stopped helper stays stopped, never starts after its opener closed, and its result outlives a restart', { timeout: 10000 }, async t => {
+  // The production timer is unref'ed so it cannot keep a stopped service alive.
+  const keepAlive = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(keepAlive));
   const session = { id: 'chat-1', name: 'Mescid', agent: 'claude', cwd: root, helpers: [] };
   const sessions = { items: new Map([[session.id, session]]), helperEvent: (target, event) => applyHelper(target, event) };
   await mkdir(path.join(root, '.cache'), { recursive: true });

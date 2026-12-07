@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -42,7 +42,8 @@ test('prose preserves standalone paths with spaces, quoted paths, file URIs and 
 });
 
 test('document links use the source document folder; missing files and foreign document URLs fail', async t => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'atolye-link-target-'));
+  // Windows may spell the temporary folder with its short name. Resolve it before comparing paths.
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'atolye-link-target-')));
   t.after(() => rm(root, { recursive: true, force: true }));
   const folder = path.join(root, 'Belgeler'); await mkdir(folder);
   const source = path.join(folder, 'rapor.md'), note = path.join(folder, 'notlar.md'), blend = path.join(root, 'Çocuk modeli.blend');

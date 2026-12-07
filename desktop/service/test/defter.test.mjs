@@ -109,7 +109,16 @@ test('trees are written once, then left alone while nothing changes', async () =
   assert.doesNotMatch(map, /Library/);
 });
 
-test('Git: status of a project, a first commit with a fitting .gitignore, and no nested repositories', async () => {
+test('Git: status of a project, a first commit with a fitting .gitignore, and no nested repositories', async t => {
+  const identity = {
+    GIT_AUTHOR_NAME: 'Studio Test', GIT_AUTHOR_EMAIL: 'studio-test@example.test',
+    GIT_COMMITTER_NAME: 'Studio Test', GIT_COMMITTER_EMAIL: 'studio-test@example.test',
+  };
+  for (const [key, value] of Object.entries(identity)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+  }
   const dir = await unityProject(await outside());
   assert.deepEqual(await gitStatus(dir), { repo: false, parent: null });
   assert.deepEqual(await unityChecks(dir), []);

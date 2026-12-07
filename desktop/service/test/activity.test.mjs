@@ -319,7 +319,10 @@ test('a toast says the state first and one plain sentence, never Markdown or fil
   assert.equal(attentionToast('Mescid', { ask: 'question', question: 'Hangi renk?' }).body, 'Hangi renk?');
 });
 
-test('toasts arriving together become one: a chat keeps its newest, several chats a summary', async () => {
+test('toasts arriving together become one: a chat keeps its newest, several chats a summary', { timeout: 10000 }, async t => {
+  // The production timer is unref'ed so it cannot keep a stopped service alive.
+  const keepAlive = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(keepAlive));
   const runs = [], toasts = new Toasts({ links: true, mergeMs: 20, run: async text => { runs.push(text); } });
   const a = answerToast('Mescid', 'Hazır.'), b = attentionToast('Arazi', { ask: 'approval', tool: 'Bash' });
   await Promise.all([toasts.show({ ...b, chat: 'mescid' }), toasts.show({ ...a, chat: 'mescid' })]);
@@ -337,7 +340,10 @@ test('toasts arriving together become one: a chat keeps its newest, several chat
   assert.equal(summaryToast([a, { ...a, name: 'Kitap' }]).title, '✅ 2 sohbet bitti');
 });
 
-test('a toast that could not be shown is not counted as shown: it pops up again, and news waits while three are on their way', async () => {
+test('a toast that could not be shown is not counted as shown: it pops up again, and news waits while three are on their way', { timeout: 10000 }, async t => {
+  // The production timer is unref'ed so it cannot keep a stopped service alive.
+  const keepAlive = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(keepAlive));
   let fail = true, block = null;
   const runs = [], toasts = new Toasts({ links: true, mergeMs: 10, run: async text => { if (block) await block; runs.push(text); if (fail) throw new Error('gösterilemedi'); } });
   const a = { ...answerToast('Mescid', 'Hazır.'), chat: 'mescid' };
