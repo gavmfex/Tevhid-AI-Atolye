@@ -13,6 +13,23 @@ Kurulum dosyalarında yayıncı imzası ve macOS için Apple noter onayı bulunm
 
 İlk kurulum Belgeler klasöründe boş bir çalışma alanı oluşturur. Bağlantılar ekranından kendi hesabınızı bağlayabilir ve projelerinizi ekleyebilirsiniz. Güncellemeler mevcut çalışma alanını kullanır.
 
-## Kaynaktan derleme
+## Kaynaktan derleme ve geliştirme
 
-Node.js 22, Git ve Rust gerekir. Windows'ta MSVC ve WebView2, macOS'ta Xcode Command Line Tools gerekir. Uygun işletim sisteminde `npm ci` ve `npm run desktop:build` komutlarını çalıştırın.
+Git, Node.js 22.20 veya daha yeni bir sürüm ve güncel kararlı Rust gerekir. Masaüstü paketleri için Windows x64'te MSVC C++ Build Tools ve WebView2, macOS'ta Xcode Command Line Tools kullanın. [Tauri sistem gereksinimleri](https://v2.tauri.app/start/prerequisites/)
+
+```sh
+git clone https://github.com/gavmfex/Tevhid-AI-Studyo.git
+cd Tevhid-AI-Studyo
+npm ci
+npm --prefix desktop/service ci
+npm run build
+npm run desktop:service
+```
+
+Tarayıcıda servisin yazdırdığı yerel çalışma alanı adresini açın. Kaynakları değiştirdikten sonra arayüzü yeniden derlemek için `npm run build` kullanın. Testleri `npm test` ve `npm run test:template` ile çalıştırın.
+
+Kurulum paketi oluşturmak için Windows x64'te `npm run desktop:build -- --bundles nsis`, macOS'ta `npm run desktop:build -- --bundles app,dmg` komutunu kendi işletim sisteminizde çalıştırın.
+
+## Lisans
+
+Stüdyo [MIT lisansı](LICENSE) ile sunulur. Üçüncü taraf bileşenleri için [lisans bildirimlerine](THIRD_PARTY_NOTICES.md) bakın.

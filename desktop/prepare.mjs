@@ -61,6 +61,7 @@ try { license = await readFile(nodeLicense); } catch {
   license = await response.text();
 }
 await writeFile(path.join(runtime, 'NODE-LICENSE.txt'), license);
+await copyFile('LICENSE', path.join(runtime, 'LICENSE'));
 await copyFile('THIRD_PARTY_NOTICES.md', path.join(runtime, 'THIRD_PARTY_NOTICES.md'));
 if (windows) await copyFile('src-tauri/TAURI-LICENSE.txt', path.join(runtime, 'TAURI-LICENSE.txt'));
 // What the installed Workshop compares with the GitHub releases to offer an update (desktop/service/updates.mjs).

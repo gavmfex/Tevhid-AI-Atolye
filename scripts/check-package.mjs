@@ -40,6 +40,7 @@ assert.equal(path.basename(binary), windows ? 'tevhid-atolyesi.exe' : 'tevhid-at
 for (const name of ['NODE-LICENSE.txt', 'THIRD_PARTY_NOTICES.md']) {
   assert.ok((await readFile(path.join(runtime, name))).length > 0);
 }
+assert.deepEqual(await readFile(path.join(runtime, 'LICENSE')), await readFile('LICENSE'));
 const packagedFiles = await readdir(runtime, { recursive: true, withFileTypes: true });
 for (const item of packagedFiles) {
   const name = path.relative(runtime, path.join(item.parentPath, item.name)).replaceAll('\\', '/');
