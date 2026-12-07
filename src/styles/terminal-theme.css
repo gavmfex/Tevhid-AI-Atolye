@@ -1,0 +1,47 @@
+/* Terminal is a visual theme of the existing GUI. Keep semantic controls,
+   routing, Markdown, attachments, permission prompts and media viewers intact. */
+:root[data-engine][data-reading][data-palette='terminal'] .desktop-root { font-size: 13px; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.content, .agent-chat, .chat-context, .topbar, .chat-tabs-row, .chats-header, .chat-pane, .workspace-settings) { background: var(--page); box-shadow: none; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.home-title, .desk-title, .settings-title, .agent-markdown h1, .agent-markdown h2, .agent-markdown h3) { font-family: var(--font-body); color: var(--terminal-led); background: none; -webkit-text-fill-color: currentColor; letter-spacing: 0; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.home-title, .desk-title)::before { content: '>_ '; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.chat-tab, .side-chat, .workspace-settings, .mak-card, .today-group, .chat-image, .agent-tool, .agent-permission, .agent-bubble, .agent-markdown pre, .agent-markdown code, .agent-user-markdown pre, .agent-user-markdown code, .ws-row, .desk-primary, .desk-secondary, .ac-box, .ac-send) { border-radius: 2px; box-shadow: none; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.side-chat.selected, .ws-row.active, .ws-row[aria-current='page']) { background: var(--accent-tint); color: var(--accent); box-shadow: inset 2px 0 var(--accent); }
+:root[data-engine][data-reading][data-palette='terminal'] .chat-tab.selected { background: var(--accent-tint); border-color: var(--line); border-bottom: 1px solid var(--accent); color: var(--accent) !important; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.chat-tab.selected, .agent-markdown h1, .agent-markdown h2, .agent-markdown h3, .agent-label) { text-shadow: 0 0 12px color-mix(in srgb, var(--terminal-led) 25%, transparent); }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-messages { padding: 24px clamp(16px, 3vw, 38px) 16px; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-row { margin-bottom: 24px; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-row.user { align-items: flex-start; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-row.assistant { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root[data-engine][data-reading][data-palette='terminal'][data-chat-card] .agent-row.assistant { padding: 16px 18px; border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 2px; background: var(--card); }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.agent-markdown, .agent-user-markdown) { font-size: 14px; line-height: 1.75; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-label { font-family: var(--font-body); color: var(--accent); }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-label::before { content: '> '; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-bubble { padding: 4px 0 4px 14px; background: transparent; border: 0; border-left: 2px solid var(--line-strong); font-family: var(--font-body); }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-markdown :is(h1, h2, h3) { font-size: 15px; line-height: 1.5; margin: 16px 0 8px; }
+:root[data-engine][data-reading][data-palette='terminal'] :is(.agent-markdown, .agent-user-markdown) a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-markdown blockquote { background: transparent; border-radius: 0; border-color: var(--line-strong); }
+:root[data-engine][data-reading][data-palette='terminal'] .agent-tool { border: 0; border-block: 1px dashed var(--line); background: transparent; border-radius: 0; }
+:root[data-engine][data-reading][data-palette='terminal'] .ac-box { padding: 8px 10px; border-color: var(--line-strong); background: var(--page); border-radius: 2px; box-shadow: none; }
+:root[data-engine][data-reading][data-palette='terminal'] .ac-box:focus-within { border-color: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--terminal-led) 8%, transparent); }
+:root[data-engine][data-reading][data-palette='terminal'] .ac-input-row::before { content: '>'; padding: 12px 4px 0 2px; color: var(--accent); font: 14px var(--font-mono); }
+:root[data-engine][data-reading][data-palette='terminal'] .ac-input-row textarea { font-family: var(--font-body); font-size: 14px; background: transparent; }
+:root[data-engine][data-reading][data-palette='terminal'] .ac-send:not(:disabled):not(.stop) { color: var(--accent); border: 1px solid var(--accent); background: var(--accent-tint); box-shadow: none; }
+:root[data-engine][data-reading][data-palette='terminal'] .chat-signature-mark { border-radius: 0; font-family: var(--font-body); }
+:root[data-engine][data-reading][data-palette='terminal'] .chat-pane[data-chat-signature] .ac-box:focus-within { border-color: var(--accent); }
+/* These only style the theme selector, so LED choices also look right when
+   switching themes. Names and a checkmark make selection independent of colour. */
+.terminal-led-settings { margin: 22px 0; }
+.terminal-led-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.terminal-led-picker button { display: flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--card); color: var(--ink); cursor: pointer; font: 12px var(--font-body); }
+.terminal-led-picker button > i { width: 9px; height: 9px; flex: none; background: var(--led-color); box-shadow: 0 0 10px color-mix(in srgb, var(--led-color) 65%, transparent); }
+.terminal-led-picker button > b { margin-left: auto; color: var(--led-color); min-width: 1ch; }
+.terminal-led-picker button[aria-checked='true'] { color: var(--led-color); border-color: var(--led-color); background: color-mix(in srgb, var(--led-color) 8%, var(--page)); }
+.terminal-led-picker button:hover { border-color: var(--led-color); }
+.terminal-led-picker button:focus-visible { outline: 2px solid var(--led-color); outline-offset: 3px; }
+.reading-theme-card[data-preview='terminal'] :is(.reading-theme-preview, .reading-theme-sheet, .reading-theme-content em) { border-radius: 2px; }
+.reading-theme-card[data-preview='terminal'] .reading-theme-preview { font-family: 'Cascadia Mono', Consolas, monospace; }
+.reading-theme-card[data-preview='terminal'] .reading-theme-content b { font-family: inherit; font-size: 10px; }
+.reading-theme-card[data-preview='terminal'] .reading-theme-content em { background: transparent; color: var(--preview-accent); border: 1px solid var(--preview-accent); }
+@media (max-width: 620px) { .terminal-led-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { :root[data-engine][data-reading][data-palette='terminal'] :is(.chat-tab, .agent-markdown h1, .agent-markdown h2, .agent-markdown h3, .agent-label, .ac-box), .terminal-led-picker button > i { text-shadow: none; box-shadow: none; } }
+:root[data-light='1'][data-palette='terminal'] :is(.chat-tab, .agent-markdown h1, .agent-markdown h2, .agent-markdown h3, .agent-label, .ac-box), :root[data-light='1'] .terminal-led-picker button > i { text-shadow: none; box-shadow: none; }

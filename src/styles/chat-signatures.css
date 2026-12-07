@@ -1,0 +1,22 @@
+/* Optional agent signatures. These never replace the Workshop palette, surfaces,
+   text or status colours; every rule stays inside its own conversation pane. */
+:root .chat-pane[data-chat-signature='claude'] { --signature-base: #c97551; --signature-shape: 999px; }
+:root .chat-pane[data-chat-signature='codex'] { --signature-base: #338b9c; --signature-shape: 2px; }
+:root .chat-pane[data-chat-signature='kimi'] { --signature-base: #9270c0; --signature-shape: 6px; }
+:root .chat-pane[data-chat-signature] {
+  --signature-ink: color-mix(in oklab, var(--signature-base) 45%, var(--ink));
+  --signature-edge: color-mix(in oklab, var(--signature-base) 55%, var(--line-strong));
+  --signature-wash: color-mix(in srgb, var(--signature-base) 8%, var(--card));
+}
+.chat-signature-mark { display: flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 28px; padding: 5px 18px; border-bottom: 1px solid var(--signature-edge); background: var(--signature-wash); color: var(--signature-ink); font: 600 11px/1.4 var(--font-body); }
+.chat-signature-mark > svg { flex: none; }
+.chat-signature-mark > i { margin-left: auto; width: 28px; height: 3px; border-radius: var(--signature-shape); background: var(--signature-ink); opacity: .8; }
+[data-chat-signature='claude'] > .chat-signature-mark > i { width: 24px; height: 6px; background: radial-gradient(circle, var(--signature-ink) 2px, transparent 2.5px) 0 0 / 8px 6px; }
+[data-chat-signature='codex'] > .chat-signature-mark > i { height: 7px; border-radius: 0; background: linear-gradient(var(--signature-ink), var(--signature-ink)) top / 100% 2px no-repeat, linear-gradient(var(--signature-ink), var(--signature-ink)) bottom / 65% 2px no-repeat; }
+/* Only the card chat style frames an answer; in the flow style a lone left edge would cut into the text. */
+:root[data-chat-card] .chat-pane[data-chat-signature] .agent-row.assistant { border-left: 2px solid var(--signature-edge); }
+:root .chat-pane[data-chat-signature] .agent-bubble { border-color: var(--signature-edge); }
+:root .chat-pane[data-chat-signature] .ac-box { border-color: var(--signature-edge); }
+:root .chat-pane[data-chat-signature] .ac-box:focus-within { border-color: var(--signature-ink); }
+:root .chat-pane[data-chat-signature] :is(.agent-thinking > button, .agent-turn-foot .agent-action:hover) { color: var(--signature-ink); }
+/* The terminal keeps its CLI rendering and cursor; the small signature sits above it. */

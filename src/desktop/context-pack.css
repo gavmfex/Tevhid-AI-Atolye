@@ -1,0 +1,19 @@
+/* Görevin bağlam paketi penceresi. Değerler tokens.css'ten. */
+.desk-dialog.context-dialog { width: min(760px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; }
+.context-dialog .recipe-hint { margin: -10px 0 0; }
+.context-groups { display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow: auto; padding-right: 4px; }
+.context-groups h4, .context-h { margin: 0 0 4px; font: 600 11.5px/1 var(--font-body); letter-spacing:0; color: var(--text-muted); }
+.context-groups ul { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.context-groups li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--bg); font-size: 12px; }
+.context-groups li.disabled { opacity: .65; }
+.context-groups label { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; cursor: pointer; }
+.context-groups label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.context-groups label small { color: var(--text-muted); }
+.context-groups input { accent-color: var(--accent); }
+.context-groups select, .context-foot select { height: 26px; padding: 0 6px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text); font: 11px var(--font-body); }
+.context-size { margin-left: auto; color: var(--text-muted); font: 10px var(--font-mono); }
+.context-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 12px; color: var(--text-dim); }
+.context-foot label { display: inline-flex; align-items: center; gap: 6px; }
+.context-total { font-weight: 600; color: var(--text-bright); }
+.context-text { max-height: 46vh; }
+.context-dialog > .desk-primary { align-self: flex-start; }

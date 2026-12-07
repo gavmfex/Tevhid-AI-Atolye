@@ -1,0 +1,112 @@
+// Agent replies navigate to the exact Workshop work, from visual and terminal chats.
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createService } from '../server.mjs';
+import { Plans } from '../plans.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../../..');
+await mkdir(path.join(root, '.cache'), { recursive: true });
+const repo = await mkdtemp(path.join(root, '.cache/workshop-links-ui-'));
+const game = path.join(repo, 'oyun'), folder = path.join(repo, 'workspace/projeler/oyun');
+await mkdir(path.join(folder, 'avatarlar'), { recursive: true });
+await mkdir(game, { recursive: true });
+await writeFile(path.join(folder, 'rapor.md'), '# İncelenecek rapor\n\nAjanın değiştirdiği rapor.');
+await writeFile(path.join(folder, 'avatarlar/index.html'), '<!doctype html><meta charset="utf-8"><h1>Güncel avatar listesi</h1>');
+await writeFile(path.join(folder, 'varliklar.json'), JSON.stringify({ pages: [{ id: 'avatarlar', title: 'Avatarlar', category: 'avatars', page: 'avatarlar/index.html' }] }));
+await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [{ id: 'proje-oyun', title: 'Oyun', folder: 'projeler/oyun', status: 'active', type: 'standalone', steps: [{ name: 'Son rapor', path: 'rapor.md' }], project: { path: game, kind: 'unity' } }] }));
+const plans = new Plans({ repo });
+const doc = await plans.create({ title: 'Oyun' });
+const section = doc.plan.sections.find(item => item.kind === 'cards');
+section.cards.push({ id: 'cami', title: 'Cami', description: 'Yeni plan kartı' });
+await plans.save(doc.id, { plan: doc.plan, rev: doc.rev });
+const planLink = `atolye://plan-agi/${doc.id}/${section.id}/cami`;
+const planHash = `#/plan-agi/${doc.id}/${section.id}/cami`;
+const assetLink = 'atolye://proje-oyun/varliklar?sayfa=avatarlar';
+const markdown = `[Plan kartını aç](${planLink})\n\n[Avatarları aç](${assetLink})\n\n[Raporu aç](atolye://proje-oyun/0)\n\n[Eski ekran bağlantısı](#/ozellikler)\n\nDüz bağlantı: ${planLink}\n\nKod bağlantısı: \`${planLink}\``;
+let service, browser, terminal;
+try {
+  service = await createService({ repo, uiDir: process.env.ATOLYE_TEST_UI || path.join(root, 'dist'), stateDir: path.join(repo, 'state'), mcpOptions: { home: path.join(repo, 'home'), env: {} }, guiBinary: () => ({ file: process.execPath, args: [path.join(here, 'fake-claude.mjs')] }) });
+  await service.sessions.create({ agent: 'claude', view: 'gui', name: 'Ekran bağlantıları', cwd: game });
+  browser = await chromium.launch({ headless: true, channel: process.env.ATOLYE_TEST_BROWSER || 'msedge' });
+  const context = await browser.newContext({ viewport: { width: 1400, height: 860 } });
+  const page = await context.newPage(); page.setDefaultTimeout(10000);
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  const chat = async () => { await page.goto(`${service.urls.workspace}#/sohbetler`); await page.locator('.agent-markdown').filter({ hasText: 'Plan kartını aç' }).waitFor(); };
+  await page.goto(`${service.urls.workspace}#/sohbetler`);
+  const input = page.locator('.ac-input-row textarea');
+  await input.fill(`echo:${markdown}`); await input.press('Enter');
+  const reply = page.locator('.agent-markdown').filter({ hasText: 'Plan kartını aç' });
+  await reply.getByRole('link', { name: 'Plan kartını aç', exact: true }).click();
+  await page.waitForURL(url => url.hash === planHash);
+  await page.locator('.pl-card-name').waitFor();
+  assert.equal(await page.locator('.pl-card-name').inputValue(), 'Cami');
+  await chat();
+  await reply.getByRole('link', { name: 'Avatarları aç', exact: true }).click();
+  await page.locator('.ap-head h1', { hasText: 'Avatarlar' }).waitFor();
+  await page.frameLocator('.as-embed iframe').getByRole('heading', { name: 'Güncel avatar listesi' }).waitFor();
+  assert.equal(await page.locator('.ws-row[href="#/proje-oyun/varliklar"]').getAttribute('aria-current'), 'page');
+  await page.reload();
+  await page.locator('.ap-head h1', { hasText: 'Avatarlar' }).waitFor();
+  await page.locator('.ph-back').click();
+  await page.waitForURL(url => url.hash === '#/proje-oyun/varliklar');
+  await page.goBack();
+  await page.locator('.ap-head h1', { hasText: 'Avatarlar' }).waitFor();
+  await chat();
+  await reply.getByRole('link', { name: 'Raporu aç', exact: true }).click();
+  await page.getByRole('heading', { name: 'İncelenecek rapor', exact: true }).waitFor();
+  await chat();
+  await reply.getByRole('link', { name: planLink, exact: true }).first().click();
+  await page.waitForURL(url => url.hash === planHash);
+  await chat();
+  await reply.locator('code').getByRole('link').click();
+  await page.waitForURL(url => url.hash === planHash);
+  await chat();
+  await reply.getByRole('link', { name: 'Eski ekran bağlantısı', exact: true }).click();
+  await page.waitForURL(url => url.hash === '#/ozellikler');
+  assert.equal(context.pages().length, 1, 'Workshop links never open browser popups');
+
+  // A separate chat window stays in place; the existing Workshop window opens the target.
+  terminal = service.sessions.make({ id: 'terminal-links', name: 'Terminal bağlantıları', agent: 'codex', cwd: game, status: 'running', open: true, cols: 120, rows: 30 });
+  service.sessions.items.set(terminal.id, terminal); await service.sessions.hydrate(terminal);
+  terminal.process = { write() {}, resize() {}, kill() {} };
+  service.sessions.changed(terminal);
+  await service.sessions.persist();
+  await fetch(`${service.origin}/api/settings`, { method: 'POST', headers: { Authorization: `Bearer ${service.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ chatsDocked: false }) });
+  // Select the terminal using a fresh browser session, whose last selection is not the visual chat.
+  const terminalContext = await browser.newContext({ viewport: { width: 1400, height: 860 } });
+  const terminalPage = await terminalContext.newPage(); terminalPage.setDefaultTimeout(10000);
+  await terminalPage.goto(service.urls.chats);
+  await terminalPage.getByText('Terminal bağlantıları', { exact: true }).first().click();
+  await terminalPage.locator('.xterm-screen').waitFor();
+  async function terminalLink(output, label, expected) {
+    await terminalPage.mouse.move(1200, 800);
+    const data = '\x1b[2J\x1b[H\x1b[?1000h\x1b[?1006h' + output + '\r\n';
+    await new Promise(resolve => terminal.terminal.write(data, resolve));
+    terminal.pendingOutput += data; service.sessions.flushOutput(terminal);
+    const row = terminalPage.locator('.xterm-rows > div').filter({ hasText: label }).first();
+    await row.waitFor();
+    const box = await row.boundingBox();
+    await terminalPage.mouse.move(box.x + 25, box.y + box.height / 2);
+    await terminalPage.locator('.xterm-cursor-pointer').waitFor();
+    const request = terminalPage.waitForRequest(request => request.url().endsWith('/api/workspace/show'));
+    await terminalPage.mouse.click(box.x + 25, box.y + box.height / 2);
+    assert.equal((await request).postDataJSON().route, expected);
+    await page.waitForURL(url => url.hash === expected);
+    assert.ok(terminalPage.url().includes('surface=chats'), 'The terminal stays open');
+  }
+  await terminalLink(planLink, 'atolye://plan-agi', planHash);
+  const wrappedQuery = '?ref=' + 'plan-'.repeat(40);
+  await terminalLink(planLink + wrappedQuery, 'atolye://plan-agi', planHash + wrappedQuery);
+  await terminalLink(`\x1b]8;;${assetLink}\x07Avatarları incele\x1b]8;;\x07`, 'Avatarları incele', '#/proje-oyun/varliklar?sayfa=avatarlar');
+  await page.locator('.ap-head h1', { hasText: 'Avatarlar' }).waitFor();
+  await terminalLink('\x1b]8;;#/ozellikler\x07Eski ekran\x1b]8;;\x07', 'Eski ekran', '#/ozellikler');
+  assert.equal(terminalContext.pages().length, 1);
+  assert.deepEqual(errors, []);
+  console.log('Workshop links UI passed: exact plan card, asset page, report, plain and inline links; terminal URL and OSC 8 links navigate the Workshop while preserving the separate chat window.');
+} finally {
+  await browser?.close(); if (terminal) terminal.process = null; await service?.close();
+}

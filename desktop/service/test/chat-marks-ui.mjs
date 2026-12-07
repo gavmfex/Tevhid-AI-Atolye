@@ -1,0 +1,94 @@
+// Isolated service and fake chats: labels, approval side effects, keyboard and compact SVG presentation.
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createService } from '../server.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
+await mkdir(path.join(root, '.cache'), { recursive: true });
+const base = await mkdtemp(path.join(root, '.cache', 'chat-marks-ui-'));
+const repo = path.join(base, 'repo'), home = path.join(base, 'home');
+await mkdir(path.join(repo, 'workspace'), { recursive: true });
+await writeFile(path.join(repo, 'workspace/workspace.json'), '{"entities":[]}');
+let service, browser;
+try {
+  service = await createService({ repo, uiDir: path.join(root, 'dist'), mcpOptions: { home, env: {} }, guiBinary: () => ({ file: process.execPath, args: [path.join(here, 'fake-claude.mjs')] }) });
+  const chat = await service.sessions.create({ agent: 'claude', view: 'gui', name: 'İkon denemesi', cwd: repo });
+  const call = async data => {
+    const response = await fetch(`${service.origin}/api/sessions/${chat.id}`, { method: 'PATCH', headers: { Authorization: `Bearer ${service.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  // Approval remains intact when a tag is added through either old or new clients.
+  await call({ mark: 'green' });
+  assert.equal((await call({ mark: 'blue' })).mark, 'green');
+  const issues = async () => (await (await fetch(`${service.origin}/api/issues`, { headers: { Authorization: `Bearer ${service.token}` } })).json()).issues;
+  const approvedIssues = (await issues()).filter(issue => issue.chats?.some(item => item.id === chat.id));
+  assert.equal(approvedIssues.length, 1);
+  assert.equal(approvedIssues[0].status, 'done');
+  await call({ tag: 'reference', enabled: true });
+  assert.equal((await issues()).find(issue => issue.id === approvedIssues[0].id).status, 'done');
+  await call({ tag: 'blue', enabled: false });
+  assert.equal((await issues()).find(issue => issue.id === approvedIssues[0].id).status, 'done');
+  await call({ mark: null, clearTags: true });
+  browser = await chromium.launch({ headless: true, channel: process.env.ATOLYE_TEST_BROWSER || 'msedge' });
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 850 } })).newPage();
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(10000);
+  await page.goto(`${service.urls.workspace}#/sohbetler`);
+  await page.locator('.side-chat-open').filter({ hasText: chat.name }).click();
+  const picker = page.locator('.chat-context').getByRole('button', { name: 'Etiketler', exact: true });
+  await picker.click();
+  const menu = page.locator('.mark-picker-menu');
+  assert.equal(await menu.getByRole('menuitemradio').count(), 6);
+  assert.equal(await menu.getByRole('menuitemcheckbox').count(), 2);
+  assert.equal(await menu.locator('svg').count(), 9, 'every choice has its own SVG icon');
+  assert.doesNotMatch(await menu.innerText(), /Onaylandı|Deneyeceğim|Sonra dönülecek/);
+  await menu.getByRole('menuitemcheckbox', { name: 'Önemli', exact: true }).click();
+  await menu.getByRole('menuitemcheckbox', { name: 'Önemli', exact: true, checked: true }).waitFor();
+  await menu.getByRole('menuitemcheckbox', { name: 'Kaynak', exact: true }).click();
+  await menu.getByRole('menuitemcheckbox', { name: 'Kaynak', exact: true, checked: true }).waitFor();
+  await menu.getByRole('menuitemradio', { name: 'Düzelt', exact: true }).click();
+  await menu.getByRole('menuitemradio', { name: 'Düzelt', exact: true, checked: true }).waitFor();
+  const row = page.locator('.side-chat').filter({ hasText: chat.name });
+  assert.equal(await row.locator('.chat-mark-icon').count(), 3);
+  assert.equal(await page.locator('.side-chat.selected .chat-mark-icon').count(), 3);
+  const paths = await menu.locator('.chat-mark-entry .chat-mark-item > svg:first-child path').evaluateAll(items => items.map(item => item.getAttribute('d')));
+  assert.equal(new Set(paths).size, 8, 'icons have different shapes, not just colours');
+  await page.screenshot({ path: path.join(base, 'etiketler.png') });
+  await page.keyboard.press('Escape'); await menu.waitFor({ state: 'detached' });
+  assert.equal(await picker.evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press('ArrowDown'); await menu.waitFor();
+  await page.keyboard.press('End');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Etiketleri kaldır');
+  await page.keyboard.press('Enter');
+  await row.locator('.chat-mark-icon').first().waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  // The two independent labels can each be used as filters.
+  await picker.click();
+  await menu.getByRole('menuitemcheckbox', { name: 'Kaynak', exact: true }).click();
+  await menu.getByRole('menuitemcheckbox', { name: 'Kaynak', exact: true, checked: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.side-filters').getByRole('radio', { name: 'Kaynak', exact: true }).click();
+  await row.waitFor();
+  await page.reload();
+  await row.locator('.chat-mark-icon[aria-label="Kaynak"]').waitFor();
+  // Compact and short windows keep the menu within the viewport.
+  await page.setViewportSize({ width: 900, height: 440 });
+  await page.locator('.chat-context').getByRole('button', { name: 'Etiketler', exact: true }).click();
+  const bounds = await menu.boundingBox();
+  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 440);
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 900);
+  await page.keyboard.press('Escape');
+  await row.click({ button: 'right' });
+  const rowMenu = row.locator('.side-menu');
+  await rowMenu.waitFor();
+  const rowBounds = await rowMenu.boundingBox();
+  assert.ok(rowBounds.y >= 0 && rowBounds.y + rowBounds.height <= 440, 'right-click menu fits a short window too');
+  await rowMenu.getByRole('menuitemcheckbox', { name: 'Kaynak', exact: true, checked: true }).click();
+  await row.locator('.chat-mark-icon').first().waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+  console.log(`Chat mark UI passed. Screenshot: ${path.join(base, 'etiketler.png')}`);
+} finally { await browser?.close(); await service?.close(); }

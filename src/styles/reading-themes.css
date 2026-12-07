@@ -1,0 +1,135 @@
+/* Each preset has its own materials, depth and type, with a quiet text surface. */
+:root[data-engine][data-reading] :is(.content, .agent-chat) { background: var(--studio-canvas); }
+:root[data-engine][data-reading] .home-title { background: none; color: var(--ink); -webkit-text-fill-color: currentColor; }
+:root[data-engine][data-reading] .topbar { background: var(--card); border-bottom: 1px solid var(--line); }
+:root[data-engine][data-reading] :is(.chat-sidebar, .work-sidebar, aside.sidebar, .files-rail) {
+  color-scheme: inherit;
+  --nl0: inherit; --nlk: inherit;
+  --rail: inherit; --page: var(--rail); --card: var(--rail); --popover: var(--nav-hover); --inset: var(--nav-hover);
+  --ink: var(--nav-ink); --ink-2: var(--nav-ink); --ink-3: var(--nav-muted); --ink-4: var(--nav-muted);
+  --hover: var(--nav-hover); --hover-2: var(--nav-hover);
+  --line: var(--nav-line); --line-strong: var(--nav-line);
+  --text: var(--nav-ink); --text-bright: var(--nav-ink); --text-dim: var(--nav-muted); --text-muted: var(--nav-muted);
+  --bg: var(--rail); --bg-deep: var(--rail); --surface-1: var(--rail); --surface-2: var(--nav-hover); --surface-3: var(--nav-hover);
+  --accent: var(--nav-accent); --accent-tint: var(--nav-selection);
+  --hairline: var(--nav-line); --hairline-strong: var(--nav-line);
+  background: var(--studio-nav); color: var(--nav-ink); box-shadow: none;
+}
+:root[data-engine][data-reading] :is(.side-chat.selected, .rail-tool.active) { background: var(--accent-tint); color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+:root[data-engine][data-chat-card] :is(.agent-markdown, .agent-user-markdown) { font-size: 14px; line-height: 1.8; }
+:root[data-engine][data-chat-card] .agent-bubble { background: var(--studio-bubble); border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); font-size: 14px; padding: 16px 20px; box-shadow: var(--studio-shadow); border-radius: var(--studio-radius) var(--studio-radius) 5px var(--studio-radius); }
+:root[data-engine][data-chat-card] :is(.agent-markdown, .agent-user-markdown) a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-engine][data-reading] .ac-box:focus-within { border-color: var(--accent); }
+:root[data-engine][data-reading] :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* The composer is one field: its outer border carries pointer and keyboard focus. */
+:root[data-engine][data-reading] .ac-input-row textarea:focus-visible { outline: none; box-shadow: none; }
+/* Search fields share their visible frame with the icon and input. */
+:root[data-engine][data-reading] :is(.settings-search, .side-search, .ws-search, .cs-place-search, .as-search):focus-within { border-color: var(--accent); }
+:root[data-engine][data-reading] :is(.settings-search, .side-search, .ws-search, .cs-place-search, .as-search) input:focus-visible { outline: none; box-shadow: none; }
+:root[data-engine][data-reading][data-scheme='dark'] :is(.assets-screen, .pt-screen) { --as-surface: var(--card); --pt-surface: var(--card); }
+
+/* Conversation cards give the answer a clear place within the workspace. The chat style
+   setting turns them on for any theme, so colour themes get card materials of their own. */
+:root[data-engine][data-chat-card]:not([data-reading]) {
+  --studio-radius: 14px; --studio-shadow: 0 14px 40px -20px rgb(0 0 0 / .65); --studio-heading: var(--pal-heading, var(--accent));
+  --studio-heading-font: var(--font-display); --studio-wash: color-mix(in srgb, var(--accent) 9%, transparent);
+  --studio-bubble: color-mix(in srgb, var(--accent) 7%, var(--card));
+}
+:root[data-engine][data-chat-card][data-scheme='light']:not([data-reading]) { --studio-shadow: 0 10px 32px -16px rgb(36 40 60 / .22); }
+:root[data-engine][data-chat-card] .agent-messages { padding: 30px clamp(16px, 3vw, 44px) 16px; }
+:root[data-engine][data-chat-card] .agent-row { margin-bottom: 24px; }
+:root[data-engine][data-chat-card] .agent-row.assistant { padding: 24px 28px 16px; border: 1px solid color-mix(in srgb, var(--line) 65%, var(--card)); border-radius: var(--studio-radius); background: var(--card); box-shadow: var(--studio-shadow); }
+:root[data-engine][data-chat-card] .agent-markdown :is(h1, h2, h3) { font-family: var(--studio-heading-font); color: var(--studio-heading); font-size: 19px; line-height: 1.4; letter-spacing: -.35px; margin: 20px 0 12px; }
+:root[data-engine][data-chat-card] .agent-markdown > :first-child { margin-top: 0; }
+:root[data-engine][data-chat-card] .agent-markdown blockquote { padding: 10px 14px; background: var(--studio-wash); border-color: var(--accent); border-radius: 0 8px 8px 0; }
+:root[data-engine][data-chat-card] .agent-markdown :not(pre) > code { background: var(--studio-wash); color: var(--accent); }
+:root[data-engine][data-chat-card] .agent-markdown li::marker { color: var(--accent); }
+:root[data-engine][data-reading] .ac-wrap { margin-bottom: 18px; }
+:root[data-engine][data-reading] .ac-box { padding: 5px; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--studio-radius); box-shadow: var(--studio-shadow); }
+:root[data-engine][data-reading] .ac-input-row textarea { font-size: 14px; min-height: 50px; }
+:root[data-engine][data-reading] .ac-send:not(:disabled):not(.stop) { color: var(--accent-on); background: var(--accent-fill); box-shadow: 0 3px 12px var(--studio-wash); }
+:root[data-engine][data-reading] .ac-bar { padding: 9px 4px 0; }
+:root[data-engine][data-reading] .chat-tabs-row { background: var(--card); padding: 4px 6px; min-height: 43px; }
+:root[data-engine][data-reading] .chat-tab.selected { background: var(--studio-wash); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); border-radius: 9px; }
+:root[data-engine][data-reading] .chat-tab.selected::after { display: none; }
+:root[data-engine][data-reading] .chat-context { background: color-mix(in srgb, var(--card) 82%, var(--page)); border-bottom-color: var(--line); }
+:root[data-engine][data-reading] .side-top { height: 48px; }
+:root[data-engine][data-reading] .side-chat { border-radius: 10px; margin: 3px 6px; transition: background 150ms ease, box-shadow 150ms ease; }
+:root[data-engine][data-reading] .side-chat.selected { box-shadow: inset 3px 0 var(--accent), 0 4px 12px rgb(0 0 0 / .06); }
+:root[data-engine][data-reading] :is(.ws-row.active, .ws-row[aria-current='page']) { background: var(--accent-tint); color: var(--accent); border-radius: 9px; }
+:root[data-engine][data-reading] :is(.ws-row.active, .ws-row[aria-current='page']) > svg { color: inherit; }
+:root[data-engine][data-reading] .home-title { font-family: var(--studio-heading-font); color: var(--studio-heading); }
+:root[data-engine][data-reading] :is(.mak-card, .today-group) { border-radius: var(--studio-radius); background: var(--card); box-shadow: var(--studio-shadow); }
+:root[data-engine][data-reading] .settings-screen { border-radius: 20px; box-shadow: 0 24px 100px -30px rgb(0 0 0 / .5); }
+
+/* Light surfaces need firmer type as well as darker ink. */
+:root[data-engine][data-reading][data-scheme='light'] .desktop-root { font-weight: 450; }
+:root[data-engine][data-reading][data-scheme='light'] :is(.agent-markdown, .agent-user-markdown, .ac-input-row textarea) { font-size: 15px; }
+:root[data-engine][data-reading][data-scheme='light'] :is(.side-chat-name, .chat-tab-name) { font-weight: 550; }
+
+/* Kâğıt: warm editorial panels and a copper rule, with restrained corners. */
+:root[data-chat-card][data-palette='kagit'] .agent-row.assistant { border-top: 3px solid #b47d5b; }
+:root[data-chat-card][data-palette='kagit'] .agent-markdown :is(h1, h2) { font-size: 24px; font-weight: 500; }
+:root[data-reading][data-palette='kagit'] .chat-tabs-row { border-top: 2px solid #b47d5b; }
+/* Kor and Nar: the same light-gray geometry with orange or blood-red accents. */
+:root[data-chat-card]:is([data-palette='kor'], [data-palette='nar']) .agent-row.assistant { border-left: 3px solid var(--accent-fill); }
+:root[data-reading]:is([data-palette='kor'], [data-palette='nar']) .chat-tabs-row { border-top: 3px solid var(--accent-fill); }
+:root[data-chat-card]:is([data-palette='kor'], [data-palette='nar']) .agent-markdown :is(h1, h2) { font-weight: 600; }
+:root[data-engine][data-reading]:is([data-palette='kor'], [data-palette='nar']) :is(.side-chat.selected, .rail-tool.active, .ws-row.active, .ws-row[aria-current='page'], .chat-tab.selected) { --ink: var(--studio-selection-on); --ink-2: var(--studio-selection-on); --text-bright: var(--studio-selection-on); color: var(--studio-selection-on); background: var(--accent-fill); }
+/* Grafit: sharper geometry with an amethyst detail across the header. */
+:root[data-reading][data-palette='grafit'] .chat-tabs-row { border-top: 2px solid #9e89d7; }
+:root[data-chat-card][data-palette='grafit'] .agent-row.assistant { border-left: 2px solid #9e89d7; }
+
+@media (max-width: 700px) {
+  :root[data-engine][data-chat-card] .agent-messages { padding: 18px 12px 10px; }
+  :root[data-engine][data-chat-card] .agent-row.assistant { padding: 18px 16px 12px; }
+  :root[data-engine][data-chat-card] .agent-bubble { max-width: 94%; padding: 12px 14px; }
+}
+/* Existing light/performance mode also removes the new depth effects. */
+:root[data-reading][data-light] :is(.ac-box, .mak-card, .today-group) { box-shadow: none; }
+:root[data-chat-card][data-light] :is(.agent-row.assistant, .agent-bubble) { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-reading] .side-chat { transition: none; } }
+
+/* Theme cards use their own colours, so their preview survives theme switching. */
+.reading-theme-intro { display: grid; gap: 5px; }
+.reading-theme-intro strong { font-size: 14px; color: var(--ink); }
+.settings-scroll .reading-theme-intro p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+.reading-theme-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.reading-theme-card { display: grid; gap: 10px; min-width: 0; padding: 10px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.reading-theme-card:hover { border-color: var(--accent); }
+.reading-theme-card[aria-checked='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
+.reading-theme-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.reading-theme-preview { display: grid; grid-template-columns: 24% minmax(0, 1fr); height: 132px; overflow: hidden; border: 1px solid var(--preview-line); border-radius: 10px; background: var(--preview-canvas); color: var(--preview-ink); }
+.reading-theme-nav { display: flex; flex-direction: column; gap: 8px; padding: 14px 7px; background: var(--preview-rail); }
+.reading-theme-nav i { height: 4px; width: 80%; background: var(--preview-nav-ink); opacity: .6; border-radius: 3px; }
+.reading-theme-nav i:first-child { opacity: 1; width: 100%; }
+.reading-theme-content { display: flex; flex-direction: column; gap: 9px; padding: 12px; min-width: 0; }
+.reading-theme-content b { font-size: 13px; font-weight: 650; font-family: var(--preview-font); color: var(--preview-heading); }
+.reading-theme-sheet { display: grid; gap: 6px; padding: 9px; background: var(--preview-card); border-radius: calc(var(--preview-radius) * .4); box-shadow: 0 3px 8px rgb(0 0 0 / .08); }
+.reading-theme-content i { display: block; height: 5px; background: var(--preview-ink); opacity: .45; width: 80%; border-radius: 3px; }
+.reading-theme-content i:nth-child(2) { width: 55%; }
+.reading-theme-content em { align-self: flex-start; padding: 5px 8px; background: var(--preview-accent); color: var(--preview-on); border-radius: 5px; font-size: 10px; font-style: normal; }
+.reading-theme-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reading-theme-label b { font-size: 13px; }
+.reading-theme-label em { color: var(--ink-3); font-size: 11px; font-style: normal; }
+.reading-theme-card small { min-height: 32px; font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+/* Chat style picker: two small drawings of the answer, with and without its card. */
+.chat-style-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.chat-style-picker > button { display: grid; gap: 6px; min-width: 0; padding: 10px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.chat-style-picker > button:hover, .chat-style-picker > button.selected { border-color: var(--accent); }
+.chat-style-picker > button.selected { box-shadow: 0 0 0 2px var(--accent-tint); }
+.chat-style-picker > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.chat-style-picker b { font-size: 13px; }
+.chat-style-picker small { font-size: 11px; line-height: 1.5; color: var(--ink-3); }
+.chat-style-preview { display: flex; flex-direction: column; gap: 8px; height: 76px; padding: 10px; border-radius: 10px; background: var(--page); overflow: hidden; }
+.chat-style-preview > span { display: grid; gap: 5px; align-content: start; }
+.chat-style-preview.kart > span { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 3px 8px rgb(0 0 0 / .1); }
+.chat-style-preview i { display: block; height: 4px; width: 85%; border-radius: 3px; background: var(--ink); opacity: .45; }
+.chat-style-preview i:nth-child(2) { width: 65%; }
+.chat-style-preview i:nth-child(3) { width: 40%; }
+.chat-style-preview.akis > span { gap: 4px; }
+.chat-style-preview em { align-self: flex-end; width: 38%; height: 10px; margin-top: auto; border-radius: 6px; background: var(--accent-tint); border: 1px solid var(--accent); }
+.theme-advanced { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.theme-advanced > summary { color: var(--ink-2); font-size: 12px; cursor: pointer; padding: 5px 0; }
+.theme-advanced-content { display: grid; gap: 10px; padding-top: 12px; }
+@media (max-width: 600px) { :is(.reading-theme-picker, .chat-style-picker) { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,14 @@
+{
+  "name": "Tevhid AI Stüdyo",
+  "short_name": "Tevhid AI Stüdyo",
+  "description": "Tevhid AI Stüdyo’nun sohbetleri telefonda",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#191827",
+  "theme_color": "#191827",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

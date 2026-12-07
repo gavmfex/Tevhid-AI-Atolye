@@ -1,0 +1,19 @@
+/* The window that asks what else goes when a chat is deleted (ChatLeftovers.tsx). */
+.desk-dialog.leftover-dialog { width: 560px; display: flex; flex-direction: column; overflow: hidden; }
+.leftover-dialog .desk-dialog-heading { margin-bottom: 10px; }
+.leftover-intro { margin: 0 0 12px; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+.leftover-groups { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.leftover-groups header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.leftover-groups h3 { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.leftover-all { background: none; border: 0; padding: 2px 4px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.leftover-all:hover { color: var(--ink-1); text-decoration: underline; }
+.leftover-row { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--radius-control); cursor: pointer; }
+.leftover-row:hover { background: var(--hover); }
+.leftover-row input { flex: none; }
+.leftover-thumb { flex: none; width: 44px; height: 44px; border-radius: var(--radius-control); background: var(--inset); object-fit: cover; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.leftover-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.leftover-text strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 500; }
+.leftover-text small { font-size: 11.5px; color: var(--ink-3); }
+.leftover-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.leftover-tags em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, #22c55e 18%, transparent); color: var(--ink-2); }
+.leftover-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

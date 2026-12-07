@@ -1,0 +1,36 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 5826041 Realtime: 5826041
+
+** MEMINFO in pid 4321 [com.tevhid.cocuk] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    84512    84400        0        0    86020   112640    95211    13024
+  Dalvik Heap     6120     5980        0        0    12340    14872     7436     7436
+ Dalvik Other     2310     1880        0        0     3900
+        Stack     1404     1404        0        0     1412
+      Gfx dev    63040    63040        0        0    63040
+     .so mmap    48210     2380    38720        0    90012
+    .apk mmap    20112        0    19820        0    23040
+   EGL mtrack    21504    21504        0        0    21504
+    GL mtrack    12288    12288        0        0    12288
+      Unknown    31092    31080        0        0    31620
+        TOTAL   298900   228208    60208        0   407248   127512   102647    20460
+
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     9656                          28696
+         Native Heap:    84400                          86020
+                Code:    61844                         150800
+               Stack:     1404                           1412
+            Graphics:    96832                          96832
+       Private Other:    34280
+              System:    10484
+             Unknown:                                    43488
+
+           TOTAL PSS:   298900            TOTAL RSS:   407248       TOTAL SWAP PSS:        0
+
+ Objects
+               Views:        7         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1

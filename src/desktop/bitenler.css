@@ -1,0 +1,58 @@
+/* Bitenler (Bitenler.tsx): Beyin's finished work, row style B (Kart) of workspace/maketler/atolye/beyin-bitenler.html.
+   The same list in the Beyin box's Günlük tab and on Ultra Takip's Beyin panel and strip; theme colours only, the
+   smallest text 12 px. The red of the accent marks what is new; yellow only what waits for the user. */
+.bt-head { display: flex; align-items: center; gap: 8px; padding: 8px 14px 6px; flex-shrink: 0; }
+.bt-title { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.bt-title em { font-style: normal; color: var(--accent); font-weight: 500; margin-left: 4px; }
+:is(.voice-dock, .ut-screen) .bt-mark { background: none; border: 0; padding: 0; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+:is(.voice-dock, .ut-screen) .bt-mark:hover { color: var(--ink); }
+.bt-seg { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; flex-shrink: 0; }
+:is(.voice-dock, .ut-screen) .bt-seg > button { background: none; border: 0; font-weight: 500; font-size: 12px; padding: 3px 10px; border-radius: 6px; color: var(--ink-3); cursor: pointer; }
+:is(.voice-dock, .ut-screen) .bt-seg > button[aria-pressed='true'] { background: var(--hover-2); color: var(--ink); }
+
+.bt-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 8px; scrollbar-width: thin; }
+.bt-day { display: flex; align-items: center; gap: 10px; margin: 10px 2px 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.bt-day::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.bt-day small { font-weight: 400; color: var(--ink-4); font-size: 12px; }
+.bt-empty { margin: 10px 2px; color: var(--ink-4); font-size: 12.5px; line-height: 1.5; }
+:is(.voice-dock, .ut-screen) .bt-more { display: block; margin: 10px 2px 4px; padding: 0; background: none; border: 0; color: var(--ink-4); font-size: 12.5px; cursor: pointer; text-align: left; }
+:is(.voice-dock, .ut-screen) .bt-more:hover { color: var(--ink-2); }
+
+.bt-item { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 11px; padding: 10px; margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--inset); }
+.bt-item.new { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.bt-item.new::before { content: ''; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-fill); }
+.bt-item.flash { animation: bt-flash 1.8s ease-out; }
+@keyframes bt-flash { 0% { box-shadow: 0 0 0 3px var(--accent-fill); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.bt-th { width: 64px; height: 64px; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--ink-3); }
+.bt-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bt-th.icon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bt-th.icon small { font-size: 12px; color: var(--ink-4); }
+.bt-tx { min-width: 0; }
+.bt-hd { display: flex; align-items: baseline; gap: 8px; }
+.bt-hd b { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.bt-hd time { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt-nw { font-size: 12px; font-weight: 600; color: var(--accent-on, #000); background: var(--accent-fill); border-radius: 999px; padding: 0 7px; line-height: 18px; white-space: nowrap; }
+.bt-tx p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; overflow-wrap: anywhere; }
+.bt-acts { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+:is(.voice-dock, .ut-screen) .bt-btn { height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); font-size: 12.5px; font-weight: 500; background: var(--hover); cursor: pointer; }
+:is(.voice-dock, .ut-screen) .bt-btn:hover { background: var(--hover-2); color: var(--ink); }
+:is(.voice-dock, .ut-screen) .bt-btn.ans { background: color-mix(in srgb, var(--beyin-wait, #e9be7d) 12%, transparent); border-color: color-mix(in srgb, var(--beyin-wait, #e9be7d) 55%, transparent); color: var(--beyin-wait, #e9be7d); }
+.bt-answered { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-4); }
+
+/* Wide (Ultra Takip's panel): one row, the buttons on the right. */
+.bt-list.wide { padding: 0 2px 6px 0; }
+.bt-list.wide .bt-day { margin-left: 0; margin-right: 0; }
+.bt-list.wide .bt-item { grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; margin: 5px 0; padding: 8px 10px; }
+.bt-list.wide .bt-th { width: 52px; height: 52px; }
+.bt-list.wide .bt-acts { margin-top: 0; flex-wrap: nowrap; }
+
+/* A question in "Senden beklenen": the work it is about and the way back to it. */
+.bt-src { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-3); margin-bottom: 6px; min-width: 0; }
+.bt-src-th { width: 22px; height: 22px; flex: none; border-radius: 5px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-3); }
+.bt-src-tx { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-src-tx b { color: var(--ink-2); font-weight: 600; }
+:is(.voice-dock, .ut-screen) .bt-src-go { margin-left: auto; flex: none; background: none; border: 0; padding: 0; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); cursor: pointer; }
+:is(.voice-dock, .ut-screen) .bt-src-go:hover { color: var(--ink); }
+.bt-ask-flash { animation: bt-ask 1.8s ease-out; }
+@keyframes bt-ask { 0% { box-shadow: 0 0 0 3px var(--beyin-wait, #e9be7d); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .bt-item.flash, .bt-ask-flash { animation: none; outline: 2px solid var(--accent-fill); } }

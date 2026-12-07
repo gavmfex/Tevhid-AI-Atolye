@@ -1,0 +1,59 @@
+/* Proje sayfası: Derle ve çalıştır paneli ve tarif penceresi. Değerler tokens.css'ten. */
+.build-panel { flex: 1 1 100%; min-width: 0; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface-1); container-type: inline-size; }
+.build-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; }
+.build-bar > small { color: var(--text-muted); font: 11px var(--font-mono); }
+.build-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--text); font: 600 12px var(--font-body); cursor: pointer; }
+.build-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.build-actions button, .build-run-actions button, .build-run-actions select, .build-shot button { height: 28px; padding: 0 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-dim); font: 12px var(--font-body); cursor: pointer; }
+.build-actions .build-start { color: var(--ink-2); border-color: var(--line-strong); font-weight: 600; }
+.build-actions button:disabled { opacity: .5; cursor: default; }
+.build-chip { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-dim); font: 600 10px var(--font-body); white-space: nowrap; }
+.build-chip.running { color: var(--blue); }
+.build-chip.succeeded { color: var(--green); }
+.build-chip.failed { color: var(--red); }
+.build-chip.cancelled { color: var(--amber); }
+.build-body { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; padding: 4px 12px 12px; border-top: 1px solid var(--hairline); }
+.build-device { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 12px; color: var(--text-dim); }
+.build-device label { display: inline-flex; align-items: center; gap: 8px; }
+.build-device select { height: 28px; padding: 0 8px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: 12px var(--font-body); }
+.build-consent { color: var(--amber); }
+.build-warning { margin: 0; font-size: 11px; line-height: 1.5; color: var(--amber); }
+.build-stages { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.build-stages li { padding: 3px 9px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); color: var(--text-muted); font: 500 11px var(--font-body); }
+.build-stages li.done { color: var(--green); border-color: var(--hairline-strong); }
+.build-stages li.running { color: var(--blue); border-color: var(--blue); }
+.build-stages li.failed { color: var(--red); border-color: var(--red); }
+.build-stages li.cancelled { color: var(--amber); border-color: var(--amber); }
+.build-error { margin: 0; font-size: 12px; line-height: 1.5; color: var(--red); }
+.build-summary, .build-log { margin: 0; padding: 8px 10px; max-height: 220px; overflow: auto; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: 11px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.build-log { max-height: 320px; color: var(--text-dim); }
+.build-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 12px; }
+.build-facts dt { color: var(--text-muted); }
+.build-facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.build-facts code { font: 11px var(--font-mono); color: var(--text-dim); }
+.build-shot { display: flex; align-items: flex-end; gap: 10px; }
+.build-shot img { max-width: min(260px, 60%); max-height: 260px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); }
+.build-run-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.build-done { color: var(--green); font-size: 12px; }
+.build-history summary { cursor: pointer; font-size: 11px; color: var(--text-muted); }
+.build-history ul { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.build-history li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 11px; color: var(--text-dim); }
+.build-error-line { color: var(--red); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-dialog.recipe-dialog { width: 560px; }
+.recipe-dialog textarea, .recipe-dialog select { width: 100%; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); background: var(--bg); color: var(--text); padding: 8px 10px; font: 12px/1.5 var(--font-mono); }
+.recipe-dialog select { font-family: var(--font-body); height: 36px; }
+.recipe-hint { margin: -8px 0 14px; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+.recipe-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.recipe-check { display: flex; gap: 8px; align-items: center; margin: -4px 0 16px; font-size: 12px; color: var(--text-dim); }
+@container (max-width: 520px) {
+  .build-actions { margin-left: 0; width: 100%; }
+  .build-shot { flex-direction: column; align-items: flex-start; }
+  .build-shot img { max-width: 100%; }
+}
+@media (max-width: 560px) { .recipe-row { grid-template-columns: 1fr; gap: 0; } }
+.recipe-dialog input:not([type='checkbox']) { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); background: var(--bg); color: var(--text); font: 12px var(--font-body); outline: none; }
+/* Hazır tarif: the suggestion button, its note and Unity's build script button. */
+.recipe-preset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.recipe-preset button { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; font: inherit; font-size: 12.5px; }
+.recipe-preset button:hover { background: var(--hover); }
+.recipe-preset small { flex-basis: 100%; color: var(--ink-3); font-size: 12px; }

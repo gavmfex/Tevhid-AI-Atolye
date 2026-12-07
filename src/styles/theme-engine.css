@@ -1,0 +1,171 @@
+/* ────────────────────────────────────────────────────────────────
+   Tema motoru (Tema Dili v1). <html data-engine data-kurgu="…">
+   theme-engine.ts yalnızca rol renklerini yazar:
+     --vurgu     en canlı renk: birincil buton, odak, seçim, “çalışıyor”      (%5)
+     --destek    ikincil vurgu: ikincil buton, rozet, balon kenarı             (%10)
+     --derinlik  atmosfer: kenar çubuğu tonu, balon, parıltı, kart kenarı      (%25)
+     --zemin     bütün yüzeyler, çizgiler ve soluk yazılar                     (%60)
+     --isaret    (isteğe bağlı) başlıklar, seçim çizgisi, ikinci parıltı
+   Buradaki formüller arayüzün bütün renklerini bu değişkenlerden türetir.
+   Kurgular: muhur (A, dengeli) · firtina (C, yoğun) · safak (D, açık).
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── A · Gece Mührü: temel formüller (Kor Fırtınası da bunların üstüne kurulur) ── */
+:root[data-engine] {
+  color-scheme: dark;
+  --page: color-mix(in oklab, var(--zemin) 52%, #000);
+  --rail: color-mix(in oklab, color-mix(in oklab, var(--zemin) 38%, #000) 74%, var(--derinlik));
+  --card: color-mix(in oklab, var(--zemin) 68%, #000);
+  --popover: color-mix(in oklab, var(--zemin) 82%, #000);
+  --inset: color-mix(in oklab, var(--zemin) 74%, #000);
+  --hover: color-mix(in oklab, var(--zemin), #fff 6%);
+  --hover-2: color-mix(in oklab, var(--zemin), #fff 12%);
+  --line: color-mix(in oklab, color-mix(in oklab, var(--zemin) 80%, #000), #fff 9%);
+  --line-strong: color-mix(in oklab, var(--zemin), #fff 16%);
+  --ink: color-mix(in oklab, #fff 92%, var(--derinlik));
+  --ink-2: color-mix(in oklab, #fff 76%, var(--derinlik));
+  --ink-3: color-mix(in oklab, #fff 54%, var(--zemin));
+  --ink-4: color-mix(in oklab, #fff 34%, var(--zemin));
+  --text-bright: #ffffff;
+
+  --accent-fill: var(--vurgu);
+  --accent-fill-hover: color-mix(in oklab, var(--vurgu), #fff 14%);
+  --accent-press: color-mix(in oklab, var(--vurgu), #000 18%);
+  --accent: color-mix(in oklab, var(--vurgu), #fff 22%);
+  --accent-bright: color-mix(in oklab, var(--vurgu), #fff 45%);
+  --accent-tint: color-mix(in srgb, var(--vurgu) 15%, transparent);
+  --accent-dim: color-mix(in srgb, var(--vurgu) 14%, transparent);
+  --accent2: color-mix(in oklab, var(--destek), #fff 38%);
+  --accent2-dim: color-mix(in srgb, var(--destek) 22%, transparent);
+  --focus-edge: color-mix(in oklab, var(--vurgu) 50%, var(--line-strong));
+
+  /* Renk serpiştirme katmanı (theme-palettes.css, <html data-vivid>) */
+  --pal-heading: color-mix(in oklab, var(--vurgu), #fff 28%);
+  --pal-title: linear-gradient(100deg, #fff 8%, var(--vurgu) 52%, var(--destek) 78%, color-mix(in oklab, var(--derinlik), #fff 25%));
+  --pal-glow-1: color-mix(in srgb, var(--vurgu) 15%, transparent);
+  --pal-glow-2: color-mix(in srgb, var(--derinlik) 38%, transparent);
+  --pal-edge: color-mix(in srgb, var(--derinlik) 85%, transparent);
+  --pal-mark: var(--vurgu);
+  --pal-bubble: color-mix(in srgb, var(--derinlik) 48%, transparent);
+  --pal-bubble-edge: color-mix(in srgb, var(--destek) 70%, transparent);
+}
+
+/* İşaret rengi verilmişse başlıklar, seçim çizgileri ve ikinci vurgu ondan gelir (Buz Ejderi'nin gözü). */
+:root[data-engine][data-isaret] {
+  --pal-heading: color-mix(in oklab, var(--isaret), #fff 28%);
+  --pal-mark: var(--isaret);
+  --accent2: color-mix(in oklab, var(--isaret), #fff 20%);
+  --accent2-dim: color-mix(in srgb, var(--isaret) 14%, transparent);
+  --pal-glow-2: color-mix(in srgb, var(--isaret) 8%, transparent);
+  --pal-title: linear-gradient(100deg, #fff 12%, var(--vurgu) 58%, var(--isaret) 100%);
+}
+
+/* ── C · Kor Fırtınası: degrade butonlar, renkli kenar çubukları, güçlü parıltılar ── */
+:root[data-engine][data-kurgu='firtina'] {
+  --rail: color-mix(in oklab, var(--derinlik) 34%, #000);
+  --rail-grad: linear-gradient(180deg, color-mix(in oklab, var(--derinlik) 80%, #000), color-mix(in oklab, var(--derinlik) 45%, #000) 55%, color-mix(in oklab, var(--zemin) 55%, #000));
+  --btn-grad: linear-gradient(135deg, var(--vurgu), var(--destek));
+  --pal-glow-1: color-mix(in srgb, var(--vurgu) 28%, transparent);
+  --pal-glow-2: color-mix(in srgb, var(--derinlik) 78%, transparent);
+  --pal-edge: color-mix(in srgb, var(--vurgu) 45%, transparent);
+  --pal-bubble: color-mix(in srgb, var(--destek) 42%, transparent);
+  --pal-bubble-edge: color-mix(in srgb, var(--vurgu) 55%, transparent);
+  --pal-heading: var(--accent);
+}
+:root[data-engine][data-kurgu='firtina'][data-isaret] { --pal-heading: color-mix(in oklab, var(--isaret), #fff 28%); --pal-glow-2: color-mix(in srgb, var(--derinlik) 70%, transparent); }
+:root[data-engine][data-kurgu='firtina'] :is(.desk-primary, .cf-btn.primary, .learn-primary, .lin-primary, .lin-new, .perf-panel button.perf-primary, .production-primary, .defter-primary, .brain-primary):not(:disabled) {
+  background: var(--btn-grad);
+  box-shadow: 0 6px 18px -8px var(--accent-fill);
+}
+:root[data-engine][data-kurgu='firtina'] :is(.desk-primary, .cf-btn.primary, .learn-primary, .lin-primary, .lin-new, .perf-panel button.perf-primary, .production-primary, .defter-primary, .brain-primary):not(:disabled):hover { filter: brightness(1.12); }
+:root[data-engine][data-kurgu='firtina'] :is(.chat-sidebar, aside.sidebar, .files-rail) { background: var(--rail-grad); }
+:root[data-engine][data-kurgu='firtina'] .side-chat.selected { background: linear-gradient(90deg, color-mix(in srgb, var(--vurgu) 36%, transparent), color-mix(in srgb, var(--destek) 26%, transparent) 60%, transparent); }
+:root[data-engine][data-kurgu='firtina'] .rail-tool.active { box-shadow: 0 0 18px -4px var(--accent-fill); }
+:root[data-engine][data-kurgu='firtina'] .topbar {
+  background: linear-gradient(90deg, var(--vurgu), var(--destek) 35%, var(--derinlik) 70%, transparent) bottom / 100% 3px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--derinlik) 35%, transparent), transparent), var(--page);
+}
+:root[data-engine][data-kurgu='firtina'] .mak-card { background: linear-gradient(135deg, color-mix(in srgb, var(--derinlik) 40%, var(--card)), var(--card) 60%); }
+:root[data-engine][data-kurgu='firtina'] .ac-box:focus-within { box-shadow: 0 0 0 3px var(--accent-tint), 0 0 40px -10px var(--accent-fill); }
+/* Hafif mod (zayıf ekran kartı): ışıltılar kapanır, degradeler kalır */
+:root[data-engine][data-kurgu='firtina'][data-light] :is(.desk-primary, .cf-btn.primary, .learn-primary, .lin-primary, .lin-new, .rail-tool.active, .ac-box:focus-within) { box-shadow: none; }
+
+/* ── D · Şafak: açık yüzeyler, Derinlik renginde koyu kenar çubukları ── */
+:root[data-engine][data-kurgu='safak'] {
+  color-scheme: light;
+  --page: color-mix(in oklab, #fff 95%, var(--zemin));
+  --rail: color-mix(in oklab, var(--derinlik) 80%, #000);
+  --bg-deep: color-mix(in oklab, #fff 97%, var(--zemin));
+  --card: #ffffff;
+  --popover: #ffffff;
+  --inset: color-mix(in oklab, #fff 92%, var(--zemin));
+  --hover: color-mix(in oklab, #fff 88%, var(--derinlik));
+  --hover-2: color-mix(in oklab, #fff 80%, var(--derinlik));
+  --line: color-mix(in oklab, #fff 86%, var(--zemin));
+  --line-strong: color-mix(in oklab, #fff 74%, var(--zemin));
+  --ink: color-mix(in oklab, var(--zemin) 62%, #000);
+  --ink-2: color-mix(in oklab, var(--zemin) 75%, #333);
+  --ink-3: color-mix(in oklab, var(--zemin) 45%, #606060);
+  --ink-4: color-mix(in oklab, var(--zemin) 40%, #686868);
+  --text-bright: color-mix(in oklab, var(--zemin) 45%, #000);
+  --accent: color-mix(in oklab, var(--vurgu) 82%, #000);
+  --accent-bright: var(--vurgu);
+  --accent-tint: color-mix(in srgb, var(--vurgu) 10%, transparent);
+  --accent-dim: color-mix(in srgb, var(--vurgu) 10%, transparent);
+  --accent2: color-mix(in oklab, var(--destek) 70%, #000);
+  --accent2-dim: color-mix(in srgb, var(--destek) 14%, transparent);
+  --green: #17824a;
+  --amber: #a76200;
+  --blue: #1f66c4;
+  --red: #c62b1f;
+  --pal-heading: color-mix(in oklab, var(--destek) 70%, #000);
+  --pal-title: linear-gradient(100deg, color-mix(in oklab, var(--zemin) 60%, #000) 25%, var(--destek) 60%, var(--vurgu) 95%);
+  --pal-glow-1: color-mix(in srgb, var(--vurgu) 7%, transparent);
+  --pal-glow-2: color-mix(in srgb, var(--zemin) 6%, transparent);
+  --pal-edge: color-mix(in srgb, var(--derinlik) 30%, transparent);
+  --pal-mark: var(--vurgu);
+  --pal-bubble: color-mix(in srgb, var(--derinlik) 8%, transparent);
+  --pal-bubble-edge: color-mix(in srgb, var(--derinlik) 30%, transparent);
+}
+:root[data-engine][data-kurgu='safak'][data-isaret] {
+  --pal-heading: color-mix(in oklab, var(--isaret) 80%, #000);
+  --pal-mark: var(--isaret);
+  --accent2: color-mix(in oklab, var(--isaret) 75%, #000);
+  --pal-glow-2: color-mix(in srgb, var(--isaret) 5%, transparent);
+  --pal-title: linear-gradient(100deg, color-mix(in oklab, var(--zemin) 60%, #000) 30%, var(--vurgu) 70%, var(--isaret) 100%);
+}
+/* Şafak'ın kenar çubukları koyu: içleri koyu tema kurallarıyla */
+:root[data-engine][data-kurgu='safak']:not([data-appearance]) :is(.chat-sidebar, aside.sidebar, .files-rail) {
+  color-scheme: dark;
+  --nl0: 0%;
+  --nlk: 1;
+  --rail: color-mix(in oklab, var(--derinlik) 80%, #000);
+  --page: color-mix(in oklab, var(--derinlik) 70%, #000);
+  --card: color-mix(in oklab, var(--derinlik), #fff 4%);
+  --popover: color-mix(in oklab, var(--derinlik), #fff 4%);
+  --inset: color-mix(in oklab, var(--derinlik), #fff 6%);
+  --hover: color-mix(in oklab, var(--derinlik), #fff 9%);
+  --hover-2: color-mix(in oklab, var(--derinlik), #fff 15%);
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --ink: color-mix(in oklab, #fff 94%, var(--derinlik));
+  --ink-2: color-mix(in oklab, #fff 82%, var(--derinlik));
+  --ink-3: color-mix(in oklab, #fff 76%, var(--derinlik));
+  --ink-4: color-mix(in oklab, #fff 74%, var(--derinlik));
+  --text: var(--ink);
+  --text-bright: #ffffff;
+  --text-dim: var(--ink-3);
+  --text-muted: var(--ink-4);
+  --bg: var(--page);
+  --bg-deep: var(--rail);
+  --surface-1: var(--card);
+  --surface-2: var(--inset);
+  --surface-3: var(--hover);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+  --accent: color-mix(in oklab, var(--vurgu), #fff 35%);
+  --accent-tint: rgb(255 255 255 / 0.12);
+  --pal-mark: #ffffff;
+  --pal-edge: rgb(255 255 255 / 0.12);
+  color: var(--ink);
+}

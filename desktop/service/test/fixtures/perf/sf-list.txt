@@ -1,0 +1,9 @@
+com.android.systemui.ImageWallpaper#45
+com.android.launcher3/com.android.launcher3.uioverride.QuickstepLauncher#88
+Background for SurfaceView[com.tevhid.cocuk/com.unity3d.player.UnityPlayerActivity]#1237
+com.tevhid.cocuk/com.unity3d.player.UnityPlayerActivity#1230
+com.tevhid.cocuk/com.unity3d.player.UnityPlayerActivity(BLAST)#1231
+SurfaceView[com.tevhid.cocuk/com.unity3d.player.UnityPlayerActivity]#1235
+SurfaceView[com.tevhid.cocuk/com.unity3d.player.UnityPlayerActivity](BLAST)#1236
+StatusBar#60
+NavigationBar0#58

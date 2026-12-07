@@ -1,0 +1,19 @@
+/* Varlık silme: seçim düğmesi, köşedeki işaret ve alttaki çubuk (AssetDelete.tsx) */
+.asset-pick-toggle { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink-2); font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.asset-pick-toggle:hover { background: var(--hover); color: var(--ink); }
+.asset-pick-toggle[aria-pressed='true'] { border-color: color-mix(in srgb, var(--red) 60%, transparent); background: color-mix(in srgb, var(--red) 14%, var(--card)); color: var(--ink); }
+.asset-pick-mark { position: absolute; top: 8px; left: 8px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid rgb(255 255 255 / 0.85); border-radius: 7px; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+.asset-pick-mark[data-on] { border-color: var(--red); background: var(--red); }
+.picking .gallery-tile, .picking .as-glow { cursor: pointer; }
+.gallery-tile.picked, .as-glow.picked { box-shadow: 0 0 0 2px var(--red); }
+.asset-pick-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px auto 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--popover); box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.55); font-size: 13px; }
+.asset-pick-bar b { margin-right: 4px; font-variant-numeric: tabular-nums; }
+.asset-pick-space { flex: 1; }
+.asset-pick-button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink-2); font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.asset-pick-button:hover:enabled { background: var(--hover); color: var(--ink); }
+.asset-pick-button:disabled { opacity: 0.5; cursor: default; }
+.asset-pick-button.danger { border-color: color-mix(in srgb, var(--red) 55%, transparent); background: color-mix(in srgb, var(--red) 18%, var(--card)); color: var(--ink); }
+.asset-pick-button.danger:hover:enabled { background: color-mix(in srgb, var(--red) 30%, var(--card)); }
+.asset-pick-toggle:focus-visible, .asset-pick-button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-edge); }
+.as-text-button.danger { border-color: color-mix(in srgb, var(--red) 55%, transparent); color: var(--ink); }
+.as-text-button.danger:hover { background: color-mix(in srgb, var(--red) 22%, var(--card)); }

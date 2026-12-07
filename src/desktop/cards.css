@@ -1,0 +1,39 @@
+/* Kart oluşturma/düzenleme, kart menüsü ve ana sayfadaki "Bugün" şeridi. Değerler tokens.css'ten. */
+.card-dialog textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--hairline-strong);border-radius:var(--radius-control);background:var(--bg);color:var(--text);padding:9px 10px;font:13px/1.5 var(--font-body);outline:none}
+.card-dialog textarea:focus{border-color:var(--line-strong)}
+
+.card-menu{position:relative;margin-left:4px}
+.card-menu-list{position:absolute;right:0;top:36px;z-index:40;width:230px;padding:6px;border:1px solid var(--hairline-strong);border-radius:var(--radius-control);background:var(--surface-solid);box-shadow:var(--shadow-2)}
+.card-menu-list button{display:block;width:100%;padding:9px 10px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font:12px var(--font-body);text-align:left}
+.card-menu-list button:hover{background:var(--surface-2)}
+.card-menu-list .danger{color:var(--red)}
+
+.home-actions{margin-left:auto;display:flex;gap:8px}
+.home-new{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-1);color:var(--ink-2);font:600 12px var(--font-body);cursor:pointer}
+.home-new:hover{background:var(--surface-2)}
+/* With two buttons the hero wraps in a narrow Workshop area instead of pushing them off screen. */
+.home-hero{flex-wrap:wrap}
+.home-actions{flex-wrap:wrap}
+
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0 6px}
+.today-group{min-width:0;padding:12px 14px;border:1px solid var(--hairline);border-radius:var(--radius-lg);background:var(--surface-1)}
+.today-group h3{display:flex;align-items:center;gap:7px;margin:0 0 9px;font:600 11.5px/1 var(--font-body);letter-spacing:0;color:var(--text-muted)}
+.today-group h3 b{margin-left:auto;font-size:12px;color:var(--text)}
+.today-group>div{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;align-items:center}
+.today-group small{font-size:11px;color:var(--text-muted)}
+.today-dot{width:7px;height:7px;border-radius:50%}
+.today-dot.waiting{background:var(--amber)}
+.today-dot.working{background:var(--green)}
+.today-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:28px;padding:0 10px 0 7px;border:1px solid var(--hairline-strong);border-radius:var(--radius-pill);background:var(--bg);color:var(--text);font:12px var(--font-body);cursor:pointer}
+.today-chip .today-dot{flex:none}
+.today-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-chip:hover:not(:disabled){border-color:var(--line-strong);color:var(--ink)}
+/* Home "Training" link: a big, plain way into the training card (TrainingLink.tsx). */
+.training-link{--c:#f2b84b;display:flex;align-items:center;gap:12px;min-width:0;color:var(--text,var(--ink));text-decoration:none;transition:transform .12s,border-color .12s,background .12s}
+.training-link:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c) 65%,var(--line,var(--hairline)));background:color-mix(in srgb,var(--c) 8%,var(--card,var(--surface-1)))}
+.training-link-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:26px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.training-link-text{min-width:0;display:block}
+.training-link b{display:block;font-size:17px;font-weight:650;line-height:1.3}
+.training-link small{display:block;font-size:12px;line-height:1.4;color:var(--ink-3,var(--text-muted));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-training{margin:6px 0 10px;padding:12px 14px;border:1px solid var(--hairline);border-radius:var(--radius-lg);background:var(--surface-1)}
+.hs-training{padding:12px 14px}

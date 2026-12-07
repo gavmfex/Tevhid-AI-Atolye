@@ -1,0 +1,86 @@
+/* Yeni sohbet başlangıç ekranı (Claude Code'un yeni oturumu gibi): ortada mesaj kutusu, etrafında yer,
+   ajan, görünüm, izin, model ve düşünme düzeyi. Kutunun kendisi sohbetin mesaj kutusuyla aynı sınıfları kullanır. */
+.chat-start{position:relative;display:flex;flex:1;min-height:0;overflow-y:auto;background:var(--page);scrollbar-width:thin}
+.cs-inner{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:760px;margin:auto;padding:48px 18px 56px}
+.cs-close{position:absolute;top:10px;right:12px}
+.cs-hello{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;color:var(--ink-2)}
+.cs-hello h1{margin:0;font:600 26px/1.2 var(--font-display);letter-spacing:-.2px;color:var(--ink)}
+
+/* Ajan ve görünüm: az seçenek, hepsi görünür */
+.cs-agents{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:16px}
+.cs-agents>button,.cs-views button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border:1px solid var(--hairline-strong);border-radius:var(--radius-pill);background:var(--surface-1);color:var(--ink-3)!important;font:500 12.5px var(--font-body);cursor:pointer;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.cs-agents>button:hover:not(:disabled),.cs-views button:hover{background:var(--surface-2);color:var(--ink)!important}
+.cs-agents>button[aria-checked=true]{border-color:color-mix(in srgb,var(--agent-color) 60%,transparent);background:color-mix(in srgb,var(--agent-color) 14%,var(--surface-1));color:var(--ink)!important}
+.cs-agents>button:disabled{opacity:.4;cursor:default}
+.cs-views{display:inline-flex;gap:2px;margin-left:8px;padding:2px;border:1px solid var(--hairline-strong);border-radius:var(--radius-pill);background:var(--inset)}
+.cs-views button{height:24px;padding:0 10px;border:0;background:transparent}
+.cs-views button[aria-checked=true]{background:var(--surface-3);color:var(--ink)!important}
+
+/* Mesaj kutusu: sohbetinkinin aynısı, yalnız ortada ve biraz daha geniş */
+.cs-composer.ac-wrap{align-self:stretch;width:100%;max-width:none;margin:0}
+.cs-composer .ac-input-row textarea{min-height:64px;font-size:14px}
+.cs-place{max-width:320px;height:28px;color:var(--ink-2);border-color:var(--line-strong)}
+.cs-place>span{overflow:hidden;text-overflow:ellipsis}
+.cs-place>svg:last-child{opacity:.6}
+.cs-place.active{background:var(--surface-2);color:var(--ink)}
+.cs-place.scratch{border-style:dashed}
+.cs-open{flex-shrink:0;height:32px;padding:0 14px;border:0;border-radius:var(--radius-control);background:var(--accent);color:var(--bg-deep);font:600 12.5px var(--font-body);white-space:nowrap;cursor:pointer}
+.cs-open:hover:not(:disabled){background:var(--accent-fill-hover)}
+.cs-open:disabled{background:var(--surface-3);color:var(--text-muted);cursor:default}
+
+/* Yer seçici: ara, Projesiz · Atölye · projeler, öteki klasörler, klasör seç */
+.ac-pop.cs-places{top:calc(100% + 6px);bottom:auto;width:360px;max-width:calc(100vw - 40px)}
+.cs-places .ac-scroll{max-height:320px}
+.cs-place-search{display:flex;align-items:center;gap:8px;height:32px;margin:0 0 6px;padding:0 10px;border:1px solid var(--hairline-strong);border-radius:var(--radius-control);background:var(--inset);color:var(--ink-3)}
+.cs-place-search:focus-within{border-color:var(--focus-edge)}
+.desktop-root .cs-place-search input{flex:1;min-width:0;min-height:0;padding:0;border:0;background:transparent;font-size:12.5px;outline:none}
+.desktop-root .cs-place-search input:focus-visible{box-shadow:none}
+.cs-place-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;flex-shrink:0;color:var(--ink-3)}
+.cs-places .ac-item small{white-space:nowrap}
+.cs-places .ac-item>.cs-count{font-size:11px;color:var(--ink-4)}
+
+/* Altında: nerede çalışacağı, CLI sohbeti sürdürme, bu yerdeki son sohbetler */
+.cs-error{margin:8px 4px 0}
+.cs-foot{display:flex;align-items:center;gap:12px;margin:10px 4px 0;min-height:22px}
+.cs-where{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0;font-size:11.5px;line-height:1.5;color:var(--ink-4)}
+.cs-where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono)}
+.cs-where svg{flex-shrink:0}
+.cs-link{flex-shrink:0;padding:2px 4px;border:0;background:none;color:var(--ink-4)!important;font:11.5px var(--font-body);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.cs-link:hover,.cs-link.active{color:var(--ink-2)!important}
+.cs-resume{display:flex;align-items:center;gap:10px;margin:8px 4px 0;font-size:11.5px;color:var(--ink-3)}
+.desktop-root .cs-resume input{flex:1;max-width:360px;height:30px;font:12px var(--font-mono)}
+.cs-recent{margin-top:30px}
+.cs-recent h3{margin:0 0 6px 8px;font:500 11.5px var(--font-body);color:var(--ink-4)}
+.cs-recent button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:var(--radius-control);background:transparent;color:var(--ink-2)!important;font:13px var(--font-body);text-align:left;cursor:pointer}
+.cs-recent button:hover{background:var(--hover);color:var(--ink)!important}
+.cs-recent-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-recent time{flex-shrink:0;font-size:11.5px;color:var(--ink-4)}
+.cs-recent button>svg:last-child{flex-shrink:0;opacity:0;color:var(--ink-3)}
+.cs-recent button:hover>svg:last-child{opacity:1}
+/* Sohbetin durum ışığı (knowledge/atolye-uyum.md): çalışıyor, seni bekliyor, yeni sonuç, bitti; kapalıysa boş */
+.cs-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--ink-4)}
+.cs-dot.working,.cs-dot.starting{border:0;background:var(--working,#4c9bff)}
+.cs-dot.waiting{border:0;background:var(--waiting,#ff9f43)}
+.cs-dot.unread{border:0;background:var(--unread,#ff5778)}
+.cs-dot.done{border:0;background:var(--ok,#3fc07a)}
+
+@media (max-width:560px){.cs-inner{padding-top:28px}.cs-hello h1{font-size:21px}.cs-views{margin-left:0}}
+/* Dal ve ayrı deneme kopyası (worktree) */
+.cs-branch{max-width:240px;height:28px;color:var(--ink-2);border-color:var(--line-strong)}
+.cs-branch>span{overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono);font-size:11.5px}
+.cs-branch>svg:last-child{opacity:.6}
+.cs-branch.copy{color:var(--accent-bright)!important;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.cs-branches{width:320px}
+.cs-branches h4{margin:8px 10px 4px;font:500 11px var(--font-body);color:var(--text-muted)}
+.cs-branches .ac-scroll{max-height:220px}
+.cs-branches .ac-item>span{font-family:var(--font-mono);font-size:12px}
+.cs-branches .ac-item.two>span{font-family:inherit}
+.cs-outside{margin-top:14px}
+.cs-outside-note{margin:4px 10px;font-size:12px;color:var(--text-muted)}
+
+/* İş türü, başlangıç için düzenlenebilir bir öneri sunar. */
+.cs-work-types{margin-bottom:20px}.cs-work-types header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cs-work-types h2{margin:0;font:600 13px var(--font-body);color:var(--ink)}
+.cs-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cs-type-grid button{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px;text-align:left;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-1);color:var(--ink)}
+.cs-type-grid button[aria-pressed=true]{border-color:var(--accent);background:var(--surface-2)}.cs-type-grid button>svg{flex-shrink:0;color:var(--accent-bright)}.cs-type-grid button b,.cs-type-grid button small{display:block}.cs-type-grid button b{font:600 12px var(--font-body)}.cs-type-grid button small{margin-top:4px;font:11px/1.4 var(--font-body);color:var(--ink-3)}
+.cs-type-note{margin:9px 0 0;color:var(--ink-3);font-size:11px}.cs-type-options{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:12px}.cs-type-options label{display:flex;flex-direction:column;gap:5px;font:11px var(--font-body);color:var(--ink-3)}.cs-type-options input{width:100%;min-width:0;font-size:11px}.cs-type-options>small{grid-column:1/-1;font-size:11px;color:var(--ink-3)}
+@media(max-width:560px){.cs-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-type-options{grid-template-columns:1fr}}

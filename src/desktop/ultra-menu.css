@@ -1,0 +1,14 @@
+/* Ultra Takip'te sohbetin sağ tık menüsü (UltraMenu.tsx); satırlar chat-menu.css'teki .chat-mark-item'dır. */
+.ut-menu { width: 232px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.ut-menu-head { padding: 5px 8px 6px; font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ut-menu .chat-mark-item { cursor: pointer; font-family: inherit; }
+.ut-menu-rename { display: flex; gap: 5px; padding: 4px; }
+.ut-menu-rename input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--inset); color: var(--ink); font: inherit; font-size: 12px; }
+.ut-menu-rename input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ut-menu-save { height: 28px; padding: 0 9px; border: 0; border-radius: var(--radius-sm); background: var(--hover-2); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.ut-menu-save:disabled { opacity: .5; cursor: default; }
+.ut-menu .ut-menu-beyin:disabled { cursor: default; opacity: .6; background: none; }
+.ut-menu-icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 2px 4px 4px; padding: 5px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--inset); }
+.ut-menu-icons button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink-2); cursor: pointer; }
+.ut-menu-icons button:hover, .ut-menu-icons button:focus-visible { background: var(--hover); color: var(--ink); }
+.ut-menu-icons button.on { background: var(--hover-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }

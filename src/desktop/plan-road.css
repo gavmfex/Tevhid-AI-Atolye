@@ -1,0 +1,182 @@
+/* Plan Ağı, Yol sekmesi. Yol tek bir çizgidir; bir maske, üzerinden geçilen kısmı (asfaltı) gösterir.
+   Renkler görünümün rollerinden gelir; üç görünüm yalnızca çizim ve süs bakımından ayrılır. */
+
+.plr-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;
+  --plr-road: color-mix(in srgb, var(--line) 75%, var(--page));
+  --plr-mark: var(--line-strong);
+  --plr-done: color-mix(in srgb, var(--ok) 46%, var(--card));
+  --plr-mark-done: color-mix(in srgb, var(--ok) 12%, var(--ink));
+  --plr-on-ok: var(--page);
+}
+:root[data-scheme='light'] .plr-scroll { --plr-done: color-mix(in srgb, var(--ok) 62%, var(--card)); --plr-mark-done: var(--card); --plr-on-ok: var(--card); }
+.plr-road { position: relative; width: 100%; font-family: var(--font-body); }
+.plr-road > svg { position: absolute; inset: 0; display: block; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - var(--fade, 60px)), transparent); mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - var(--fade, 60px)), transparent); }
+.plr-road path { fill: none; }
+.plr-bed { stroke: var(--plr-road); stroke-width: var(--rw); }
+.plr-cl { stroke: var(--plr-mark); stroke-width: 2.5; stroke-dasharray: 13 15; stroke-linecap: round; }
+.plr-bed-done { stroke: var(--plr-done); stroke-width: calc(var(--rw) + 2px); }
+.plr-cl-done { stroke: var(--plr-mark-done); stroke-width: 3; stroke-dasharray: 13 15; stroke-linecap: round; }
+.plr-rail-in, .plr-rail-out { display: none; }
+.plr-pm { stroke: #fff; stroke-width: calc(var(--rw) + 12px); transition: stroke-dasharray .6s cubic-bezier(.3, .7, .3, 1); }
+.plr-lane { stroke: var(--plr-road); stroke-width: calc(var(--rw) * .36); }
+.plr-lane.done { stroke: var(--plr-done); }
+.plr-terrain { display: none; }
+.plr-terrain path { stroke: color-mix(in srgb, var(--accent) 15%, transparent); stroke-width: 1.2; }
+.plr-road.instant * { transition: none !important; }
+
+.plr-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.plr-stops ul { margin: 0; padding: 0; list-style: none; }
+.plr-stop { position: absolute; width: 0; height: 0; --r: 18px; }
+.plr-stop.now { --r: 26px; z-index: 3; }
+.plr-road button { font: inherit; }
+.plr-road :is(button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plr-dot { position: absolute; z-index: 2; top: 0; left: 0; display: grid; place-items: center; width: calc(var(--r) * 2); height: calc(var(--r) * 2); padding: 0; box-sizing: border-box; transform: translate(-50%, -50%); border: 2.5px solid var(--line-strong); border-radius: 50%; background: var(--card); color: var(--ink-3); cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s, width .18s, height .18s; }
+.plr-dot svg { width: calc(var(--r) * 1.15); height: calc(var(--r) * 1.15); fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.plr-dot:hover { border-color: var(--ok); }
+.plr-dot:hover svg { color: var(--ok); opacity: .55; }
+.done > .plr-dot { border-color: var(--ok); background: var(--ok); color: var(--plr-on-ok); }
+.done > .plr-dot svg, .done > .plr-dot:hover svg { color: var(--plr-on-ok); opacity: 1; }
+.now > .plr-dot { border: 0; background: var(--accent-fill); color: var(--accent-on); box-shadow: 0 0 0 4px var(--page), 0 0 0 7px var(--accent); }
+.now > .plr-dot::before { content: ''; grid-area: 1 / 1; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-on); }
+.now > .plr-dot svg { grid-area: 1 / 1; }
+.now > .plr-dot:hover::before { opacity: 0; }
+.now > .plr-dot:hover svg { color: var(--accent-on); opacity: 1; }
+.now.done > .plr-dot::before { opacity: 0; }
+.now.done > .plr-dot svg { color: var(--accent-on); opacity: 1; }
+
+/* Ad, yanında küçük seçenekler düğmesi; ikisi birlikte tek satır */
+.plr-label { position: absolute; top: 0; display: flex; align-items: center; gap: 2px; width: max-content; transform: translateY(-50%); }
+.R > .plr-label { left: calc(var(--r) + 8px); }
+.L > .plr-label { right: calc(var(--r) + 8px); flex-direction: row-reverse; }
+.plr-name { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 32px; padding: 3px 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-2); font-size: 16.5px; font-weight: 580; line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer; }
+.L > .plr-label .plr-name { flex-direction: row-reverse; text-align: right; }
+.plr-t { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.done > .plr-label .plr-name { color: var(--ink-3); font-weight: 520; }
+.plr-name:hover { background: var(--hover); color: var(--ink); }
+.plr-go { flex: none; padding-inline: 4px; color: var(--ink-3); font-size: 12px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; }
+.plr-label:hover .plr-go, .plr-name:focus-visible ~ .plr-go { opacity: 1; }
+.plr-here { padding: 1px 8px; border-radius: 999px; background: var(--accent-fill); color: var(--accent-on); font-size: 12px; font-weight: 680; letter-spacing: .1px; line-height: 1.45; }
+
+/* Buradayız: işaretçinin yanında duran bir yol levhası */
+.now > .plr-label { margin-inline: 9px; }
+.now > .plr-label .plr-name { position: relative; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 15px 9px; border: 1.5px solid var(--accent); border-radius: var(--radius-card); background: var(--card); color: var(--ink); font-size: 23px; font-weight: 720; letter-spacing: -.2px; line-height: 1.12; box-shadow: 0 8px 22px -14px rgb(0 0 0 / .6); }
+.now.L > .plr-label .plr-name { align-items: flex-end; }
+.now > .plr-label .plr-name:hover { background: var(--card); }
+.now > .plr-label .plr-name::before { content: ''; position: absolute; top: 50%; width: 11px; height: 3px; background: var(--accent); }
+.now.R > .plr-label .plr-name::before { right: 100%; }
+.now.L > .plr-label .plr-name::before { left: 100%; }
+
+/* Seçenekler: göze batmaz, üzerine gelince ya da odaklanınca görünür */
+.plr-stop:has(.plr-tools.open) { z-index: 40; }
+.plr-tools { position: relative; display: inline-flex; flex: none; opacity: 0; transition: opacity .12s; }
+.plr-label:hover .plr-tools, .plr-sub:hover .plr-tools, .plr-tools:focus-within, .plr-tools.open { opacity: 1; }
+.plr-more { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-3); cursor: pointer; }
+.plr-more svg { stroke-width: 3.2; }
+.plr-more:hover, .plr-more[aria-expanded='true'] { background: var(--hover); color: var(--ink); }
+.plr-pop { position: absolute; z-index: 30; top: calc(100% + 4px); display: flex; flex-direction: column; min-width: 170px; padding: 5px; border-radius: var(--radius-card); background: var(--popover); box-shadow: var(--shadow-overlay); }
+.plr-pop.R { right: 0; }
+.plr-pop.L { left: 0; }
+.plr-pop button { min-height: 32px; padding: 5px 9px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-2); font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
+.plr-pop button:hover, .plr-pop button:focus-visible { background: var(--hover); color: var(--ink); }
+.plr-pop button.danger { color: var(--red); }
+
+/* Yan yol */
+.plr-sub { position: absolute; width: 0; height: 0; }
+.plr-subbtn { position: absolute; top: -16px; left: -16px; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px 0 3px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 13.5px; font-weight: 520; white-space: nowrap; cursor: pointer; }
+.plr-sub.L .plr-subbtn { right: -16px; left: auto; flex-direction: row-reverse; padding: 0 3px 0 8px; }
+.plr-subbtn i { display: grid; place-items: center; width: 26px; height: 26px; flex: none; box-sizing: border-box; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--card); font-style: normal; }
+.plr-subbtn i b { display: none; }
+.plr-subbtn svg { width: 16px; height: 16px; fill: none; stroke: var(--plr-on-ok); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.plr-l { min-width: 0; margin-inline: -2px; padding: 1px 5px; overflow: hidden; border-radius: var(--radius-sm); background: var(--page); line-height: 1.3; text-overflow: ellipsis; }
+.plr-subbtn:hover .plr-l { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.plr-subbtn:hover i { border-color: var(--ok); }
+.plr-subbtn[aria-checked='true'] { color: var(--ink-3); }
+.plr-subbtn[aria-checked='true'] i { border-color: var(--ok); background: var(--ok); }
+.plr-subbtn[aria-checked='true'] svg { opacity: 1; }
+/* Over a side street the control sits above the name; it takes clicks only while it shows. */
+.plr-sub .plr-tools { position: absolute; top: -48px; left: -16px; pointer-events: none; }
+.plr-sub:hover .plr-tools, .plr-sub .plr-tools:focus-within, .plr-sub .plr-tools.open { pointer-events: auto; }
+.plr-sub.L .plr-tools { right: -16px; left: auto; }
+
+/* İki durak arasına */
+.plr-ins { position: absolute; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; box-sizing: border-box; transform: translate(-50%, -50%); border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--card); color: var(--ink-2); line-height: 1; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.plr-ins::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
+.plr-ins:hover, .plr-ins:focus-visible { border-color: var(--accent); color: var(--ink); opacity: 1; }
+@media (hover: none) { .plr-ins, .plr-tools { opacity: 1; } .plr-sub .plr-tools { pointer-events: auto; } }
+
+/* Adlandırılacak yer ya da yolun sonu */
+.plr-add { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 15px; transform: translate(-50%, -50%); border: 1.5px dashed var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 14px; font-weight: 620; white-space: nowrap; cursor: pointer; }
+.plr-add:hover { border-style: solid; border-color: var(--accent); color: var(--ink); }
+.plr-ring { position: absolute; top: -18px; left: -18px; width: 36px; height: 36px; box-sizing: border-box; border: 2.5px dashed var(--accent); border-radius: 50%; background: var(--page); }
+.plr-new, .plr-rename { box-sizing: border-box; height: 38px; padding: 0 11px; border: 1.5px solid var(--accent); border-radius: var(--radius-control); background: var(--card); color: var(--ink); font: 560 15.5px var(--font-body); outline: 0; }
+.plr-new { position: absolute; top: -19px; }
+.plr-slot.R .plr-new { left: 28px; }
+.plr-slot.L .plr-new { right: 28px; }
+.plr-new::placeholder { color: var(--ink-3); font-weight: 450; }
+:is(.plr-new, .plr-rename):focus-visible { box-shadow: 0 0 0 2px var(--accent-tint); }
+.plr-rename.small { position: absolute; top: -17px; left: -16px; height: 34px; font-size: 13.5px; }
+.plr-sub.L .plr-rename.small { right: -16px; left: auto; }
+
+/* Oyuncu: oyun haritası hissi, eş yükselti çizgileri, parıltı ve işaretçide hafif nabız */
+:root[data-appearance='gamer'] .plr-terrain { display: block; }
+:root[data-appearance='gamer'] .plr-glow { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--ok) 55%, transparent)); }
+:root[data-appearance='gamer'] .plr-bed { stroke: color-mix(in srgb, var(--accent-fill) 6%, var(--plr-road)); }
+:root[data-appearance='gamer'] .plr-cl-done { animation: plr-flow 1.6s linear infinite; }
+:root[data-appearance='gamer'] .now > .plr-dot { box-shadow: 0 0 0 4px var(--page), 0 0 0 7px var(--accent), 0 0 34px 8px color-mix(in srgb, var(--accent-fill) 55%, transparent); }
+:root[data-appearance='gamer'] .now > .plr-dot::after { content: ''; position: absolute; inset: -7px; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; animation: plr-ping 2s ease-out infinite; }
+:root[data-appearance='gamer'] .now > .plr-label .plr-name { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 30px -6px color-mix(in srgb, var(--accent-fill) 60%, transparent); }
+:root[data-appearance='gamer'] .done > .plr-dot { box-shadow: 0 0 12px -1px color-mix(in srgb, var(--ok) 70%, transparent); }
+@keyframes plr-flow { to { stroke-dashoffset: -28; } }
+@keyframes plr-ping { 0% { transform: scale(1); opacity: .85; } 75%, 100% { transform: scale(1.6); opacity: 0; } }
+
+
+/* Terminal: köşeli çift hat, yazıyla işaretler */
+:root[data-appearance='terminal'] .plr-road { background-image: radial-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1.2px); background-position: 12px 12px; background-size: 24px 24px; }
+:root[data-appearance='terminal'] .plr-bed { stroke: var(--line-strong); stroke-width: 9; stroke-dasharray: 9 7; }
+:root[data-appearance='terminal'] .plr-rail-out { display: inline; stroke: var(--page); stroke-width: 5; }
+:root[data-appearance='terminal'] :is(.plr-cl, .plr-cl-done) { display: none; }
+:root[data-appearance='terminal'] .plr-bed-done { stroke: var(--ok); stroke-width: 9; }
+:root[data-appearance='terminal'] .plr-rail-in { display: inline; stroke: var(--page); stroke-width: 5; }
+:root[data-appearance='terminal'] .plr-lane { stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 6 5; }
+:root[data-appearance='terminal'] .plr-lane.done { stroke: var(--ok); stroke-dasharray: none; }
+:root[data-appearance='terminal'] .plr-dot { width: 44px; height: 32px; border: 0; border-radius: 2px; background: var(--page); color: var(--ink-3); font-size: 16px; font-weight: 700; }
+:root[data-appearance='terminal'] :is(.plr-dot svg, .plr-subbtn svg) { display: none; }
+:root[data-appearance='terminal'] .plr-dot::before { content: '( )'; width: auto; height: auto; border-radius: 0; background: none; }
+:root[data-appearance='terminal'] .plr-dot:hover { color: var(--ok); }
+:root[data-appearance='terminal'] .done > .plr-dot { background: var(--page); color: var(--ok); }
+:root[data-appearance='terminal'] .done > .plr-dot::before { content: '(x)'; }
+:root[data-appearance='terminal'] :is(.now > .plr-dot, .now.done > .plr-dot) { width: 52px; height: 36px; background: var(--accent-fill); color: var(--accent-on); box-shadow: none; font-size: 18px; }
+:root[data-appearance='terminal'] .now > .plr-dot::before { content: '(>)'; opacity: 1; }
+:root[data-appearance='terminal'] .now.done > .plr-dot::before { content: '(x)'; }
+:root[data-appearance='terminal'] .now > .plr-label .plr-name { background: var(--page); box-shadow: none; font-size: 20px; font-weight: 700; letter-spacing: 0; }
+:root[data-appearance='terminal'] .now > .plr-label .plr-name::before { height: 1px; }
+:root[data-appearance='terminal'] .plr-here { padding: 0; border-radius: 0; background: none; color: var(--accent); font-weight: 600; }
+:root[data-appearance='terminal'] .now.R .plr-here::before { content: '<- '; }
+:root[data-appearance='terminal'] .now.L .plr-here::after { content: ' ->'; }
+:root[data-appearance='terminal'] .done > .plr-label .plr-t::after { content: ' [ok]'; color: var(--ok); font-size: 12px; font-weight: 600; }
+:root[data-appearance='terminal'] .plr-subbtn i { width: 30px; border: 0; border-radius: 0; background: var(--page); font-weight: 600; }
+:root[data-appearance='terminal'] .plr-subbtn i b { display: block; color: var(--ink-3); font-weight: 600; }
+:root[data-appearance='terminal'] .plr-subbtn[aria-checked='true'] i { background: var(--page); }
+:root[data-appearance='terminal'] .plr-subbtn[aria-checked='true'] i b { color: var(--ok); }
+:root[data-appearance='terminal'] :is(.plr-subbtn, .plr-add, .plr-ins) { border-radius: 2px; }
+:root[data-appearance='terminal'] .plr-ring { top: -16px; left: -22px; display: grid; place-items: center; width: 44px; height: 32px; border: 0; border-radius: 2px; color: var(--accent); font-size: 16px; font-weight: 700; }
+:root[data-appearance='terminal'] .plr-ring::before { content: '( )'; }
+:root[data-appearance='terminal'] .plr-slot.R .plr-new { left: 32px; }
+:root[data-appearance='terminal'] .plr-slot.L .plr-new { right: 32px; }
+:root[data-appearance='terminal'] .plr-add { background: var(--page); }
+
+@container plan (max-width: 1100px) { .plr-go { display: none; } }
+@container plan (max-width: 560px) {
+  .plr-name { font-size: 15.5px; }
+  .now > .plr-label .plr-name { font-size: 20px; }
+}
+
+/* Hafif mod ve azaltılmış hareket: parıltı, nabız ve akış kapanır */
+:root[data-light] .plr-glow { filter: none !important; }
+:root[data-light] :is(.plr-cl-done, .now > .plr-dot::after) { animation: none !important; }
+:root[data-light] .now > .plr-dot::after { display: none; }
+:root[data-light] :is(.plr-pm, .plr-dot) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .plr-scroll *, .plr-scroll *::before, .plr-scroll *::after { transition: none !important; animation: none !important; }
+}

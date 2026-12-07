@@ -1,0 +1,199 @@
+/* ────────────────────────────────────────────────────────────────
+   Tevhid AI Stüdyo — tema değişkenleri
+   Her tema yalnızca ton parametrelerini değiştirir; tüm arayüz renkleri
+   (desktop.css, global.css, mcp.css, documents.css) bu parametrelerden
+   hsl() ile türetilir. Tema seçimi: <html data-theme="...">.
+   ──────────────────────────────────────────────────────────────── */
+:root,
+:root[data-theme='turuncu'] {
+  /* Vurgu: canlı turuncu (Blender benzeri) */
+  --accent-h: 24;
+  --accent-s: 92%;
+  --accent-l: -16%;
+  /* İkinci vurgu: altın sarısı */
+  --accent2-h: 40;
+  --accent2-s: 85%;
+  --accent2-l: -12%;
+  /* Yumuşak vurgu (soluk tonlar) */
+  --soft-k: 1;
+  --accent-soft-l: -4%;
+  /* Nötr yüzeyler: hafif sıcak gri */
+  --neutral-h: 30;
+  --neutral-s: 7%;
+}
+:root[data-theme='turkuaz'] {
+  --accent-h: 176;
+  --accent-s: 62%;
+  --accent-l: -20%;
+  --accent2-h: 200;
+  --accent2-s: 80%;
+  --accent2-l: -8%;
+  --soft-k: 0.9;
+  --accent-soft-l: -6%;
+  --neutral-h: 200;
+  --neutral-s: 10%;
+}
+:root[data-theme='mavi'] {
+  --accent-h: 212;
+  --accent-s: 88%;
+  --accent-l: -12%;
+  --accent2-h: 190;
+  --accent2-s: 75%;
+  --accent2-l: -10%;
+  --soft-k: 1;
+  --accent-soft-l: -4%;
+  --neutral-h: 218;
+  --neutral-s: 10%;
+}
+:root[data-theme='mor'] {
+  --accent-h: 286;
+  --accent-s: 78%;
+  --accent-l: -8%;
+  --accent2-h: 252;
+  --accent2-s: 85%;
+  --accent2-l: 0%;
+  --soft-k: 1;
+  --accent-soft-l: 0%;
+  --neutral-h: 262;
+  --neutral-s: 9%;
+}
+:root[data-theme='pembe'] {
+  --accent-h: 348;
+  --accent-s: 72%;
+  --accent-l: 0%;
+  --accent2-h: 262;
+  --accent2-s: 82%;
+  --accent2-l: 0%;
+  --soft-k: 1;
+  --accent-soft-l: 0%;
+  --neutral-h: 265;
+  --neutral-s: 8%;
+}
+
+/* Palet temaları (Buz Ejderi, Yakut Gecesi …) tema motorundan gelir: theme-engine.ts ve
+   theme-engine.css. Motor, bu dosyadaki ton parametrelerini de paletten hesaplayıp yazar. */
+
+/* Genex shape language (MIT, see THIRD_PARTY_NOTICES.md): a wide sans, flat
+   surfaces separated by 1px lines, 16px cards, 11px controls and 10px chips.
+   Colour still comes from the theme hues above. */
+@font-face {
+  font-family: 'Zalando Sans SemiExpanded';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../assets/fonts/ZalandoSansSemiExpanded-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/Geist-variable.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ── Genex surfaces, tinted by the neutral hue ── */
+  --page: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 5.4%);
+  --rail: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 4.2%);
+  --card: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 8.2%);
+  --popover: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 10.2%);
+  --inset: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 11%);
+  --hover: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 13.5%);
+  --hover-2: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 16%);
+  --line: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 12.4%);
+  --line-strong: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.4) 16.5%);
+  --ink: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.3) 88%);
+  --ink-2: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.3) 78%);
+  --ink-3: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.3) 66%);
+  --ink-4: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.3) 45%);
+  --accent-fill: hsl(var(--accent-h) var(--accent-s) calc(72% + var(--accent-l)));
+  --accent-fill-hover: hsl(var(--accent-h) var(--accent-s) calc(77% + var(--accent-l)));
+  --accent-on: hsl(var(--neutral-h) calc(var(--neutral-s) * 0.3) 7%);
+  --accent-tint: hsl(var(--accent-h) var(--accent-s) calc(72% + var(--accent-l)) / 0.16);
+  --focus-edge: color-mix(in oklab, var(--accent-fill) 18%, var(--line-strong));
+
+  /* ── Genex shape ── */
+  --radius-card: 16px;
+  --radius-control: 11px;
+  --radius-chip: 10px;
+  --radius-xs: 6px;
+  --h-ctl: 32px;
+  --shadow-hairline: 0 0 0 1px var(--line);
+  --shadow-raised: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.13);
+  --shadow-overlay: 0 0 0 1px var(--line-strong), 0 16px 48px rgb(0 0 0 / 0.3);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-quick: 150ms;
+
+  /* ── Surfaces ── */
+  --bg: var(--page);
+  --bg-deep: var(--rail);
+  --surface-1: var(--card);
+  --surface-2: var(--inset);
+  --surface-3: var(--hover);
+  --surface-solid: var(--card);
+  --sidebar-glass: var(--rail);
+  --topbar-glass: var(--page);
+
+  /* ── Ink ── */
+  --text: var(--ink);
+  --text-bright: #ffffff;
+  --text-dim: var(--ink-3);
+  --text-muted: var(--ink-4);
+
+  /* ── Brand ── */
+  --accent: hsl(var(--accent-h) var(--accent-s) calc(78% + var(--accent-l)));
+  --accent-bright: hsl(var(--accent-h) var(--accent-s) calc(88% + var(--accent-l)));
+  --accent2: hsl(var(--accent2-h) var(--accent2-s) calc(77% + var(--accent2-l)));
+  --accent-dim: hsl(var(--accent-h) var(--accent-s) calc(78% + var(--accent-l)) / 0.14);
+  --accent2-dim: hsl(var(--accent2-h) var(--accent2-s) calc(77% + var(--accent2-l)) / 0.14);
+  --green: #6ee7a0;
+  --amber: #eab56e;
+  --blue: #7eb8ff;
+  --red: #e87070;
+
+  --green-dim: rgba(110, 231, 160, 0.13);
+  --amber-dim: rgba(234, 181, 110, 0.13);
+  --red-dim: rgba(232, 112, 112, 0.13);
+
+  /* ── Hairlines & gradient edges ── */
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+  --edge: linear-gradient(var(--line-strong), var(--line-strong));
+  --edge-soft: linear-gradient(var(--line), var(--line));
+  --edge-amber: linear-gradient(
+    135deg,
+    rgba(234, 181, 110, 0.5),
+    hsl(var(--accent-h) var(--accent-s) calc(78% + var(--accent-l)) / 0.2) 60%,
+    rgba(255, 255, 255, 0.06)
+  );
+
+  /* ── Depth & glow ── */
+  --shadow-1: var(--shadow-hairline);
+  --shadow-2: var(--shadow-overlay);
+  --glow-accent: none;
+  --glow-accent-strong: none;
+  --glow-amber: none;
+  --focus-ring: 0 0 0 1px var(--focus-edge);
+
+  /* ── Type ── */
+  --font-body: 'Zalando Sans SemiExpanded', 'Geist', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+
+  /* ── Shape ── */
+  --radius-sm: 8px;
+  --radius: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-pill: 999px;
+
+  /* ── Layout ── */
+  --sidebar-w: 300px;
+  --topbar-h: 52px;
+
+  /* ── Motion ── */
+  --ease: var(--ease-out);
+  --t-fast: var(--t-quick);
+  --t-med: 220ms;
+}

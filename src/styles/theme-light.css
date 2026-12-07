@@ -1,0 +1,96 @@
+/* Açık tema (<html data-scheme="light">: tema motorunun Şafak kurgusu).
+   Yüzey renkleri theme-engine.css içinde; burada koyu zemin varsayan yerler düzeltilir. */
+:root[data-scheme='light'] {
+  color-scheme: light;
+  /* Bileşenlerdeki sabit nötr açıklıklar calc(var(--nl0) + var(--nlk) * L) yazılır:
+     koyu temalarda L aynen kalır, açık temada 100% - L olur (7% yüzey → 93%). */
+  --nl0: 100%;
+  --nlk: -1;
+  --pt-surface: var(--card);
+  --green-dim: color-mix(in srgb, var(--green) 12%, transparent);
+  --amber-dim: color-mix(in srgb, var(--amber) 12%, transparent);
+  --red-dim: color-mix(in srgb, var(--red) 10%, transparent);
+  --shadow-raised: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.07);
+  --shadow-overlay: 0 0 0 1px var(--line-strong), 0 16px 48px rgb(0 0 0 / 0.14);
+}
+:root[data-scheme='light'] .pt-screen { --pt-surface: var(--card); }
+
+/* Sarayın iç salonu: Varlıklar, Motor Odası ve Ödül Haritası parıltılı kartlarla koyu zemine
+   göre çizildi. Açık temada bu ekranlar temanın gece tonunda kalır (--hall-* temadan gelir).
+   Türetilmiş değişkenler (--text, --surface-1 …) :root'ta çözüldüğü için yeniden yazılır. */
+:root[data-scheme='light']:not([data-appearance]) .assets-screen,
+:root[data-scheme='light']:not([data-appearance]) .as-detail-scrim {
+  color-scheme: dark;
+  --nl0: 0%;
+  --nlk: 1;
+  --page: hsl(var(--hall-h) var(--hall-s) 5.4%);
+  --rail: hsl(var(--hall-h) var(--hall-s) 4.2%);
+  --card: hsl(var(--hall-h) var(--hall-s) 8.2%);
+  --popover: hsl(var(--hall-h) var(--hall-s) 10.2%);
+  --inset: hsl(var(--hall-h) var(--hall-s) 11%);
+  --hover: hsl(var(--hall-h) var(--hall-s) 13.5%);
+  --hover-2: hsl(var(--hall-h) var(--hall-s) 16%);
+  --line: hsl(var(--hall-h) var(--hall-s) 12.4%);
+  --line-strong: hsl(var(--hall-h) var(--hall-s) 16.5%);
+  --ink: var(--hall-ink);
+  --ink-2: color-mix(in srgb, var(--hall-ink) 85%, #000);
+  --ink-3: color-mix(in srgb, var(--hall-ink) 68%, #000);
+  --ink-4: color-mix(in srgb, var(--hall-ink) 48%, #000);
+  --text: var(--ink);
+  --text-bright: #ffffff;
+  --text-dim: var(--ink-3);
+  --text-muted: var(--ink-4);
+  --bg: var(--page);
+  --bg-deep: var(--rail);
+  --surface-1: var(--card);
+  --surface-2: var(--inset);
+  --surface-3: var(--hover);
+  --surface-solid: var(--card);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+  --accent: var(--hall-accent);
+  --accent-bright: color-mix(in srgb, var(--hall-accent) 70%, #fff);
+  --accent-fill: var(--hall-accent-fill);
+  --accent-fill-hover: var(--hall-accent);
+  --accent-on: #ffffff;
+  --accent-tint: color-mix(in srgb, var(--hall-accent-fill) 16%, transparent);
+  --accent-dim: color-mix(in srgb, var(--hall-accent) 14%, transparent);
+  --accent2: var(--hall-accent2);
+  --accent2-dim: color-mix(in srgb, var(--hall-accent2) 14%, transparent);
+  --focus-edge: color-mix(in oklab, var(--hall-accent-fill) 30%, var(--line-strong));
+  --as-surface: hsl(var(--hall-h) calc(var(--hall-s) + 2%) 8.6%);
+  --pt-surface: hsl(var(--hall-h) calc(var(--hall-s) + 2%) 8.6%);
+  --green: #6ee7a0;
+  --amber: #eab56e;
+  --blue: #7eb8ff;
+  --red: #ff6b6b;
+  --green-dim: rgb(110 231 160 / 0.13);
+  --amber-dim: rgb(234 181 110 / 0.13);
+  --red-dim: rgb(255 107 107 / 0.13);
+  --shadow-raised: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.13);
+  --shadow-overlay: 0 0 0 1px var(--line-strong), 0 16px 48px rgb(0 0 0 / 0.3);
+  color: var(--ink);
+}
+
+/* Prototipler ve proje sayfası: açık zeminde kaybolan sabit açık yazılar. Oyun sahnesi
+   (.pt-stage) bir cihaz ekranı gibi koyu kalır. */
+:root[data-scheme='light'] :is(.pt-hero h1, .pt-tile-body strong, .pt-title, .pt-plan-head strong, .pt-empty h2) { color: var(--text-bright); }
+:root[data-scheme='light'] :is(.pt-seg button, .pt-seg button:hover) { background: rgb(0 0 0 / 0.04); }
+:root[data-scheme='light'] .pt-menu button.danger { color: var(--red); }
+:root[data-scheme='light'] .pt-menu button.danger.armed { color: #ffffff; }
+:root[data-scheme='light'] .parent-link { color: var(--accent); }
+
+/* Ajan etiketi rengi satır içi (koyu zemin için pastel): açık zeminde koyulaştır. */
+:root[data-scheme='light'] .agent-label { color: var(--ink-2) !important; opacity: 1; filter: none; font-weight: 600; }
+/* Etkin ray simgesinin yazısı okunur vurgu tonunda; yanındaki çizgi paletin parlak renginde kalır. */
+:root[data-scheme='light'] .rail-tool.active { color: var(--accent); }
+
+/* Labels and code changes originally used pastel colours for a dark canvas. */
+:root[data-scheme='light'] .agent-error { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); background: var(--red-dim); }
+:root[data-scheme='light'] .agent-diff .removed { color: var(--red); }
+:root[data-scheme='light'] .agent-diff .added { color: var(--green); }
+:root[data-scheme='light'] :is(.chat-options, .changes-view) .danger { color: var(--red); }
+:root[data-scheme='light'] .changes-actions button[aria-pressed='true'] { color: var(--green); border-color: var(--green); }
+:root[data-scheme='light'] .ws-row .ws-badge { color: #ffffff; }
+:root[data-scheme='light'] .status-shortcut { opacity: 1; }
+:root[data-scheme='light'] :is(input, textarea)::placeholder { opacity: 1; }

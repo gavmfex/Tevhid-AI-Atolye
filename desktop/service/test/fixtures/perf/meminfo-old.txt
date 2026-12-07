@@ -1,0 +1,15 @@
+** MEMINFO in pid 2210 [com.tevhid.cocuk] **
+                   Pss  Private  Private  Swapped     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    50000    49900        0        0    60000    52000     8000
+        TOTAL   180000   150000    20000        0    70000    60000    10000
+
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     8000
+         Native Heap:    49900
+            Graphics:    40000
+
+               TOTAL:   180000      TOTAL SWAP PSS:        0

@@ -1,0 +1,141 @@
+/* İş grafiği: Genex "Builds" tuvalinin Atölye karşılığı (MIT, THIRD_PARTY_NOTICES.md). Nötr gri yüzeyler;
+   tema rengi yalnızca seçim halkasında, çalışan işte ve birincil düğmelerde. Değerler tokens.css'ten. */
+.tg { --tg-edge: color-mix(in oklab, var(--ink-3) 38%, var(--page)); position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: hidden; background: var(--page); border-radius: inherit; color: var(--ink); font-family: var(--font-body); container-type: inline-size; }
+
+/* Üst şerit: durum, süre, son olay */
+.tg-status { position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); background: var(--page); }
+.tg-status p { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3); }
+.tg-status strong { font-weight: 600; color: var(--ink); }
+.tg-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-4); }
+.tg-dot.working, .tg-dot.live { background: var(--accent); }
+.tg-dot.review { background: var(--amber); }
+.tg-dot.verified, .tg-dot.approved { background: var(--green); }
+.tg-dot.live { animation: tg-pulse 1.6s ease-in-out infinite; }
+.tg-title { max-width: 32%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 550; color: var(--ink-2); }
+
+/* Tuval: 22px noktalı ızgara; kamera arka plan konumunu ve katmanın transform'unu doğrudan boyar. */
+.tg-canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background-color: var(--page); background-image: radial-gradient(var(--line-strong) 1px, transparent 1.25px); background-size: 22px 22px; }
+.tg-canvas.panning { cursor: grabbing; }
+.tg-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: opacity var(--t-quick) var(--ease-out); }
+.tg-layer.quiet { opacity: .55; }
+.tg-edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.tg-edge { fill: none; stroke: var(--tg-edge); stroke-width: 1; }
+.tg-edge.pending { stroke-dasharray: 5 4; }
+.tg-edge.dotted { stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 1.25; }
+.tg-edge.live { stroke: var(--accent); stroke-dasharray: 4 4; }
+
+/* Düğümler: hepsi aynı boyda; resim kartı doldurur, yazı altta koyu geçişin üstünde. */
+.tg-node { position: absolute; display: block; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 0 0 1px var(--line-strong); transition: box-shadow var(--t-quick) var(--ease-out); }
+.tg-node:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink-3) 40%, var(--line-strong)); }
+.tg-node:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-edge); }
+.tg-node.working { box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 6px var(--accent-tint); }
+.tg-node.working::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: tg-ring 1.6s ease-in-out infinite; }
+.tg-node.selected { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-tint); }
+.tg-node.ghost { background: transparent; box-shadow: none; }
+.tg-node.ghost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px dashed color-mix(in oklab, var(--ink-3) 35%, var(--line-strong)); pointer-events: none; }
+.tg-node.ghost.selected { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-tint); }
+.tg-picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.tg-hatch { position: absolute; inset: 0; display: block; background: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 8px), var(--inset); }
+.tg-face { position: absolute; inset: 0; }
+.tg-face.dim .tg-picture, .tg-face.stale .tg-picture { opacity: .5; }
+.tg-empty { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 11px; color: var(--ink-4); }
+.tg-chip { position: absolute; top: 8px; right: 8px; padding: 0 6px; border-radius: 7px; background: rgb(14 14 16 / 72%); color: #fff; font-size: 10.5px; line-height: 17px; }
+.tg-caption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 26px 11px 9px; background: linear-gradient(to top, var(--card) 55%, transparent); }
+.tg-caption.on-picture { --green: #8fdca4; --amber: #f3cd8a; --red: #f6a0a4; --ink-3: rgb(255 255 255 / 72%); --ink-4: rgb(255 255 255 / 60%); background: linear-gradient(to top, rgb(14 14 16 / 94%) 0%, rgb(14 14 16 / 70%) 50%, rgb(14 14 16 / 0%) 100%); }
+.tg-caption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 17px; font-weight: 600; color: var(--ink); }
+.tg-caption.on-picture b { color: #fff; }
+.tg-word { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 15px; color: var(--ink-3); }
+.tg-word.green { color: var(--green); } .tg-word.amber { color: var(--amber); } .tg-word.red { color: var(--red); } .tg-word.accent { color: var(--accent); } .tg-word.muted { color: var(--ink-3); }
+.tg-pulse { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: tg-pulse 1.6s ease-in-out infinite; }
+
+/* İstek, varlıklar, boş yer */
+.tg-request .tg-quote { position: absolute; left: 11px; right: 11px; top: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 17px; color: var(--ink-2); }
+.tg-request .tg-caption { background: linear-gradient(to top, var(--card) 70%, transparent); }
+.tg-assets { display: flex; flex-direction: column; gap: 7px; padding: 8px; }
+.tg-thumbs { display: flex; flex: 1; min-height: 0; gap: 6px; }
+.tg-thumb { position: relative; flex: 1; overflow: hidden; border-radius: 8px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
+.tg-tile-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 3px; }
+.tg-tile-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 17px; font-weight: 600; }
+.tg-slot .tg-slot-plus { position: absolute; left: 50%; top: 32%; display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--inset); color: var(--ink-3); }
+.tg-slot .tg-caption { background: none; }
+
+/* Parça adı satırı ve göz kapıları */
+.tg-label { position: absolute; display: flex; align-items: baseline; gap: 6px; height: 22px; padding: 0 2px; border: 0; border-radius: var(--radius-xs); background: none; color: var(--ink); font: inherit; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.tg-label b { overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; font-weight: 600; }
+.tg-label span { flex: none; font-size: 11px; color: var(--ink-3); }
+.tg-label:hover b { text-decoration: underline; }
+.tg-canvas[data-zoom='far'] :is(.tg-label, .tg-caption, .tg-chip, .tg-quote) { visibility: hidden; }
+.tg-gate { position: absolute; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--ink-3) 62%, var(--page)); background: var(--page); color: color-mix(in oklab, var(--ink-3) 62%, var(--page)); cursor: pointer; }
+.tg-gate.passed { border-color: var(--green); color: var(--green); }
+.tg-gate.changes { border-color: var(--amber); color: var(--amber); }
+.tg-gate:focus-visible { outline: 2px solid var(--focus-edge); outline-offset: 2px; }
+
+/* Yakınlaştırma hapı */
+.tg-zoom { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 3px; border-radius: var(--radius-control); background: var(--card); box-shadow: var(--shadow-raised); cursor: default; }
+.tg-zoom button { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink-3); font: 500 13px var(--font-body); cursor: pointer; }
+.tg-zoom button:hover { background: var(--hover); color: var(--ink); }
+.tg-zoom span { width: 40px; text-align: center; font: 11px var(--font-mono); color: var(--ink-3); }
+.tg-zoom i { width: 1px; height: 14px; margin: 0 2px; background: var(--line-strong); }
+.tg-zoom .tg-fit { font-size: 11.5px; color: var(--ink-2); }
+.tg-error { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); margin: 0; padding: 6px 10px; border-radius: var(--radius-chip); background: var(--popover); color: var(--red); font-size: 11px; box-shadow: var(--shadow-raised); }
+
+/* Sağ inceleme paneli */
+.tg-inspector { position: absolute; z-index: 4; top: 52px; right: 8px; bottom: 8px; display: flex; flex-direction: column; width: min(320px, calc(100% - 16px)); border-radius: var(--radius-card); background: var(--popover); box-shadow: var(--shadow-overlay); animation: tg-in var(--t-quick) var(--ease-out); cursor: auto; }
+.tg-inspector header { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.tg-inspector h3 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--ink); }
+.tg-inspector-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.tg-inspector-body h4 { margin: 14px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.tg-inspector-body p { margin: 0 0 10px; }
+.tg-inspector footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); }
+.tg-inspector footer > span { flex: 1 1 110px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-inspector footer b { font-weight: 600; color: var(--ink); }
+.tg-inspector .desk-primary, .tg-inspector .desk-secondary { min-height: 30px; padding: 0 12px; font-size: 12px; color: var(--ink); }
+.tg-inspector .desk-primary { color: var(--accent-on); }
+.tg-inspector :disabled { opacity: .5; cursor: default; }
+.tg-muted { color: var(--ink-3); }
+.tg-goal { white-space: pre-wrap; color: var(--ink); }
+.tg-criteria, .tg-events, .tg-turns, .tg-assets { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; padding: 0; list-style: none; }
+.tg-criteria li.done { color: var(--ink-3); }
+.tg-events li, .tg-turns li { display: flex; justify-content: space-between; gap: 10px; }
+.tg-events small, .tg-turns li span:first-child { flex: none; color: var(--ink-4); font-size: 11px; }
+.tg-turns li.undone { color: var(--ink-4); text-decoration: line-through; }
+.tg-who { display: flex; align-items: center; gap: 6px; }
+.tg-who .tg-word { display: inline-flex; }
+.tg-gate-line { display: flex; align-items: center; gap: 6px; color: var(--ink-3); }
+.tg-gate-line.passed { color: var(--green); } .tg-gate-line.changes { color: var(--amber); }
+.tg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tg-actions select { height: 30px; max-width: 100%; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--inset); color: var(--ink); font: 12px var(--font-body); }
+.tg-shot { position: relative; display: block; height: 150px; margin-bottom: 10px; overflow: hidden; border-radius: var(--radius-control); box-shadow: 0 0 0 1px var(--line); }
+.tg-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 10px; }
+.tg-facts dt { color: var(--ink-4); } .tg-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tg-assets button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px; border: 0; border-radius: var(--radius-xs); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tg-assets button:hover:not(:disabled) { background: var(--hover); }
+.tg-assets button > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.tg-assets b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; color: var(--ink); }
+.tg-assets small { font-size: 10.5px; color: var(--ink-4); }
+.tg-asset-thumb, .tg-asset-kind { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 32px; overflow: hidden; border-radius: 6px; background: var(--inset); font-size: 9.5px; color: var(--ink-3); }
+.tg-changes { position: absolute; inset: 0; z-index: 6; }
+.tg-changes .changes-view { top: 0; }
+
+/* Pencere hâli ve görev panosundaki gömülü hâl */
+.tg-overlay { position: fixed; inset: 0; z-index: 90; display: flex; padding: 10px; background: color-mix(in oklab, var(--rail) 82%, transparent); backdrop-filter: blur(4px); }
+.tg-overlay > .tg { flex: 1; border-radius: var(--radius-card); box-shadow: var(--shadow-overlay); }
+.task-graph-embed { height: min(560px, 70vh); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-hairline); }
+
+@keyframes tg-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes tg-ring { 0%, 100% { opacity: .9; } 50% { opacity: .2; } }
+@keyframes tg-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+/* GT 730: hafif modda ve azaltılmış hareket tercihinde sürekli animasyon yok. */
+.tg.light *, .tg.light *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tg *, .tg *::after { animation: none !important; } }
+@container (max-width: 520px) { .tg-inspector { top: auto; left: 8px; width: auto; height: 60%; } .tg-title { display: none; } }
+
+/* Görev panosundaki Liste | Grafik anahtarı, görev seçici ve görev panelindeki "Grafiği aç" */
+.task-view-switch { display: inline-flex; gap: 2px; margin-left: 10px; padding: 2px; border-radius: var(--radius-chip); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
+.task-view-switch button { height: 22px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ink-3); font: 500 11px var(--font-body); cursor: pointer; }
+.task-view-switch button[aria-pressed='true'] { background: var(--hover-2); color: var(--ink); }
+.task-graph-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.task-graph-picker button { display: inline-flex; align-items: center; gap: 7px; max-width: 260px; height: 28px; padding: 0 11px; border: 0; border-radius: var(--radius-chip); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font: 12px var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.task-graph-picker button[aria-selected='true'] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--hover); }
+.task-graph-open { flex: none; height: 26px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); font: 500 11px var(--font-body); cursor: pointer; }
+.task-graph-open:hover { background: var(--hover); color: var(--ink); }

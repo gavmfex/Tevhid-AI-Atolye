@@ -1,0 +1,487 @@
+/* Ultra Takip: many coordinators at a glance (look: workspace/maketler/atolye/ultra-takip-yeni-duzen.html, approved
+   2026-11-11). The map (a free canvas), with the Beyin chat on the right. The state colours are
+   the mockup's: blue works, amber waits for you, green is finished; red stays only for a new result. The lights run at
+   a low frame rate (steps) and rest off screen, while the window is hidden and, on a crowded screen, on the
+   sub-agents' wires. */
+.ut-screen { --ut-ok: #7fc9a3; --ut-wait: #e8bb78; --ut-work: #8dbfd4; --ut-new: #ff5c6e; --ut-soft: color-mix(in srgb, var(--accent) 62%, #ffd0d6); --ut-claude: var(--agent-icon-claude, #dba68c); --ut-codex: var(--agent-icon-codex, #88d8bf); --ut-kimi: var(--agent-icon-kimi, #b3a3f7); --ut-shell: var(--agent-icon-terminal, #89b7ed); --ut-ease: cubic-bezier(.22, 1, .36, 1); position: relative; flex: 1; width: 100%; height: 100%; min-height: 0; display: grid; grid-template-rows: 76px minmax(0, 1fr); background: var(--page); color: var(--ink); font-size: 13px; line-height: 1.45; }
+/* Only this screen's own buttons. Keep the reset weaker than each control's
+   spacing and typography, including buttons in the header and popovers. */
+:where(.ut-top button:not(.ub-drop *), .ut-toolbar button, .ut-stage button, .ut-pop button, .ut-foot button, .ub-side-head button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ut-screen [data-agent='claude'] { --ut-agent: var(--ut-claude); }
+.ut-screen [data-agent='codex'] { --ut-agent: var(--ut-codex); }
+.ut-screen [data-agent='kimi'] { --ut-agent: var(--ut-kimi); }
+.ut-screen [data-agent='shell'] { --ut-agent: var(--ut-shell); }
+
+/* ── Top bar: the title, Bitenler and the Beyin chat ── */
+.ut-top { position: relative; z-index: 30; display: flex; align-items: center; gap: 28px; padding: 0 28px; background: var(--rail); border-bottom: 1px solid var(--line); min-width: 0; }
+.ut-title { display: flex; align-items: center; gap: 11px; flex: none; }
+.ut-title > svg { color: var(--ut-soft); }
+.ut-top h1 { margin: 0; font: 650 21px var(--font-display); letter-spacing: -.5px; white-space: nowrap; }
+/* The views: Harita and İşler (2026-11-25), the switch the screen had in its first two-view days. */
+.ut-seg { display: flex; flex-shrink: 0; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, var(--rail)); }
+.ut-screen .ut-seg button { min-height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border-radius: 7px; color: var(--ink-3); font-size: 13px; font-weight: 550; white-space: nowrap; transition: background .15s, color .15s; }
+.ut-screen .ut-seg button:hover { color: var(--ink-2); background: var(--hover); }
+.ut-screen .ut-seg button.on { background: var(--hover-2); color: var(--ink); box-shadow: 0 1px 4px #0003; }
+.ut-top-right { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.ut-screen .ut-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ut-screen .ut-btn:hover { background: var(--hover-2); color: var(--ink); }
+.ut-screen .ut-btn.ghost { background: transparent; border-color: transparent; color: var(--ink-3); width: 32px; height: 32px; padding: 0; }
+.ut-screen .ut-btn.ghost:hover, .ut-screen .ut-btn.ghost.on, .ut-screen .ut-btn.ghost[aria-pressed='true'] { color: var(--ink); background: var(--hover); }
+.ut-screen .ut-btn.big { height: 38px; padding: 0 16px; font-size: 13px; }
+.ut-screen .ut-btn.quiet { background: transparent; color: var(--ink-3); }
+.ut-screen .ut-btn.ub-toggle.on { background: color-mix(in srgb, var(--accent) 6%, transparent); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); color: var(--ut-soft); }
+.ut-btn.ub-toggle .beyin-face { width: 17px; height: 17px; }
+
+/* ── The work area: the views on the left, the Beyin chat on the right ── */
+.ut-work { position: relative; display: flex; min-width: 0; min-height: 0; }
+.ut-overview { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ut-toolbar { flex: none; min-height: 64px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 12px 26px; border-bottom: 1px solid var(--line); }
+.ut-screen .ut-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 10px; border-radius: 8px; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.ut-chip b { font-weight: 550; color: var(--ink-2); }
+.ut-chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ut-chip[data-filter='working'] i { color: var(--ut-work); }
+.ut-chip[data-filter='waiting'] i { color: var(--ut-wait); }
+.ut-chip[data-filter='done'] i { color: var(--ut-ok); }
+.ut-chip[data-filter='stopped'] i { color: var(--ink-4); }
+.ut-screen .ut-chip:hover { background: var(--hover); color: var(--ink-2); }
+.ut-screen .ut-chip.on { background: var(--hover-2); color: var(--ink); }
+.ut-chip.on b { color: var(--ink); }
+.ut-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.ut-search { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink-3); }
+.ut-search:focus-within { border-color: var(--ink-3); }
+.ut-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font-size: 13px; }
+.ut-stage { position: relative; flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.ut-stage[data-view='free'] { overflow: hidden; }
+.ut-foot { flex: none; height: 35px; display: flex; align-items: center; gap: 7px; padding: 0 28px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 11px; }
+.ut-foot > i { width: 5px; height: 5px; border-radius: 50%; background: var(--ut-ok); }
+.ut-foot-key { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.ut-foot-key .beyin-face { width: 13px; height: 13px; }
+
+/* ── Small pop-ups ── */
+.ut-pop-wrap { position: relative; }
+.ut-pop { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; padding: 8px; background: var(--popover); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow-overlay); z-index: 40; animation: ut-rise .18s var(--ut-ease); }
+.ut-pop h3 { margin: 4px 8px 6px; font: 600 12px var(--font-display); color: var(--ink-2); }
+.ut-pop p { margin: 8px 8px 4px; font-size: 11px; color: var(--ink-3); }
+/* Adding a chat: one row per chat, its status in its own colour, the project after it. */
+.ut-pop.ut-add { width: 340px; padding: 6px; }
+.ut-add-search { display: flex; align-items: center; gap: 7px; height: 32px; margin: 2px 2px 6px; padding: 0 10px; background: var(--inset); border: 1px solid var(--line); border-radius: 9px; color: var(--ink-3); }
+.ut-add-search:focus-within { border-color: var(--ink-3); }
+.ut-add-search input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: var(--ink); font-size: 12px; }
+.ut-add-search input:focus, .ut-add-search input:focus-visible { outline: 0; box-shadow: none; }
+.ut-add-list { max-height: 360px; overflow: auto; }
+.ut-screen .ut-pick { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 9px; text-align: left; }
+.ut-screen .ut-pick:hover { background: var(--hover); }
+.ut-pick-logo { display: grid; place-items: center; }
+.ut-pick-text { min-width: 0; }
+.ut-pick-text b { display: block; font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ut-pick-text small { display: block; font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ut-pick-text em { font-style: normal; }
+.ut-pick[data-state='working'] em { color: var(--ut-agent, var(--ink-2)); }
+.ut-pick[data-state='waiting'] em { color: var(--ut-wait); }
+.ut-pick[data-state='final'] em { color: var(--ut-new); }
+.ut-pick-add { display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .15s; }
+.ut-screen .ut-pick:hover .ut-pick-add, .ut-screen .ut-pick:focus-visible .ut-pick-add { opacity: 1; }
+.ut-pop .ut-add-hint { margin: 6px 8px 4px; }
+.ut-legend { display: grid; gap: 8px; width: 310px; padding-bottom: 12px; }
+.ut-legend > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; align-items: start; padding: 0 8px; font-size: 11.5px; }
+.ut-legend b { display: block; color: var(--ink); font-weight: 500; }
+.ut-legend small { color: var(--ink-3); font-size: 10.5px; }
+.ut-lg i { position: relative; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--font-body); }
+.ut-lg-blink { background: var(--ut-claude); animation: ut-blink 1.1s steps(1) infinite; }
+.ut-lg-chat { background: var(--popover); border: 1.5px solid var(--line-strong); color: var(--ink); }
+.ut-lg-q { background: var(--ut-wait); color: #2a1503; }
+.ut-lg-ok { background: var(--card); border: 1px solid var(--line-strong); }
+.ut-lg-ok > svg { display: none; }
+.ut-lg-ok em { position: absolute; top: var(--ut-rim-offset); right: var(--ut-rim-offset); transform: translate(50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: var(--ut-new); border: 1px solid var(--page); }
+.ut-lg-warn { background: var(--hover-2); color: var(--ink-2); }
+.ut-lg-edge { background: var(--popover); border: 1.5px solid var(--ut-ok); color: var(--ink); }
+
+/* ── Sub-agents: seen, not spoken to ── */
+.ut-fan { display: block; margin: 4px auto 0; overflow: visible; }
+.ut-wire { fill: none; stroke: var(--s); stroke-width: 1.2; opacity: .3; }
+.ut-wire.off { stroke: var(--line-strong); opacity: 1; }
+.ut-flow { fill: none; stroke: var(--s); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 9; animation: ut-flow 1s steps(8) infinite; }
+.ut-stage[data-calm] .ut-flow { display: none; }
+.ut-sats { position: relative; left: 50%; transform: translateX(-50%); display: flex; }
+.ut-sat { width: var(--slot, 38px); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ut-sat-c { position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid color-mix(in srgb, var(--s, var(--line-strong)) 55%, transparent); color: var(--s, var(--ink-2)); }
+.ut-sat.on .ut-sat-c::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--s); border: 1.5px solid var(--page); animation: ut-blink 1.1s steps(1) infinite; animation-delay: var(--d, 0s); }
+.ut-sat.off .ut-sat-c { border-color: var(--line-strong); color: var(--ink-4); }
+.ut-sat.off .ut-sat-m { color: var(--ink-4); }
+.ut-sat-m { max-width: 100%; overflow: hidden; font-size: 9.5px; line-height: 1.1; color: var(--ink-3); white-space: nowrap; text-overflow: clip; }
+.ut-sat.more .ut-sat-c { font-size: 10.5px; font-weight: 600; }
+.ut-node[data-off] *, .ut-node[data-off] *::before, .ut-node[data-off] *::after, .ut-stage[data-hidden] *, .ut-stage[data-hidden] *::before, .ut-stage[data-hidden] *::after { animation-play-state: paused !important; }
+
+/* ── Speech bubble: grows back as the screen zooms out, to stay readable ── */
+.ut-bubble-slot { position: absolute; left: 50%; bottom: calc(100% + 13px); transform: translateX(-50%) scale(var(--ut-inv, 1)); transform-origin: 50% 100%; width: max-content; max-width: 198px; z-index: 6; }
+.ut-node:hover .ut-bubble-slot { z-index: 8; }
+.ut-screen .ut-bubble { position: relative; display: block; width: 100%; padding: 7px 11px 8px; border-radius: 13px; background: var(--hover-2); border: 1px solid var(--line-strong); color: var(--ink); font-size: 11.5px; line-height: 1.36; text-align: left; box-shadow: 0 8px 22px rgb(0 0 0 / .32); animation: ut-pop .24s var(--ut-ease); }
+.ut-screen .ut-bubble:hover { filter: brightness(1.12); }
+.ut-screen .ut-bubble.live { animation: ut-pop .24s var(--ut-ease), ut-out .25s 7.75s forwards; }
+.ut-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; margin-left: -5px; background: inherit; border-right: 1px solid; border-bottom: 1px solid; border-color: inherit; transform: rotate(45deg); }
+.ut-b-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.ut-free[data-far] .ut-b-text { -webkit-line-clamp: 2; }
+.ut-free[data-far] .ut-b-tag { display: none; }
+.ut-b-tag { display: block; margin-bottom: 1px; font-size: 10px; font-weight: 600; letter-spacing: .01em; }
+.ut-screen .ut-bubble.ask { border-color: color-mix(in srgb, var(--ut-wait) 62%, var(--line)); background: color-mix(in srgb, var(--ut-wait) 12%, var(--popover)); }
+.ut-bubble.ask .ut-b-tag { color: var(--ut-wait); }
+.ut-screen .ut-bubble.final { border-color: color-mix(in srgb, var(--ut-ok) 60%, var(--line)); background: color-mix(in srgb, var(--ut-ok) 13%, var(--popover)); }
+.ut-bubble.final .ut-b-tag { color: color-mix(in srgb, var(--ut-ok) 72%, var(--ink)); }
+
+/* ── Free canvas ── */
+.ut-free { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.ut-free.panning { cursor: grabbing; }
+.ut-grid { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px); }
+.ut-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.ut-free[data-far] .ut-meta, .ut-free[data-far] .ut-sat-m { display: none; }
+.ut-edges { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+.ut-screen .ut-edge { --c: var(--ut-ok); position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; background: var(--popover); border: 1.5px solid var(--c); color: var(--ink); box-shadow: 0 8px 22px rgb(0 0 0 / .4); pointer-events: auto; transition: transform .15s var(--ut-ease); }
+.ut-screen .ut-edge:hover { transform: scale(1.1); }
+.ut-screen .ut-edge.waiting { --c: var(--ut-wait); }
+.ut-edge-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -5px 0 0 -3px; border-left: 7px solid var(--c); border-top: 5px solid transparent; border-bottom: 5px solid transparent; transform: rotate(var(--ang)) translateX(25px); }
+.ut-edge .ut-dot { top: -4px; right: -4px; width: 13px; height: 13px; }
+.ut-edge-q { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--ut-wait); color: #2a1503; font: 800 10px var(--font-body); border: 1.5px solid var(--page); }
+.ut-minimap { position: absolute; right: 18px; bottom: 50px; width: 190px; height: 124px; background: color-mix(in srgb, var(--rail) 90%, transparent); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; z-index: 12; cursor: pointer; }
+.ut-mm-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ink-4); pointer-events: none; transition: opacity .2s; }
+.ut-mm-dot.working { background: var(--ut-agent); }
+.ut-mm-dot.waiting { background: var(--ut-wait); }
+.ut-mm-dot.done { background: var(--ut-ok); }
+.ut-mm-dot.final { background: var(--ut-new); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ut-new) 28%, transparent); }
+.ut-mm-dot.dim { opacity: .18; }
+.ut-mm-view { position: absolute; border: 1px solid var(--ink-2); border-radius: 3px; background: color-mix(in srgb, var(--ink) 5%, transparent); pointer-events: none; }
+/* The projects at the top right: one fades the others and brings its chats into view. */
+.ut-pills { position: absolute; right: 18px; top: 12px; display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 300px); z-index: 12; }
+.ut-screen .ut-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--line); color: var(--ink-2); font-size: 11.5px; white-space: nowrap; }
+.ut-pill small { color: var(--ink-3); font-size: 10.5px; }
+.ut-screen .ut-pill:hover { background: var(--hover); }
+.ut-screen .ut-pill.on { background: var(--hover-2); border-color: var(--ink-3); color: var(--ink); }
+
+/* ── Empty screen ── */
+.ut-empty { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 400px; text-align: center; padding: 40px 20px; color: var(--ink-2); }
+.ut-empty-icon { width: 92px; height: 92px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed var(--line-strong); color: var(--ink-3); }
+.ut-empty h2 { margin: 0 0 12px; font: 600 16px var(--font-display); color: var(--ink); }
+.ut-empty ul { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 12.5px; color: var(--ink-3); }
+
+@keyframes ut-halo { 0%, 100% { opacity: .08; } 50% { opacity: .34; } }
+@keyframes ut-blink { 50% { opacity: .2; } }
+@keyframes ut-flow { to { stroke-dashoffset: -10; } }
+@keyframes ut-pop { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+@keyframes ut-out { to { opacity: 0; transform: translateY(3px); } }
+@keyframes ut-rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes ut-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ut-screen *, .ut-screen *::before, .ut-screen *::after { animation: none !important; transition: none !important; } .ut-screen .ut-bubble.live { opacity: 1; } }
+
+/* ── Free canvas: a circle for each chat, its state on the top right, its group on the bottom right ── */
+.ut-stage[data-view='free'] { background: radial-gradient(color-mix(in srgb, var(--ink) 6%, transparent) .7px, transparent .7px) 0 0 / 23px 23px; }
+.ut-node { --ut-agent: var(--ink-3); position: relative; width: 196px; transition: opacity .2s; animation: ut-fade .3s var(--ut-ease); text-align: center; }
+/* A chat group's frame around its nodes (UltraFree.tsx); only its head takes the pointer, to move the group. */
+.ut-gframe { position: absolute; border-radius: 18px; border: 1px dashed color-mix(in srgb, var(--line-strong) 80%, transparent); background: color-mix(in srgb, var(--card) 22%, transparent); pointer-events: none; transition: opacity .2s, left .18s var(--ut-ease), top .18s var(--ut-ease), width .18s var(--ut-ease), height .18s var(--ut-ease); }
+.ut-gframe.moving { transition: none; border-color: var(--ink-3); }
+.ut-gframe.dim { opacity: .18; }
+.ut-gframe-head { position: absolute; left: 10px; top: 7px; display: flex; align-items: center; gap: 7px; max-width: calc(100% - 20px); padding: 2px 9px 2px 3px; border-radius: 10px; color: var(--ink-2); font: 650 13px/1.2 var(--font-body); pointer-events: auto; cursor: grab; scale: var(--ut-inv, 1); transform-origin: 0 0; }
+.ut-gframe-head:hover { background: var(--hover); color: var(--ink); }
+.ut-gframe-head b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ut-gframe-head small { color: var(--ink-4); font-weight: 600; }
+.ut-gframe-head .ws-mark-glyph { background: color-mix(in srgb, var(--glyph) 16%, transparent); }
+.ut-world .ut-node { position: absolute; cursor: grab; transition: opacity .2s, left .18s var(--ut-ease), top .18s var(--ut-ease); }
+.ut-node.dragging { z-index: 30; cursor: grabbing; transition: opacity .2s; }
+.ut-node.dragging .ut-hub { transform: scale(1.06); box-shadow: 0 16px 36px rgb(0 0 0 / .45); }
+.ut-node.dim { opacity: .18; }
+.ut-hub-wrap { position: relative; width: 76px; height: 76px; margin: 0 auto; }
+.ut-drop-status { position: absolute; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%) scale(var(--ut-inv, 1)); pointer-events: none; }
+.ut-drop-status:not(:empty) { padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--popover); color: var(--ink); font: 600 11px/1.25 var(--font-body); white-space: nowrap; }
+.ut-screen .ut-hub { position: relative; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 80%, #000); border: 1px solid var(--line-strong); color: var(--ink-2); box-shadow: 0 0 0 6px color-mix(in srgb, var(--page) 55%, transparent); transition: transform .18s var(--ut-ease), border-color .2s, color .2s; }
+.ut-screen .ut-hub:hover { transform: scale(1.04); }
+.ut-world .ut-hub { cursor: inherit; }
+.ut-hub > svg { position: relative; }
+.ut-halo { position: absolute; inset: -10px; border-radius: 50%; background: var(--ut-work); filter: blur(14px); opacity: 0; pointer-events: none; will-change: opacity; }
+.ut-screen .ut-node[data-state='working'] .ut-hub { border-color: color-mix(in srgb, var(--ut-work) 53%, transparent); color: var(--ut-work); background: color-mix(in srgb, var(--ut-work) 6%, var(--card)); }
+.ut-node[data-state='working'] .ut-halo { animation: ut-halo 2.4s steps(16) infinite; }
+.ut-screen .ut-node[data-state='waiting'] .ut-hub { border-color: color-mix(in srgb, var(--ut-wait) 67%, transparent); color: var(--ut-wait); background: color-mix(in srgb, var(--ut-wait) 8%, var(--card)); }
+.ut-node[data-state='waiting'] .ut-halo { background: var(--ut-wait); animation: ut-halo 3.4s steps(20) infinite; }
+.ut-screen .ut-node:is([data-state='final'], [data-state='done']) .ut-hub { border-color: color-mix(in srgb, var(--ut-ok) 44%, transparent); color: var(--ut-ok); background: color-mix(in srgb, var(--ut-ok) 5%, var(--card)); }
+.ut-node[data-state='final'] .ut-halo { background: var(--ut-ok); opacity: .15; }
+.ut-screen .ut-node[data-state='stopped'] .ut-hub { border-style: dashed; color: var(--ink-4); background: var(--inset); }
+.ut-agent-badge, .ut-group-badge { position: absolute; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--page); }
+.ut-agent-badge { bottom: -4px; left: -5px; background: var(--card); color: var(--ut-agent); }
+/* The chat group's badge sits on the top left of the circle; Beyin's face and the unseen-message mark move to its left side. */
+.ut-group-badge { top: -3px; left: -3px; background: color-mix(in srgb, var(--card) 70%, #000); }
+.ut-node.grouped .ut-hub > :is(.ut-by-beyin, .ut-mark-msg) { top: 27px; left: -13px; transform-origin: 0 50%; }
+.ut-group-badge .ws-mark { pointer-events: none; }
+.ut-group-badge .ws-mark-glyph { background: none; }
+.ut-node[data-state='done'] .ut-agent-badge, .ut-node[data-state='stopped'] .ut-agent-badge { color: var(--ink-3); }
+.ut-mark { position: absolute; top: -3px; right: -1px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--page); font: 750 11px/1 var(--font-body); scale: var(--ut-mk, 1); transform-origin: 100% 0; }
+.ut-mark.ok { background: var(--ut-ok); color: #17241e; }
+.ut-mark.q { background: var(--ut-wait); color: #2b2115; }
+.ut-mark.warn { background: var(--hover-2); color: var(--ink-2); }
+.ut-dot { position: absolute; top: -7px; right: -7px; width: 13px; height: 13px; border-radius: 50%; background: var(--ut-new); border: 2px solid var(--page); scale: var(--ut-mk, 1); transform-origin: 100% 0; }
+.ut-mark-msg { position: absolute; top: -1px; left: -1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--popover); border: 1.5px solid var(--line-strong); color: var(--ink); }
+.ut-text { margin-top: 12px; text-align: center; padding: 0 4px; }
+.ut-name { font: 550 calc(13px * var(--ut-mk, 1))/1.4 var(--font-body); color: var(--ink); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ut-meta { margin-top: 5px; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ut-canvas-caption { position: absolute; left: 27px; top: 18px; margin: 0; font-size: 11px; color: var(--ink-3); pointer-events: none; z-index: 12; }
+.ut-zoom { position: absolute; left: 24px; bottom: 20px; z-index: 12; display: flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--card) 96%, transparent); color: var(--ink-2); cursor: default; }
+.ut-screen .ut-zoom button { width: 32px; height: 31px; display: grid; place-items: center; border-radius: 8px; color: var(--ink-2); }
+.ut-screen .ut-zoom button:hover { background: var(--hover); color: var(--ink); }
+.ut-zoom span { min-width: 47px; text-align: center; font-size: 12px; }
+.ut-screen .ut-zoom .ut-group-toggle { width: auto; display: flex; gap: 6px; padding: 0 10px 0 9px; font-size: 12px; }
+.ut-zoom .ut-group-toggle b { font-weight: inherit; }
+.ut-screen .ut-zoom .ut-group-toggle[aria-pressed='true'] { background: var(--hover-2); color: var(--ink); }
+.ut-canvas-legend { position: absolute; right: 23px; bottom: 24px; z-index: 12; display: flex; align-items: center; gap: 14px; font-size: 10px; color: var(--ink-3); cursor: default; }
+.ut-canvas-legend span { display: flex; align-items: center; gap: 7px; }
+.ut-sample { width: 22px; border-top: 1px solid color-mix(in srgb, var(--ut-soft) 70%, var(--ink-3)); }
+.ut-sample.helper { border-top-style: dashed; border-color: #9a83b5; }
+.ut-lg-grp { background: var(--card); border: 1.5px solid var(--line-strong); color: var(--ink-2); }
+
+@media (min-width: 1700px) {
+  .ut-hub-wrap, .ut-screen .ut-hub { width: 88px; height: 88px; }
+  .ut-text { margin-top: 14px; } .ut-name { font-size: calc(14px * var(--ut-mk, 1)); } .ut-meta { font-size: 11px; }
+}
+@media (max-width: 1400px) {
+  .ut-screen { grid-template-rows: 66px minmax(0, 1fr); } .ut-top { padding: 0 22px; gap: 22px; } .ut-top h1 { font-size: 19px; }
+  .ut-toolbar { min-height: 59px; padding: 9px 18px; gap: 2px; } .ut-screen .ut-chip { padding: 0 8px; font-size: 11px; }
+  .ut-foot { padding: 0 20px; font-size: 10px; }
+  .ut-canvas-caption { left: 21px; } .ut-canvas-legend { gap: 9px; font-size: 9px; } .ut-hub-wrap, .ut-screen .ut-hub { width: 68px; height: 68px; } .ut-text { margin-top: 10px; } .ut-name { font-size: calc(12px * var(--ut-mk, 1)); }
+}
+@media (max-width: 1080px) {
+  .ut-top { gap: 14px; padding: 0 16px; } .ut-title > svg { display: none; } .ut-screen .ut-seg button { padding: 0 9px; } .ut-top-right { gap: 5px; } .ut-btn.ub-toggle span { display: none; }
+  .ut-foot-key { display: none; }
+}
+
+/* ── Chat labels (UltraTags.tsx, 2026-11-13, ultra-takip-etiketler.html): the strip, the chips under a node ── */
+.ut-tagbar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 9px 26px; border-bottom: 1px solid var(--line); }
+.ut-tagbar-title { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; color: var(--ink-3); font-size: 12px; }
+.ut-screen .ut-tagf { --c: var(--ink-3); display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.ut-tagf svg { color: var(--c); flex: none; }
+.ut-tagf b { font-weight: 550; color: var(--ink-3); }
+.ut-screen .ut-tagf:hover { background: var(--hover); color: var(--ink); }
+.ut-screen .ut-tagf.on { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
+.ut-tagf.on b { color: var(--ink); }
+.ut-screen .ut-tagf-clear { height: 30px; padding: 0 8px; border: 0; background: none; color: var(--ink-2); font-size: 12px; }
+.ut-screen .ut-tagf-clear:hover { color: var(--ink); text-decoration: underline; }
+.ut-tagbar-note { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.ut-tagbar-note b { color: var(--ink); font-weight: 600; }
+.ut-tagmode { margin-left: auto; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 500 12px var(--font-body); }
+.ut-tagmode:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.ut-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ut-tags .ct-chip { height: 22px; padding: 0 7px; font-size: 11px; cursor: pointer; }
+.ut-tags .ct-chip:hover { filter: brightness(1.15); }
+.ut-tags .ct-chip.ut-tag-match { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+.ut-tags .ct-chip.ghost { width: 24px; padding: 0; justify-content: center; }
+/* Labels settings (2026-11-21): names off leaves the icon (its name in the tooltip), Second line draws them plain. */
+.ut-tags .ct-chip.names-hidden { width: 22px; min-width: 22px; padding: 0; justify-content: center; }
+.ut-tags.lines .ct-chip:not(.ghost):not(.g-status):not(.g-flag) { border-color: transparent; background: none; padding-inline: 3px; color: var(--ink-3); }
+.ut-tags.lines .ct-chip.names-hidden { padding: 0; }
+/* With names off, Mercan fills the second line's icons like label boxes, so the two forms looked the same on the
+   map and only the names setting showed (user, 2026-11-23). Keeping the fill (Mercan, 2026-11-23), the second line
+   is a tight row of small round icons and the boxes keep the chat list's wider box. */
+.ut-tags.lines.names-off { --mercan-label-icon-size: 18px; gap: 3px; }
+:root[data-engine][data-reading][data-appearance] .ut-screen .ut-tags.lines.names-off .ct-chip:not(.ghost) { border-radius: 50%; }
+.ut-tags:not(.lines):not(.ct-top-compact) .ct-chip.names-hidden:not(.ghost) { width: 26px; min-width: 26px; }
+.ut-tagf.names-hidden .ut-tagf-name { display: none; }
+.ut-open-tags { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.ut-open-row { flex: none; }
+.ut-open-row .ct-row { border-radius: 0; }
+.ut-node:not(.ut-row) > .ut-tags { position: relative; left: 50%; width: max-content; max-width: 220px; margin-top: 9px; justify-content: center; transform: translateX(-50%); }
+/* A node without labels keeps its size on the canvas: its "+" comes on hover, under the node. */
+.ut-node:not(.ut-row) > .ut-tags.empty { position: absolute; top: 100%; margin-top: 2px; opacity: 0; transition: opacity .15s; }
+.ut-node:not(.ut-row):hover > .ut-tags.empty, .ut-node:not(.ut-row) > .ut-tags.empty:focus-within { opacity: 1; }
+.ut-tags-none { font-size: 11px; color: var(--ink-3); }
+.ut-screen .ut-tags-edit { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: 8px; background: none; color: var(--ink-2); font-size: 12px; }
+.ut-screen .ut-tags-edit:hover { border-style: solid; color: var(--ink); }
+.ut-tag-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; color: var(--ink-3); pointer-events: none; }
+.ut-tag-empty h2 { margin: 0; font-size: 16px; color: var(--ink); }
+.ut-tag-empty p { margin: 0 0 6px; font-size: 12px; }
+.ut-tag-empty .ut-btn { pointer-events: auto; }
+
+/* Approved D concept (2026-11-24): keep the round hub and existing small badges;
+   make the work title the only permanent text. Model identity colours the hub
+   and work glyph; the small corner marks continue to show its state. */
+.ut-job-node { --ut-model-ink: var(--ut-agent); }
+:root[data-scheme='light'] .ut-job-node { --ut-model-ink: color-mix(in srgb, var(--ut-agent) 65%, #000); }
+.ut-screen .ut-job-node[data-state] .ut-hub {
+  border: 1.5px solid color-mix(in srgb, var(--ut-model-ink) 76%, var(--card));
+  background: color-mix(in srgb, var(--ut-model-ink) 12%, var(--card));
+  color: var(--ut-model-ink);
+  box-shadow: none;
+}
+.ut-screen .ut-job-node[data-state='stopped'] .ut-hub { border-style: dashed; }
+.ut-job-node .ut-halo { display: none; }
+.ut-screen .ut-job-node .ut-text { margin-top: 14px; }
+.ut-screen .ut-job-node .ut-name {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+  font: 750 calc(18px * var(--ut-mk, 1))/1.25 var(--font-body);
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.ut-screen .ut-job-node[data-state] .ut-agent-badge { color: var(--ut-model-ink); }
+:root[data-scheme] .ut-screen .ut-job-node .ut-hub > .ut-job-icon {
+  width: 56%;
+  height: auto;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ut-model-ink) 48%, transparent));
+}
+:root[data-scheme] .ut-screen .ut-job-node .ut-job-icon :is(.ut-job-neon, .ut-job-neon-detail) { stroke: var(--ut-model-ink); }
+@media (min-width: 1700px) {
+  .ut-screen .ut-job-node .ut-name { font-size: calc(20px * var(--ut-mk, 1)); }
+}
+@media (forced-colors: active) {
+  .ut-job-node { --ut-model-ink: CanvasText; }
+  :root[data-scheme='light'] .ut-job-node { --ut-model-ink: CanvasText; }
+  .ut-screen .ut-job-node[data-state] .ut-hub { border-color: ButtonText; background: Canvas; color: ButtonText; }
+  :root[data-scheme] .ut-screen .ut-job-node .ut-hub > .ut-job-icon { filter: none; }
+}
+
+/* Keep the approved large circles in every appearance. Anchor all badges to
+   the rim so resizing and map zoom cannot leave them floating beside it. */
+.ut-screen {
+  --ut-hub-chat: 152px;
+  /* Distance from the box corner to a 45° point on the circle. */
+  --ut-rim-offset: 14.645%;
+  --ut-hub-beyin: 204px;
+  --ut-hub-helper: 108px;
+  --ut-beyin-ink: #db91c8;
+}
+:root[data-scheme='light'] .ut-screen { --ut-beyin-ink: #94487d; }
+.ut-screen .ut-world { z-index: 2; }
+.ut-screen .ut-world .ut-node:not(.ut-row) { --hub-size: var(--ut-hub-chat); }
+.ut-screen .ut-world .ut-node.ub-root { --hub-size: var(--ut-hub-beyin); }
+.ut-screen .ut-world .ut-node.ub-bg { --hub-size: var(--ut-hub-helper); }
+.ut-screen .ut-world .ut-node .ut-hub-wrap {
+  container-type: inline-size;
+  width: var(--hub-size);
+  height: var(--hub-size);
+  margin: calc(46px - var(--hub-size) / 2) auto 0;
+}
+.ut-screen .ut-world .ut-node .ut-hub {
+  width: 100%;
+  height: 100%;
+  --ut-badge-size: clamp(28px, 26cqi, 42px);
+  --ut-state-size: clamp(24px, 23cqi, 36px);
+}
+.ut-screen .ut-world .ut-node :is(.ut-agent-badge, .ut-group-badge, .ut-by-beyin, .ut-mark-msg) {
+  width: var(--ut-badge-size);
+  height: var(--ut-badge-size);
+  scale: 1;
+}
+.ut-screen .ut-world .ut-node :is(.ut-agent-badge, .ut-mark-msg) > svg { width: 72%; height: 72%; }
+.ut-screen .ut-world .ut-node .ut-group-badge > .ws-mark {
+  width: 78%;
+  height: 78%;
+  font-size: calc(var(--ut-badge-size) * .55);
+}
+.ut-screen .ut-world .ut-node .ut-group-badge .ws-mark > svg { width: 90%; height: 90%; }
+.ut-screen .ut-world .ut-node .ut-by-beyin > .beyin-face { width: 82%; height: 82%; }
+.ut-screen .ut-world .ut-node .ut-mark {
+  width: var(--ut-state-size);
+  height: var(--ut-state-size);
+  font-size: calc(var(--ut-state-size) * .64);
+  scale: 1;
+}
+.ut-screen .ut-world .ut-node .ut-mark > svg { width: 80%; height: 80%; }
+.ut-screen .ut-world .ut-node .ut-dot { width: calc(var(--ut-state-size) * .7); height: calc(var(--ut-state-size) * .7); scale: 1; }
+.ut-screen .ut-world :is(.ut-job-node, .ub-root) .ut-hub > .ut-dot {
+  top: var(--ut-rim-offset); right: var(--ut-rim-offset); transform: translate(50%, -50%);
+}
+.ut-screen .ut-world .ut-node .ut-status {
+  top: calc(100% - var(--ut-rim-offset)); right: auto; left: calc(100% - var(--ut-rim-offset));
+  transform: translate(-50%, -50%);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--c) 60%, var(--card));
+  box-shadow: 0 0 0 2px var(--page);
+  border-radius: 999px;
+}
+.ut-screen .ut-world .ut-node .ut-status.named {
+  display: flex; align-items: center;
+  width: max-content; max-width: min(100%, 7.5rem); padding-inline: 7px 10px;
+  gap: 4px; font: 650 12px/1 var(--font-body);
+}
+.ut-screen .ut-world .ut-node .ut-status > svg {
+  flex: none; width: calc(var(--ut-state-size) * .62); height: calc(var(--ut-state-size) * .62);
+}
+.ut-status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ut-screen .ut-world .ut-node.grouped .ut-hub > :is(.ut-by-beyin, .ut-mark-msg) {
+  top: calc(50% - var(--ut-badge-size) / 2);
+  left: calc(-.4 * var(--ut-badge-size));
+  transform-origin: 50% 50%;
+}
+.ut-screen .ut-world .ub-root-face .beyin-face { width: 62cqi; height: 62cqi; }
+.ut-screen .ut-job-node .ut-fan { margin-top: 8px; }
+.ut-screen .ut-job-node .ut-wire { stroke-width: 1.5; stroke-linecap: round; opacity: .5; }
+.ut-screen .ut-job-node .ut-flow { stroke-width: 1.8; }
+.ut-screen .ut-job-node .ut-sat { position: relative; }
+.ut-screen .ut-job-node .ut-sat-c { width: var(--ut-sat-size, 36px); height: var(--ut-sat-size, 36px); border-width: 1.5px; }
+.ut-screen .ut-job-node .ut-sat-c > svg { width: 64%; height: 64%; }
+.ut-screen .ut-job-node .ut-sat-m { font-size: var(--ut-sat-label, 10px); line-height: 1.25; }
+.ut-screen .ut-job-node .ut-sat.on .ut-sat-c::after { width: 11px; height: 11px; }
+.ut-screen .ut-job-node .ut-sat-state {
+  position: absolute; top: -2px; left: calc(50% + var(--ut-sat-size, 36px) / 2 - 11px);
+  width: 14px; height: 14px; border: 1.5px solid var(--page); border-radius: 50%;
+  display: grid; place-items: center; font: 750 10px/1 var(--font-body);
+}
+.ut-screen .ut-job-node .ut-sat-state.ok { background: var(--ut-ok); color: #17241e; }
+.ut-screen .ut-job-node .ut-sat-state.warn { background: var(--hover-2); color: var(--ink); }
+.ut-screen .ut-job-node .ut-sat.more .ut-sat-c { font-size: 12px; }
+.ut-screen .ut-job-node > .ut-tags.node { --mercan-label-icon-size: 30px; }
+.ut-screen .ut-job-node > .ut-tags.node .ct-chip > svg { width: 18px; height: 18px; }
+.ut-screen .ut-job-node > .ut-tags.node .ct-chip { min-height: 28px; }
+.ut-screen .ut-job-node > .ut-tags.node .ct-chip.names-hidden { min-width: 30px; width: 30px; }
+:root[data-scheme] .ut-screen .ut-job-node .ut-hub > .ut-job-icon { width: 60%; }
+
+/* One hierarchy for the whole map: Beyin, chats, direct helpers, satellites. */
+.ut-screen .ut-world .ut-node.ub-root[data-state] .ut-hub {
+  border: 2px solid color-mix(in srgb, var(--ut-beyin-ink) 76%, var(--card));
+  background: color-mix(in srgb, var(--ut-beyin-ink) 12%, var(--card));
+  color: var(--ut-beyin-ink);
+  box-shadow: none;
+  --ut-state-size: 40px;
+}
+.ut-screen .ut-world .ub-root .ut-halo { display: none; }
+.ut-screen .ut-world .ub-root .ut-text { margin-top: 16px; }
+.ut-screen .ut-world .ub-root .ut-name {
+  font: 750 calc(24px * var(--ut-mk, 1))/1.2 var(--font-body);
+  color: var(--ink);
+}
+.ut-screen .ut-world .ub-root .ut-meta { margin-top: 5px; color: var(--ink-3); font-size: 12px; }
+.ut-screen .ut-world .ub-bg .ut-name { font-size: calc(16px * var(--ut-mk, 1)); }
+.ut-screen .ut-world .ub-bg .ut-hub { border-style: dashed; }
+.ut-screen .ut-world .ub-bg .ut-text { margin-top: 12px; }
+.ut-screen .ut-world .ut-node .ut-hub:hover { transform: none; filter: brightness(1.06); }
+.ut-screen .ut-world .ut-node.dragging .ut-hub { transform: none; }
+.ut-screen .ub-wires { z-index: 1; }
+.ut-screen .ub-wires .ub-wire {
+  stroke: color-mix(in srgb, var(--ut-beyin-ink) 70%, var(--ink-3));
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .62;
+}
+.ut-screen .ub-wires .ub-wire.helper {
+  stroke: color-mix(in srgb, var(--wire-agent, var(--ut-beyin-ink)) 72%, var(--ink-3));
+  stroke-width: 1.7; stroke-dasharray: 5 6;
+}
+/* A sub-chat's line to the chat that opened it: Beyin's line, one step thinner (2026-11-24). */
+.ut-screen .ub-wires .ub-wire.sub { stroke-width: 1.5; }
+.ut-screen .ub-wires .ub-wire.done, .ut-screen .ub-wires .ub-wire.q { opacity: .35; }
+.ut-screen .ub-wires .ub-wire.wait { opacity: .8; }
+.ut-screen .ub-wires .ub-wire.cut { stroke-dasharray: 1 6; opacity: .3; }
+.ut-screen .ut-canvas-legend .ut-sample { border-top-width: 2px; border-color: var(--ut-beyin-ink); }
+.ut-screen .ut-canvas-legend .ut-sample.sub { border-top-width: 1.5px; }
+.ut-screen .ut-canvas-legend .ut-sample.helper { border-top-width: 1.7px; border-top-style: dashed; border-color: var(--ink-3); }
+
+/* Motion for work in progress (restored 2026-11-24). The D design hid the glow
+   behind every circle, so nothing on the map moved. Shapes, colours and sizes
+   stay as approved; only a chat (or Beyin, or a helper) at work or waiting
+   glows again. Finished and stopped ones stand still. No circle carries a pulsing
+   state mark while it works (2026-11-25): the glow and the bubble already move. */
+.ut-screen .ut-world .ut-node:is([data-state='working'], [data-state='waiting']) .ut-halo { display: block; }
+.ut-screen .ut-job-node[data-state='working'] .ut-halo { background: var(--ut-model-ink); }
+.ut-screen .ut-job-node[data-state='waiting'] .ut-halo { background: var(--ut-wait); }
+.ut-screen .ut-world .ub-root[data-state='working'] .ut-halo { background: var(--ut-beyin-ink); }
+/* The D helper line has a 5+6 dash; its flow steps by one whole dash. */
+.ut-screen .ub-wires .ub-wire.helper.on { animation: ub-flow-d 1.1s steps(11) infinite; }
+@keyframes ub-flow-d { to { stroke-dashoffset: -11; } }
+/* The D circles reach above the node and covered a group's head, so the head
+   could not be grabbed to move the group. The head stays where it was, on top. */
+.ut-screen .ut-world .ut-gframe-head { z-index: 4; }

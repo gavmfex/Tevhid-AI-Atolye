@@ -1,0 +1,40 @@
+/* Keep the original neon icons and glow. Light mode only strengthens colour,
+   stroke and opacity; it adds no plates, rings, badges or new geometry. */
+:root[data-scheme='light'] {
+  --chat-mark-green: #28d77b; --chat-mark-yellow: #f3c41c;
+  --chat-mark-red: #ff746a; --chat-mark-cyan: #08d8bd;
+  --chat-mark-blue: #a36bff; --chat-mark-reference: #68a9ff;
+  --agent-icon-claude: #e98a59; --agent-icon-codex: #35d6a1;
+  --agent-icon-kimi: #a78bfa; --agent-icon-terminal: #68a9ff;
+}
+
+:root[data-scheme='light'] .ui-icon { stroke-width: 1.8; }
+:root[data-scheme='light'] :is(.ac-pill svg, .ac-chip svg, .side-group-add, .side-filter.mark.empty) { opacity: 1; }
+:root[data-scheme='light'] .chat-mark-glyph { stroke-width: 2; }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='green'] { --mark: var(--chat-mark-green); }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='yellow'] { --mark: var(--chat-mark-yellow); }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='red'] { --mark: var(--chat-mark-red); }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='cyan'] { --mark: var(--chat-mark-cyan); }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='blue'] { --mark: var(--chat-mark-blue); }
+:root[data-scheme='light'] :is(.side-chat, .chat-tab)[data-mark='reference'] { --mark: var(--chat-mark-reference); }
+
+:root[data-scheme='light'] :is(.session-logo, .agent-logo) { color: var(--agent-icon-terminal); }
+:root[data-scheme='light'] :is(.session-logo, .agent-logo)[data-agent='claude'] { color: var(--agent-icon-claude); }
+:root[data-scheme='light'] :is(.session-logo, .agent-logo)[data-agent='codex'] { color: var(--agent-icon-codex); }
+:root[data-scheme='light'] :is(.session-logo, .agent-logo)[data-agent='kimi'] { color: var(--agent-icon-kimi); }
+:root[data-scheme='light'] .agent-logo[data-agent='claude'] { stroke-width: 2.5; }
+:root[data-scheme='light'] .agent-logo[data-agent='codex'] { stroke-width: 1.9; }
+:root[data-scheme='light'] .agent-logo[data-agent='kimi'] { stroke-width: 2.7; }
+:root[data-scheme='light'] .side-agent { opacity: .85; }
+:root[data-scheme='light'] .side-agent:is(.open, .unread, .waiting, .working) { opacity: 1; }
+/* Preserve the old glow without fading the whole glyph away. */
+:root[data-scheme='light'] .side-agent.working { animation: light-neon-pulse 1.1s ease-in-out infinite; }
+@keyframes light-neon-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+
+/* Text-coloured controls follow their selected row's foreground. */
+:root[data-reading][data-scheme='light']:is([data-palette='kor'], [data-palette='nar']) :is(.side-chat.selected, .chat-tab.selected) { --ink-3: var(--studio-selection-on); --ink-4: var(--studio-selection-on); --text-dim: var(--studio-selection-on); --text-muted: var(--studio-selection-on); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-scheme='light'] :is(.side-agent.working, .session-logo.is-working > svg),
+  :root[data-scheme='light'] .session-logo.is-working::before { animation: none; }
+}

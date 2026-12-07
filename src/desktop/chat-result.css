@@ -1,0 +1,49 @@
+/* The result uses the current Workshop palette and keeps native Markdown content. */
+.chat-result{--cr-gap:18px;--cr-heading-size:14px;--cr-padding:14px;min-width:0}
+.chat-result[data-result-density=compact]{--cr-gap:12px;--cr-padding:10px;line-height:1.5}
+.chat-result .cr-section{--cr-color:var(--text-dim);min-width:0;overflow-wrap:anywhere;padding:0;border-bottom:0}
+.chat-result .cr-section[data-result-kind=done]{--cr-color:var(--green)}
+.chat-result .cr-section:is([data-result-kind=warning],[data-result-kind=blocked]){--cr-color:var(--amber)}
+.chat-result .cr-section:is([data-result-kind=next],[data-result-kind=question]){--cr-color:var(--blue)}
+.chat-result .cr-section[data-result-kind=idea]{--cr-color:var(--accent)}
+:root .agent-markdown.chat-result[data-result-theme] .cr-heading{margin:0 0 8px;font:600 var(--cr-heading-size)/1.5 var(--font-body);color:var(--cr-color)}
+:root .agent-markdown.chat-result[data-result-theme] .cr-heading strong{color:inherit;font-weight:inherit}
+:root .agent-markdown.chat-result[data-result-theme][data-result-density=compact]{line-height:1.5}
+.chat-result .cr-section>:last-child{margin-bottom:0}
+.chat-result .cr-section>p{line-height:inherit}
+.chat-result .cr-section+.cr-section{margin-top:var(--cr-gap)}
+.chat-result .cr-section>ul>li::marker,.chat-result .cr-section>ol>li::marker{color:var(--cr-color)}
+.chat-result[data-result-theme=kartlar]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chat-result[data-result-theme=kartlar]>.cr-section{margin:0;padding:var(--cr-padding);border:1px solid var(--hairline);border-top:2px solid var(--cr-color);border-radius:var(--radius-control);background:var(--surface-1)}
+.chat-result[data-result-theme=kartlar]>.cr-section:is([data-result-kind=warning],[data-result-kind=blocked]),.chat-result[data-result-theme=kartlar]>:not(.cr-section){grid-column:1/-1}
+.chat-result[data-result-theme=oncelik]>.cr-section{padding:var(--cr-padding);border:1px solid var(--hairline);border-radius:var(--radius-control)}
+.chat-result[data-result-theme=oncelik]>.cr-section:is([data-result-kind=next],[data-result-kind=question],[data-result-kind=warning],[data-result-kind=blocked]){border-color:color-mix(in srgb,var(--cr-color) 45%,var(--hairline));background:color-mix(in srgb,var(--cr-color) 7%,var(--surface-1))}
+.chat-result[data-result-theme=oncelik]>.cr-section[data-result-kind=done]{border-color:transparent}
+.chat-result[data-result-theme=cizgi]>.cr-section{position:relative;margin:0 0 0 6px;padding:0 0 var(--cr-gap) 22px;border-left:1px solid var(--hairline-strong)}
+.chat-result[data-result-theme=cizgi]>.cr-section:before{content:'';position:absolute;top:7px;left:-4px;width:7px;height:7px;border-radius:50%;background:var(--cr-color)}
+.chat-result[data-result-theme=cizgi]>.cr-section:last-child{padding-bottom:0;border-left-color:transparent}
+.chat-result[data-result-theme=sade]>.cr-section{margin:0;padding:var(--cr-gap) 0;border-bottom:1px solid var(--hairline)}
+.chat-result[data-result-theme=sade]>.cr-section:first-child{padding-top:0}.chat-result[data-result-theme=sade]>.cr-section:last-child{border:0;padding-bottom:0}
+:root .agent-markdown.chat-result[data-result-theme=sade] .cr-heading{--cr-heading-size:12px}
+.chat-result[data-result-theme=sade]>.cr-section>ul{list-style:none;padding-left:0}
+.chat-result table{display:block;max-width:100%;overflow-x:auto}
+.cr-settings{display:grid;gap:12px;min-width:0}.cr-hint{margin:0;color:var(--text-dim);font:12px/1.6 var(--font-body)}
+.cr-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:7px}
+.cr-options>button{display:flex;gap:10px;align-items:center;min-height:66px;padding:9px 11px;border:1px solid var(--hairline);border-radius:var(--radius-control);color:var(--text);background:var(--surface-1);text-align:left;cursor:pointer}
+.cr-options>button>span:nth-child(2){display:grid;gap:3px;min-width:0}.cr-options b{font:600 12px var(--font-body)}.cr-options small{font:11px/1.5 var(--font-body);color:var(--text-dim)}.cr-options em{margin-left:auto;color:var(--accent);font-style:normal}
+.cr-options>button[aria-checked=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface-1))}
+.cr-options>button:hover:not(:disabled){background:var(--surface-2)}.cr-options>button:disabled,.cr-density>button:disabled{opacity:.6;cursor:wait}
+.cr-thumb{display:grid;align-content:center;gap:4px;flex:none;width:44px;height:44px;padding:7px;border:1px solid var(--hairline);border-radius:7px;background:var(--bg-deep)}
+.cr-thumb i{display:block;height:2px;background:var(--text-dim);border-radius:1px}.cr-thumb i:first-child{width:60%;background:var(--green)}.cr-thumb i:nth-child(3){width:75%;background:var(--amber)}
+.cr-thumb[data-preview=kartlar]{grid-template-columns:1fr 1fr;gap:3px}.cr-thumb[data-preview=kartlar] i{width:auto;height:10px;border-top:2px solid var(--green);background:var(--surface-2)}
+.cr-thumb[data-preview=oncelik] i:first-child{width:100%;height:9px;background:var(--surface-2);border-left:2px solid var(--ink-2)}
+.cr-thumb[data-preview=cizgi]{border-left:2px solid var(--green)}.cr-thumb[data-preview=sade]{border-color:transparent;background:transparent}.cr-thumb[data-preview=sade] i{background:var(--text-dim)}
+.cr-density{display:flex;gap:4px;padding:3px;border:1px solid var(--hairline);border-radius:var(--radius-control);background:var(--bg-deep)}
+.cr-density>button{flex:1;min-height:36px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--text-dim);font:12px var(--font-body);cursor:pointer}.cr-density>button[aria-checked=true]{color:var(--text-bright);border-color:var(--hairline-strong);background:var(--surface-2)}
+/* Preview shares the reply's density tokens; fixed preview gaps would mask Rahat / Sıkı. */
+.cr-preview{padding:12px;border:1px solid var(--hairline);border-radius:var(--radius-control);background:var(--bg-deep)}.cr-preview>small{display:block;margin-bottom:14px;color:var(--text-dim);font:11px var(--font-body)}.cr-preview .chat-result{font-size:12px;--cr-heading-size:12px}
+.cr-error,.cr-saved{margin:0;font:12px/1.5 var(--font-body)}.cr-error{color:var(--red)}.cr-saved{color:var(--green)}.cr-saved:empty{display:none}
+.cr-settings button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@container(max-width:580px){.chat-result[data-result-theme=kartlar]{grid-template-columns:minmax(0,1fr)}}
+.agent-row.assistant{container-type:inline-size}
+@media(max-width:700px){.chat-result[data-result-theme=kartlar]{grid-template-columns:minmax(0,1fr)}}

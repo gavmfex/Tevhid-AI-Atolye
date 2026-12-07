@@ -1,0 +1,55 @@
+/* ────────────────────────────────────────────────────────────────
+   Renk serpiştirme katmanı (<html data-vivid>, tema motorunun palet temaları).
+   Rengi arayüze serpiştirir: sohbet balonları, başlıklar, seçili satırlar, sağ ray,
+   kartlar, sayfa parıltısı. Değişkenler theme-engine.css içinde paletten türetilir:
+     --pal-heading   bölüm ve yazı başlıkları
+     --pal-title     karşılama başlığının degradesi
+     --pal-glow-1/2  sayfa köşelerindeki parıltılar
+     --pal-edge      kenar çubuklarının iç kenarı, kart kenarları
+     --pal-mark      seçili satır çizgisi, etkin ray simgesi
+     --pal-bubble / --pal-bubble-edge   kullanıcı mesaj balonu
+   ──────────────────────────────────────────────────────────────── */
+:root[data-vivid] ::selection { background: color-mix(in srgb, var(--accent-fill) 32%, transparent); }
+
+/* Kenar çubukları ve sağ ray paletin kendi rengiyle, iç kenarda ince vurgu çizgisi */
+:root[data-vivid] :is(.chat-sidebar, aside.sidebar) { background: var(--rail); box-shadow: inset -1px 0 0 var(--pal-edge); }
+:root[data-vivid] .files-rail { background: var(--rail); box-shadow: inset 1px 0 0 var(--pal-edge); }
+:root[data-vivid] .rail-tool.active { position: relative; background: var(--accent-tint); color: var(--pal-mark); }
+:root[data-vivid] .rail-tool.active::before { content: ''; position: absolute; left: -6px; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--pal-mark); }
+:root[data-vivid] .side-chat.selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--pal-mark); }
+
+/* Üst çubuğun altında paletin degradesi */
+:root[data-vivid] .topbar {
+  background: linear-gradient(90deg, var(--accent-fill), var(--accent2) 45%, transparent 85%) bottom / 100% 2px no-repeat, var(--page);
+}
+
+/* Sayfa: iki köşede paletten parıltı */
+:root[data-vivid] .content {
+  background:
+    radial-gradient(900px 520px at 100% 0, var(--pal-glow-1), transparent 65%),
+    radial-gradient(800px 480px at 0 100%, var(--pal-glow-2), transparent 65%),
+    var(--page);
+}
+/* Sohbet zemini (.agent-chat) bilerek düz kalır: köşe parıltıları uzun yazıların okunmasını zorlaştırıyordu. */
+
+/* Ana sayfa başlıkları ve kartlar */
+:root[data-vivid] .home-title { background: var(--pal-title); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-vivid] :is(.section-title, .today-group h3) { color: var(--pal-heading); }
+:root[data-vivid] .section-count { background: var(--accent-tint); color: var(--accent); }
+:root[data-vivid] :is(.mak-card, .today-group) { border-color: color-mix(in srgb, var(--pal-edge) 55%, var(--line)); }
+:root[data-vivid] .mak-card:hover { border-color: var(--pal-edge); box-shadow: 0 0 0 1px var(--pal-edge), 0 10px 30px -12px var(--pal-glow-1); }
+
+/* Sohbet: kullanıcı balonu, başlıklar, bağlantılar, kod ve araç kartları */
+:root[data-vivid] .agent-bubble { background: var(--pal-bubble); border-color: var(--pal-bubble-edge); }
+:root[data-vivid] .agent-markdown :is(h1, h2, h3) { color: var(--pal-heading); }
+:root[data-vivid] .agent-markdown a { color: var(--accent); }
+:root[data-vivid] .agent-markdown :not(pre) > code { background: var(--accent-tint); color: var(--accent); }
+:root[data-vivid] .agent-markdown blockquote { border-left-color: var(--pal-mark); }
+:root[data-vivid] .agent-markdown strong { color: var(--text-bright); }
+:root[data-vivid] .agent-tool { border-left: 2px solid var(--pal-edge); }
+:root[data-vivid] .ac-box { border-color: color-mix(in srgb, var(--pal-edge) 70%, var(--line-strong)); }
+:root[data-vivid] .ac-box:focus-within { border-color: var(--accent-fill); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+/* Varlıklar, Motor Odası, Ödül Haritası ve Prototipler kartları koyu palet temalarında temanın kart rengini alır. */
+:root[data-vivid][data-scheme='dark'] :is(.assets-screen, .pt-screen) { --as-surface: var(--card); --pt-surface: var(--card); }
+:root[data-vivid][data-scheme='dark'] { --pt-surface: var(--card); }

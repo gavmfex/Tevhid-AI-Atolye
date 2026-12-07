@@ -1,0 +1,15 @@
+/* Blender → Unity tab (BlenderBridge.tsx). */
+.bb { display: grid; gap: 12px; }
+.bb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bb-bar code { overflow: hidden; max-width: 60%; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.bb-sp { flex: 1; }
+.bb-script { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FBBF2414; color: var(--ink-2); font-size: 13px; }
+.bb-done { margin: 0; color: #a6e8bf; font-size: 13px; }
+.bb-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bb-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 12px; border-radius: 10px; background: #ffffff08; box-shadow: inset 0 0 0 1px #ffffff10; }
+.bb-list li.warn { box-shadow: inset 0 0 0 1px #FB923C55; }
+.bb-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.bb-list li > span { color: var(--ink-4); font-size: 12px; }
+.bb-pill { padding: 2px 8px; border-radius: 99px; background: #3fc07a22; color: #a6e8bf; font-size: 11px; font-style: normal; }
+.bb-pill.newer { background: #38BDF822; color: #9bdcfb; }
+.bb-pill.warn { background: #FB923C22; color: #fdba74; }

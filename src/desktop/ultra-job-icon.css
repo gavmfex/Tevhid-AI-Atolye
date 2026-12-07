@@ -1,0 +1,32 @@
+.ut-job-icon {
+  display: block;
+  flex: none;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--job-neon) 62%, transparent));
+}
+
+.ut-job-icon .ut-job-neon {
+  fill: none;
+  stroke: var(--job-neon);
+  stroke-width: 3.15;
+}
+
+.ut-job-icon .ut-job-neon-detail {
+  stroke: var(--job-neon-bright);
+  stroke-width: 2.77;
+}
+
+:root[data-scheme='light'] .ut-job-icon {
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--job-neon-day) 32%, transparent));
+}
+
+:root[data-scheme='light'] .ut-job-icon :is(.ut-job-neon, .ut-job-neon-detail) {
+  stroke: var(--job-neon-day);
+}
+
+@media (forced-colors: active) {
+  :root[data-scheme] .ut-job-icon { filter: none; }
+  :root[data-scheme] .ut-job-icon :is(.ut-job-neon, .ut-job-neon-detail) { stroke: CanvasText; }
+}

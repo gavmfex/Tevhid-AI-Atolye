@@ -1,0 +1,20 @@
+.ut-summary-dock { position:absolute; top:12px; right:18px; bottom:184px; z-index:12; display:flex; flex-direction:column; align-items:flex-end; gap:16px; max-width:calc(100% - 32px); pointer-events:none }
+.ut-summary-dock .ut-pills { position:static; max-width:min(65cqw, 100%); pointer-events:auto }
+.ut-free { container-type:inline-size }
+.ut-summary { width:min(190px, 42cqw); min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; cursor:default; touch-action:pan-y; color:var(--ink) }
+.ut-summary h3 { margin:0 0 5px; display:flex; align-items:center; gap:8px; font-size:13px }
+.ut-summary h3 i { flex:1; height:1px; background:linear-gradient(to right,var(--line-strong),transparent) }
+.ut-summary section + section { margin-top:15px }
+.ut-summary details { position:relative }
+.ut-summary details + details:before { content:''; position:absolute; left:22px; top:-5px; height:11px; border-left:1px solid var(--line-strong) }
+.ut-summary summary { display:flex; align-items:center; gap:12px; padding:5px 2px; cursor:pointer; list-style:none; border-radius:6px }
+.ut-summary summary::-webkit-details-marker { display:none }
+.ut-sum-orb { --tone:var(--ut-agent,var(--accent)); flex:none; position:relative; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; color:var(--tone); background:color-mix(in srgb,var(--tone) 13%,var(--page)); border:1px solid color-mix(in srgb,var(--tone) 55%,var(--page)) }
+.ut-sum-orb b { position:absolute; right:-5px; top:-3px; border-radius:12px; min-width:18px; padding:0 3px; box-sizing:border-box; border:1px solid var(--page); text-align:center; background:var(--tone); color:#171722; font-size:11px }
+.ut-summary summary:hover .ut-sum-orb,.ut-summary details[open] .ut-sum-orb { border-color:var(--tone) }
+.ut-sum-text { min-width:0; text-shadow:0 1px 3px var(--page) }
+.ut-sum-text strong,.ut-sum-text small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.ut-sum-text small { color:var(--ink-2) }
+.ut-summary ul { margin:2px 0 6px; padding:4px 7px 4px 12px; border-left:2px solid var(--ut-agent); list-style:none; background:var(--page); overflow-wrap:anywhere; font-size:12px }
+.ut-summary li + li { margin-top:4px }
+@container (max-width:520px) { .ut-summary-dock { bottom:64px } .ut-summary-dock .ut-pills { max-width:100% } .ut-summary { width:min(150px,45cqw) } .ut-free:has(.ut-summary) .ut-minimap { left:12px; right:auto; width:110px; height:76px } }

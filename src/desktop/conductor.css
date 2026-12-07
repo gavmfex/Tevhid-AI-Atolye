@@ -1,0 +1,40 @@
+/* Beyin marks (ConductorMark.tsx): the marked chat and the chats it opened. */
+.conductor-mark{flex:none;display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:8px;font-size:10.5px;font-weight:600;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.conductor-mark.lead{background:color-mix(in srgb,var(--accent,#7c5cff) 22%,transparent);color:var(--ink-1,inherit);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#7c5cff) 55%,transparent)}
+.conductor-mark.by{background:transparent;color:var(--ink-3,inherit);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}
+.chat-sidebar.compact .conductor-mark{display:none}
+.ut-name .conductor-mark{margin-left:4px;vertical-align:1px}
+
+/* The Beyin section of Chats (ChatSidebar.tsx): between New chat / History and the filters, apart from the list.
+   Maket: workspace/maketler/atolye/sohbetler-beyin-satiri.html, B (no frame, a thin line under it, two lines). */
+.side-beyin{flex-shrink:0;margin:0 6px 8px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.side-beyin .side-chat-open{height:auto;min-height:44px;align-items:flex-start;padding:6px 4px 6px 11px}
+.side-beyin-face{flex:none;display:inline-flex;margin-top:1px}
+.side-beyin-face .beyin-face{width:20px;height:20px}
+.side-beyin-row.selected{background:color-mix(in srgb,var(--accent-fill,var(--accent,#7c5cff)) 14%,var(--hover))}
+.side-beyin-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.side-beyin-text strong{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:600;color:var(--ink)}
+.side-beyin-text strong>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-beyin-text small{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font-size:11px;line-height:1.35;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
+.side-beyin-text small i,.side-beyin-dot i{flex-shrink:0;border-radius:50%;background:var(--green,#5fbf86)}
+.side-beyin-text small i{width:7px;height:7px}
+.side-beyin-row.working :is(.side-beyin-text small i,.side-beyin-dot i){background:var(--working,#4c9bff);animation:side-blink 1.1s ease-in-out infinite}
+.side-beyin-row.waiting .side-beyin-text small{color:var(--waiting,#ff9f43)}
+.side-beyin-row.waiting :is(.side-beyin-text small i,.side-beyin-dot i){background:var(--waiting,#ff9f43)}
+.side-beyin-row.closed :is(.side-beyin-text small i,.side-beyin-dot i){background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-4,var(--ink-3))}
+.side-beyin-count{flex:none;display:grid;place-items:center;min-width:18px;height:18px;margin-top:3px;padding:0 5px;border-radius:9px;background:var(--waiting,#ff9f43);color:#1e1a14;font-size:10.5px;font-weight:700}
+.side-beyin-dot{display:none}
+.side-beyin .side-chat-open{padding-right:8px}
+.side-beyin .side-chat-more{position:absolute;right:4px;top:7px;margin:0}
+.side-beyin-row:is(:hover,.menu-open) .side-beyin-count{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.side-beyin-row.working :is(.side-beyin-text small i,.side-beyin-dot i){animation:none}}
+/* Icons only: the picture, a small status dot with its number under it, and the line under the section. */
+.chat-sidebar.compact .side-beyin{margin:0 8px 6px;padding-bottom:6px}
+.chat-sidebar.compact .side-beyin + .side-dots{border-top:0}
+.chat-sidebar.compact .side-beyin .side-chat-open{flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;padding:7px 0 3px}
+.chat-sidebar.compact .side-beyin-face{margin-top:0}
+.chat-sidebar.compact :is(.side-beyin-text,.side-beyin-count){display:none}
+.chat-sidebar.compact .side-beyin-dot{display:flex;align-items:center;justify-content:center;gap:3px;height:12px;font-size:9.5px;font-weight:700;line-height:1;color:var(--ink-3)}
+.chat-sidebar.compact .side-beyin-dot i{width:6px;height:6px;opacity:.7}
+.chat-sidebar.compact .side-beyin-row:is(.working,.waiting) .side-beyin-dot i{opacity:1}
+.chat-sidebar.compact .side-beyin-row.waiting .side-beyin-dot{color:var(--waiting,#ff9f43)}

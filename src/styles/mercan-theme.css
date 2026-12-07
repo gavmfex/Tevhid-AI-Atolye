@@ -1,0 +1,366 @@
+/* Mercan is an optional appearance; these rules never alter the other looks. */
+.appearance-mini[data-preview='mercan'] { border-radius: 8px; }
+.appearance-mini[data-preview='mercan'] > i { width: 17px; }
+.appearance-mini[data-preview='mercan'] b { color: var(--preview-ink); }
+.appearance-mini[data-preview='mercan'] em { background: var(--preview-fill); box-shadow: 9px 0 #ffca56, 18px 0 #27bfb3; width: 7px; height: 7px; }
+.appearance-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.appearance-option small { line-height: 1.5; }
+@media (max-width: 760px) { .appearance-picker { grid-template-columns: minmax(0, 1fr); } }
+
+:root[data-engine][data-reading][data-appearance='mercan'] .work-sidebar {
+  color-scheme: dark; --nl0: 0%; --nlk: 1;
+}
+:root[data-appearance='mercan'] .work-sidebar .ws-row.active {
+  background: var(--accent-fill); color: var(--accent-on); font-weight: 600;
+}
+:root[data-appearance='mercan'] .work-sidebar .ws-row.active > svg { color: inherit; }
+:root[data-appearance='mercan'] .work-sidebar .ws-badge { background: var(--mercan-yellow); color: var(--mercan-navy); }
+/* Unlike the navy navigation rail, the conversation list is a content surface. */
+:root[data-engine][data-reading][data-appearance='mercan'] .chat-sidebar {
+  --rail: var(--mercan-card); --studio-nav: var(--mercan-card);
+  --nav-ink: var(--mercan-ink); --nav-muted: var(--mercan-muted);
+  --nav-accent: var(--mercan-accent); --nav-line: var(--mercan-line);
+  --nav-hover: var(--mercan-soft); --nav-selection: color-mix(in srgb, var(--accent-fill) 12%, var(--mercan-card));
+}
+:root[data-appearance='mercan'] .chat-tabs-row { background: var(--card); border-bottom-color: var(--line); }
+:root[data-appearance='mercan'] .agent-chat { background: var(--page); }
+:root[data-engine][data-reading][data-appearance='mercan'][data-chat-card] .agent-row.assistant { border: 1px solid var(--line); background: var(--card); box-shadow: none; }
+:root[data-appearance='mercan'] .ac-box { border-radius: 11px; background: var(--card); box-shadow: none; }
+:root[data-appearance='mercan'] .ac-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
+:root[data-appearance='mercan'] .hs-root { --hs-note-font: var(--font-body); --hs-rot: 0; --hs-ok: var(--green); --hs-waiting: var(--accent); }
+:root[data-appearance='mercan'] .hs-hello h1 { color: var(--ink); }
+:root[data-appearance='mercan'] .hs-shelf { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+:root[data-appearance='mercan'] .hs-root .hs-pj { height: 76px; display: flex; padding: 13px; gap: 12px; }
+:root[data-appearance='mercan'] .hs-pj-art { flex: none; }
+:root[data-appearance='mercan'] .hs-pj-art .ws-mark { width: 38px; height: 38px; }
+:root[data-appearance='mercan'] .hs-pj-name { position: static; opacity: 1; transform: none; text-align: left; font-size: 12px; min-width: 0; }
+:root[data-appearance='mercan'] .hs-pj:hover .hs-pj-art { transform: none; }
+:root[data-appearance='mercan'] .hs-tile-icon { color: var(--mercan-navy); background: var(--accent-fill); }
+:root[data-appearance='mercan'] .hs-tile:nth-child(3n + 2) .hs-tile-icon { background: var(--mercan-yellow); }
+:root[data-appearance='mercan'] .hs-tile:nth-child(3n) .hs-tile-icon { background: var(--mercan-teal); }
+:root[data-appearance='mercan'] .hs-tile:first-child .hs-tile-icon { color: var(--accent-on); }
+:root[data-appearance='mercan'] .hs-root .hs-bar { background: var(--card); }
+:root[data-appearance='mercan'] .hs-wall { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+/* Notes stay paper, like Oyuncu's, but cut from Mercan's own coral, yellow, teal, blue and lilac. */
+:root[data-appearance='mercan'] .hs-root {
+  --hs-rot: .5; --hs-paper-ink: var(--mercan-navy);
+  --mercan-paper-sari: #ffd36e; --mercan-paper-pembe: #ffa592; --mercan-paper-mavi: #9cc6f6;
+  --mercan-paper-yesil: #7dd6cc; --mercan-paper-turuncu: #ffb978; --mercan-paper-mor: #bdb0ff;
+}
+:root[data-appearance='mercan'] .hs-note {
+  background: linear-gradient(170deg, rgb(255 255 255 / .2), transparent 45%), var(--mercan-n, var(--n));
+  box-shadow: 0 6px 14px rgb(28 27 46 / .14), 0 1px 2px rgb(28 27 46 / .12);
+}
+:root[data-appearance='mercan'][data-scheme='dark'] .hs-note { box-shadow: 0 8px 18px rgb(0 0 0 / .34), 0 1px 2px rgb(0 0 0 / .3); }
+:root[data-appearance='mercan'] .hs-note::before { display: none; }
+:root[data-appearance='mercan'] .hs-root .hs-papers button { background: var(--mercan-n, var(--n)); box-shadow: 0 1px 2px rgb(28 27 46 / .3); }
+:root[data-appearance='mercan'] .hs-training .training-link-icon { width: 40px; height: 40px; font-size: 22px; border-radius: 9px; background: var(--mercan-yellow); }
+:root[data-appearance='mercan'] .hs-root .wr-card { --wr-wash: var(--accent-fill); --wr-edge: var(--accent-fill); }
+:root[data-appearance='mercan'] .hs-root .wr-card-icon { color: var(--accent-on); }
+.hs-root .hs-mercan-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--mercan-navy); color: var(--mercan-hero-ink); border-radius: 12px; padding: 25px 28px; min-height: 196px; }
+.hs-mercan-eyebrow { display: block; color: var(--mercan-yellow); text-transform: uppercase; letter-spacing: 1.8px; font-size: 10px; font-weight: 600; margin-bottom: 10px; }
+.hs-root .hs-mercan-hero h2 { font-family: var(--font-display); font-size: 25px; letter-spacing: -.7px; line-height: 1.3; }
+.hs-root .hs-mercan-hero p { color: #bfbdd4; font-size: 12px; margin-top: 8px; }
+.hs-root .hs-mercan-hero button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; margin-top: 20px; background: var(--accent-fill); color: var(--accent-on); border-radius: 8px; font-size: 12px; font-weight: 600; }
+.hs-mercan-art { display: flex; align-items: center; gap: 10px; flex: none; padding: 15px 0; }
+.hs-mercan-art span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--accent-fill); color: var(--accent-on); }
+.hs-mercan-art span:nth-child(2) { background: var(--mercan-yellow); color: var(--mercan-navy); transform: translateY(-19px); }
+.hs-mercan-art span:nth-child(3) { background: var(--mercan-teal); color: var(--mercan-navy); transform: translateY(10px); }
+@container (max-width: 1100px) { .hs-mercan-art { display: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-appearance='mercan'] .hs-root * { animation: none; transition: none; } }
+
+/* Shared filled colours are independent of night/day text colours. Labels keep
+   their saved meaning and colour choice; only their presentation changes. */
+:root[data-engine][data-reading][data-appearance='mercan'] {
+  --mercan-tag-red: #ff6748; --mercan-tag-orange: #ffad66; --mercan-tag-yellow: #ffca56;
+  --mercan-tag-lime: #bcdb73; --mercan-tag-green: #62cc91; --mercan-tag-cyan: #27bfb3;
+  --mercan-tag-blue: #78b4f5; --mercan-tag-reference: #a1b4df;
+  --mercan-tag-purple: #7257f5; --mercan-tag-purple-on: #ffffff;
+  --mercan-tag-pink: #ed9bc5; --mercan-tag-muted: #d0d0e2;
+  --mercan-tool-wash: color-mix(in srgb, var(--mercan-yellow) 20%, var(--card));
+}
+
+/* Shared chips cover chat headers, list boxes, previews, issue labels, and
+   Ultra Takip. The deliberate text-only / icons-only views stay as chosen. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-chip:not(.ghost), .ct-glyph, .ut-tagf[data-tag-filter^='l:'], .ut-tagf[data-tag-filter^='m:']
+) {
+  background: var(--label-fill, var(--mercan-tag-muted));
+  color: var(--label-on, var(--mercan-navy));
+  border-color: transparent; box-shadow: none; font-weight: 600;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ct-chip:not(.ghost), .ct-glyph, .ut-tagf) :is(svg, b) { color: inherit; }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(button.ct-chip:not(.ghost), .ct-glyph, .ut-tagf[data-tag-filter^='l:'], .ut-tagf[data-tag-filter^='m:']):where(:hover:not(:disabled)) {
+  background: var(--label-fill, var(--mercan-tag-muted));
+  color: var(--label-on, var(--mercan-navy));
+  box-shadow: inset 0 0 0 1px currentColor; filter: none;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ct-opt.on, .ct-icon-grid button[aria-checked='true']) {
+  background: var(--label-fill, var(--mercan-teal)); color: var(--label-on, var(--mercan-navy)) !important;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] .ct-opt.on :is(svg, b) { color: inherit; }
+:root[data-engine][data-reading][data-appearance='mercan'] .ct-swatch i { background: var(--label-fill); }
+:root[data-engine][data-reading][data-appearance='mercan'] .ct-swatch[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+:root[data-engine][data-reading][data-appearance='mercan'] .ut-tagf.on {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ut-tags.lines .ct-chip:not(.g-status):not(.g-flag), .ct-demo-marks .ct-chip) {
+  background: transparent; color: var(--ink-2); border-color: transparent; font-weight: 500;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ut-tags.lines .ct-chip:not(.g-status):not(.g-flag), .ct-demo-marks .ct-chip) svg { color: var(--c); }
+
+/* The icon-only second line appears in both the chat list and Ultra Takip.
+   Code / terminal uses teal, sound uses yellow, and the add-label control coral. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-row-lines.names-hidden > span, .ct-mini-lines.names-hidden > span, .ut-tags.lines.names-off .ct-chip:not(.ghost)
+) {
+  width: var(--mercan-label-icon-size, 22px); min-width: var(--mercan-label-icon-size, 22px); height: var(--mercan-label-icon-size, 22px); padding: 0; justify-content: center;
+  border-radius: 7px; border-color: transparent;
+  background: var(--label-icon-fill, var(--label-fill)); color: var(--label-icon-on, var(--label-on));
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-row-lines.names-hidden > span, .ct-mini-lines.names-hidden > span, .ut-tags.lines.names-off .ct-chip:not(.ghost)
+) svg { color: inherit; }
+:root[data-engine][data-reading][data-appearance='mercan'] .ct-mini-lines.names-hidden { --mercan-label-icon-size: 14px; }
+:root[data-engine][data-reading][data-appearance='mercan'] .ut-tags.lines.names-off .ct-chip:not(.ghost):where(:hover:not(:disabled)) {
+  background: var(--label-icon-fill, var(--label-fill)); color: var(--label-icon-on, var(--label-on));
+  filter: none; box-shadow: inset 0 0 0 1px currentColor;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ut-tags.lines, .ut-tags) .ct-chip.ghost.ut-tags-add {
+  background: var(--accent-fill); color: var(--accent-on); border-color: transparent; filter: none;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ut-tags.lines, .ut-tags) .ct-chip.ghost.ut-tags-add svg { color: inherit; }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.ut-tags.lines, .ut-tags) .ct-chip.ghost.ut-tags-add:where(:hover:not(:disabled)) {
+  background: var(--accent-fill-hover);
+}
+
+/* Coral is the action colour. Use the filled accent, not the darker accent
+   intended for readable text on a light surface. This also respects custom accents. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .desk-primary, .lin-primary, .lin-new, .pl-btn.primary, .ph-root .ph-primary, .as-text-button.primary,
+  .tm-btn.primary, .mc-btn.main, .ut-screen .ut-btn.mc-go,
+  .cf-btn.primary, .learn-primary, .production-primary, .defter-primary, .brain-primary,
+  .perf-panel button.perf-primary, .roles-settings .role-actions button.primary
+) {
+  background: var(--accent-fill); color: var(--accent-on) !important;
+  border-color: var(--accent-fill); box-shadow: none;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .desk-primary, .lin-primary, .lin-new, .pl-btn.primary, .ph-root .ph-primary, .as-text-button.primary,
+  .tm-btn.primary, .mc-btn.main, .ut-screen .ut-btn.mc-go,
+  .cf-btn.primary, .learn-primary, .production-primary, .defter-primary, .brain-primary,
+  .perf-panel button.perf-primary, .roles-settings .role-actions button.primary
+):where(:hover:not(:disabled)) { background: var(--accent-fill-hover); }
+
+/* Warm secondary actions. Destructive controls keep their red confirmation
+   styles, and media / user artwork is never recoloured. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .desk-secondary, .lin-secondary, .ph-btn:where(:not(.ph-primary):not(.danger)), .pl-btn:where(:not(.primary):not(.danger)),
+  .as-text-button:where(:not(.primary):not(.danger)), .pt-tool:where(:not(.danger):not(.ss-delete):not(.em-delete)),
+  .tm-btn:where(:not(.primary):not(.danger):not(.ok)), .mc-btn:where(:not(.main):not(.danger)),
+  .ut-screen .ut-btn:where(:not(.ghost):not(.quiet):not(.mc-go):not(.danger)),
+  .pt-plan-ai button, .build-actions button, .build-run-actions button,
+  .screen-actions > button:first-child, .android-tools > button,
+  .mcp-check button, .mcp-app button, .learn-actions button:where(:not(.learn-primary)),
+  .roles-settings .role-actions button:where(:not(.primary):not(.danger))
+) {
+  background: var(--mercan-yellow); color: var(--mercan-navy) !important;
+  border-color: transparent; box-shadow: none;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .desk-secondary, .lin-secondary, .ph-btn:where(:not(.ph-primary):not(.danger)), .pl-btn:where(:not(.primary):not(.danger)),
+  .as-text-button:where(:not(.primary):not(.danger)), .pt-tool:where(:not(.danger):not(.ss-delete):not(.em-delete)),
+  .tm-btn:where(:not(.primary):not(.danger):not(.ok)), .mc-btn:where(:not(.main):not(.danger)),
+  .ut-screen .ut-btn:where(:not(.ghost):not(.quiet):not(.mc-go):not(.danger)),
+  .pt-plan-ai button, .build-actions button, .build-run-actions button,
+  .screen-actions > button:first-child, .android-tools > button,
+  .mcp-check button, .mcp-app button, .learn-actions button:where(:not(.learn-primary)),
+  .roles-settings .role-actions button:where(:not(.primary):not(.danger))
+):where(:hover:not(:disabled)) { background: color-mix(in srgb, var(--mercan-yellow) 90%, var(--mercan-navy)); }
+
+/* Small tools and idle filters have a warm backing; selected controls get a
+   solid teal fill, so selection remains different from the main coral action. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-tool, .ct-round, .ct-seg button, .ct-page-tabs button, .ct-manager-nav button,
+  .side-filter, .lin-views button, .lin-filter-chip, .pl-chips button, .pl-tag, .ph-view button,
+  .ut-screen .ut-chip, .ut-screen .ut-pill, .ut-screen .ut-seg button,
+  .as-chip, .as-icon-button, .as-back, .pt-icon:not(.mk-remove),
+  .cs-agents > button, .cs-views button, .mark-picker-button, .ut-tagf.all, .ut-tagf[data-tag-filter='untagged']
+) { background: var(--mercan-tool-wash); color: var(--ink-2) !important; }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-tool, .ct-round, .ct-seg button, .ct-page-tabs button, .ct-manager-nav button,
+  .side-filter, .lin-views button, .lin-filter-chip, .pl-chips button, .pl-tag, .ph-view button,
+  .ut-screen .ut-chip, .ut-screen .ut-pill, .ut-screen .ut-seg button,
+  .as-chip, .as-icon-button, .as-back, .pt-icon:not(.mk-remove),
+  .cs-agents > button, .cs-views button, .mark-picker-button, .ut-tagf.all, .ut-tagf[data-tag-filter='untagged']
+):where(:hover:not(:disabled)) { background: color-mix(in srgb, var(--mercan-yellow) 32%, var(--card)); }
+
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-seg button[aria-pressed='true'], .ct-page-tabs button[aria-current='page'],
+  .ct-manager-nav button[aria-current='true'], .ct-tool.active, .ct-tool[aria-expanded='true'],
+  .side-filter[aria-checked='true'], .lin-views button.active, .pl-tabs a.on,
+  .pl-chips button[aria-pressed='true'], .pl-tag.on, .pl-status-filter button.on, .pl-card-status button.on,
+  .ph-view button[aria-pressed='true'], .ph-picture-tabs button[aria-selected='true'],
+  .pb-tools button.on, .ut-screen .ut-seg button.on, .ut-screen .ut-chip.on, .ut-screen .ut-pill.on,
+  .ut-screen .ut-btn.on, .ut-screen .ut-btn[aria-pressed='true'], .ut-screen .mc-games button.on,
+  .as-tabs button[aria-selected='true'], .as-seg button[aria-pressed='true'], .as-review button[aria-pressed='true'],
+  .pt-seg button[aria-pressed='true'], .pt-seg button[aria-selected='true'], .pt-tool.on, .mk-list a.on,
+  .chat-tab.selected, .chat-tab[aria-selected='true'], .step-tab.active, .live-mini-tabs > button[aria-selected='true'],
+  .cs-agents > button[aria-pressed='true'], .cs-views button[aria-pressed='true'], .mark-picker-button.on,
+  .ut-tagf.all.on, .ut-tagf[data-tag-filter='untagged'].on
+) {
+  background: var(--mercan-choice-fill, var(--mercan-teal));
+  color: var(--mercan-navy) !important; border-color: transparent;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--mercan-navy) 35%, transparent);
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .side-filter.working, .ut-chip[data-filter='working']
+) { --mercan-choice-fill: var(--mercan-tag-blue); }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .side-filter.waiting, .ut-chip[data-filter='waiting']
+) { --mercan-choice-fill: var(--mercan-yellow); }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .side-filter.unread, .ut-chip[data-filter='unread']
+) { --mercan-choice-fill: var(--mercan-tag-red); }
+:root[data-engine][data-reading][data-appearance='mercan'] .side-filter.mark[aria-checked='true'] {
+  background: var(--label-fill); color: var(--label-on) !important;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] .side-filter.mark[aria-checked='true'] svg { color: inherit !important; }
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-manager-nav button[aria-current='true'], .side-filter[aria-checked='true'],
+  .ut-chip.on, .ut-pill.on
+) b { color: inherit; }
+
+/* Keep Beyin's two-colour line drawing readable on filled header controls.
+   The other faces retain their neon colours on the dark workspace surfaces. */
+:root[data-engine][data-reading][data-appearance='mercan'] .ut-btn.ub-toggle .beyin-face {
+  --bf-c1: #702044; --bf-c2: #482e7c; --bf-glow: transparent;
+  filter: none;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] .ub-done-btn .ub-nb {
+  flex-shrink: 0; font-variant-numeric: tabular-nums;
+}
+
+/* Status badges carry the same meaning as the matching chat / task chips. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.lin-live.working, .as-pill.fresh-added) {
+  background: var(--mercan-tag-blue); color: var(--mercan-navy);
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.lin-live.waiting, .as-pill.warn, .as-pill.gold, .as-pill.review-review) {
+  background: var(--mercan-yellow); color: var(--mercan-navy);
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(.lin-live.unseen, .as-pill.review-approved, .mk-new) {
+  background: var(--mercan-teal); color: var(--mercan-navy);
+}
+:root[data-engine][data-reading][data-appearance='mercan'] .as-pill.fresh-changed {
+  background: var(--mercan-tag-purple); color: var(--mercan-tag-purple-on);
+}
+:root[data-engine][data-reading][data-appearance='mercan'] :is(
+  .ct-view-picker > button.selected, .unified-theme-settings [role='radio'][aria-checked='true']
+) { background: color-mix(in srgb, var(--mercan-teal) 20%, var(--card)); border-color: var(--accent); }
+
+/* Filled states must stay legible with a keyboard, on hover and when disabled. */
+:root[data-engine][data-reading][data-appearance='mercan'] :is(button, a):focus-visible {
+  outline: 2px solid var(--focus-edge); outline-offset: 2px;
+}
+:root[data-engine][data-reading][data-appearance='mercan'] button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Mercan surfaces across the studio galleries and project views. */
+:root[data-appearance='mercan'] :is(.pl-hero-icon, .pt-hero-icon, .mk-hero-icon, .ss-hero-icon, .em-hero-icon, .as-h1-icon) {
+  color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:root[data-appearance='mercan'] :is(.project-tile, .ph-box, .ph-tile, .pl-paper, .pl-gcard) {
+  background-color: var(--card);
+  border-color: var(--line);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+}
+:root[data-appearance='mercan'] :is(.pl-link, .ph-link-text, .pl-doc-read a, .ph-prose a, .agent-row a[href]:not([class])) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+:root[data-appearance='mercan'] .pl-screen { --plan-c: var(--accent); }
+:root[data-appearance='mercan'] .pb-link-line { stroke: var(--accent); }
+:root[data-appearance='mercan'] .pb-arrowhead { fill: var(--accent); }
+:root[data-appearance='mercan'] .pb-link.on .pb-link-line { stroke-width: calc(3px / var(--k, 1)); }
+
+/* The same state colours apply in the canvas, list, toolbar and legend. */
+:root[data-appearance='mercan'] .ut-screen {
+  --ut-work: var(--accent);
+  --ut-wait: var(--amber);
+  --ut-ok: var(--green);
+  --ut-new: var(--red);
+  --ut-soft: var(--accent);
+}
+:root[data-appearance='mercan'] .ut-screen .ut-hub {
+  background-color: var(--card);
+  box-shadow: none;
+}
+:root[data-appearance='mercan'] :is(.ut-mark.q, .ut-lg-q) { background: var(--mercan-yellow); color: var(--mercan-navy); }
+:root[data-appearance='mercan'] .ut-mark.ok { background: var(--mercan-teal); color: var(--mercan-navy); }
+:root[data-appearance='mercan'] .ut-wire:not(.off) { stroke: var(--accent); opacity: .65; }
+:root[data-appearance='mercan'] .ut-flow { stroke: var(--accent); }
+:root[data-appearance='mercan'] .ut-sat.on .ut-sat-c {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Night companion to the light Mercan canvas. */
+:root[data-appearance='mercan'][data-scheme='dark'] .ut-wire:not(.off) {
+  stroke: var(--accent-fill);
+  opacity: 1;
+}
+
+/* The shared chat view is also used by the Beyin panel in Ultra Takip. */
+:root[data-engine][data-reading][data-appearance='mercan'][data-scheme='dark'] {
+  & .agent-row.user .agent-bubble {
+    background: var(--hover);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  & .agent-row.user .agent-bubble.editing { border-color: var(--accent); }
+  & .agent-row :is(.agent-markdown, .agent-user-markdown) { color: var(--ink); }
+  & .agent-row :is(.agent-markdown, .agent-user-markdown) :is(a[href], .agent-path[role='link']) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  & .agent-chat .ac-box { background: var(--inset); }
+  & .agent-chat .ac-box:focus-within { border-color: var(--accent); }
+  & .agent-chat .ac-send:not(:disabled):not(.stop) { box-shadow: none; }
+}
+/* Dark Mercan messages and free-canvas conversations. */
+:root[data-engine][data-reading][data-appearance='mercan'][data-scheme='dark'] {
+  &[data-chat-card] .agent-row.assistant {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  & .agent-chat .agent-row.assistant > .agent-markdown {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 4px var(--radius-card) var(--radius-card);
+    background: color-mix(in srgb, var(--accent-fill) 4%, var(--card));
+  }
+  & .agent-row.assistant > .agent-tool { background: var(--card); }
+  & .ut-stage[data-view='free'] { background: var(--page); }
+  & .ut-grid { background-image: none; }
+  /* Map hierarchy, badges and links are shared across appearances in ultra-takip.css. */
+}
+
+:root[data-appearance='mercan'] .ut-job-node .ut-wire:not(.off) { stroke: var(--s); opacity: .5; }
+:root[data-appearance='mercan'] .ut-job-node .ut-flow { stroke: var(--s); }
+:root[data-appearance='mercan'] .ut-job-node .ut-sat.on .ut-sat-c {
+  background: color-mix(in srgb, var(--s) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--s) 60%, var(--line));
+  color: var(--s);
+}

@@ -1,0 +1,146 @@
+/* Görsel Claude Code sohbeti. Değerler tokens.css'ten. */
+.agent-chat{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg-deep)}
+.agent-messages{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:18px 18px 8px}
+.agent-row{max-width:860px;margin:0 auto 14px;display:flex;flex-direction:column;gap:8px}
+.agent-row.user{align-items:flex-end}
+/* Time, copy, edit and send-again under a sent message; shown on hover like in Claude. */
+.agent-user-actions{display:flex;align-items:center;gap:2px;margin-top:-4px;opacity:0;transition:opacity .15s}
+.agent-row.user:hover .agent-user-actions,.agent-user-actions:focus-within{opacity:1}
+.agent-user-actions time{margin-right:6px;color:var(--text-dim);font-size:11.5px}
+.agent-action{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-dim);cursor:pointer}
+.agent-action:hover:not(:disabled){background:var(--surface-2);color:var(--text-bright)}
+.agent-action:disabled{opacity:.4;cursor:default}
+.agent-bubble{max-width:85%;padding:10px 14px;border-radius:var(--radius-card) var(--radius-card) 4px var(--radius-card);background:var(--surface-2);border:1px solid var(--hairline);color:var(--text-bright);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Editing a sent message in place: sending it takes the chat back to it. */
+.agent-bubble.editing{width:85%;border-color:var(--accent)}
+.agent-bubble.editing textarea{display:block;width:100%;padding:0;border:0;outline:0;resize:vertical;background:transparent;color:inherit;font:inherit;line-height:inherit}
+.agent-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.agent-edit-actions button{height:28px;padding:0 12px;border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text);font:600 12px var(--font-body);cursor:pointer}
+.agent-edit-actions button:hover:not(:disabled){border-color:var(--line-strong)}
+.agent-edit-actions .send{background:var(--accent);border-color:var(--accent);color:var(--bg-deep)}
+.agent-edit-actions button:disabled{opacity:.5;cursor:default}
+:is(.agent-markdown,.agent-user-markdown){color:var(--text);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+:is(.agent-markdown,.agent-user-markdown)>:first-child{margin-top:0}:is(.agent-markdown,.agent-user-markdown)>:last-child{margin-bottom:0}
+:is(.agent-markdown,.agent-user-markdown) p,:is(.agent-markdown,.agent-user-markdown) ul,:is(.agent-markdown,.agent-user-markdown) ol{margin:0 0 10px}
+:is(.agent-markdown,.agent-user-markdown) ul,:is(.agent-markdown,.agent-user-markdown) ol{padding-left:20px}
+:is(.agent-markdown,.agent-user-markdown) h1,:is(.agent-markdown,.agent-user-markdown) h2,:is(.agent-markdown,.agent-user-markdown) h3{margin:14px 0 8px;font:600 14px/1.4 var(--font-body);color:var(--text-bright)}
+:is(.agent-markdown,.agent-user-markdown) code{padding:1px 5px;border-radius:4px;background:var(--surface-2);font:12px var(--font-mono)}
+:is(.agent-markdown,.agent-user-markdown) pre{margin:0 0 10px;padding:10px 12px;border:1px solid var(--hairline);border-radius:var(--radius-control);background:var(--bg);overflow-x:auto}
+:is(.agent-markdown,.agent-user-markdown) pre code{padding:0;background:none;font-size:11.5px;line-height:1.55}
+/* Prompts and outputs wrap downward instead of scrolling sideways; the copy button sits top right. */
+.agent-code{position:relative;margin:0 0 10px}
+.agent-code pre{margin:0;padding:12px 40px 12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}
+.agent-code pre code{white-space:inherit}
+.agent-copy{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-dim);cursor:pointer}
+.agent-copy:hover{background:var(--surface-2);color:var(--text-bright)}
+:is(.agent-markdown,.agent-user-markdown) table{border-collapse:collapse;margin:0 0 10px;font-size:12px}
+:is(.agent-markdown,.agent-user-markdown) th,:is(.agent-markdown,.agent-user-markdown) td{border:1px solid var(--hairline);padding:5px 8px;text-align:left}
+:is(.agent-markdown,.agent-user-markdown) a{color:var(--ink-2)}
+.agent-bubble>:is(.agent-markdown,.agent-user-markdown){white-space:normal}
+.agent-bubble :is(.agent-markdown,.agent-user-markdown) p{white-space:pre-wrap}
+.agent-path-pending{display:inline;padding:0;border:0;background:none;color:var(--ink-2);font:inherit;text-align:left;text-decoration:underline dotted;cursor:pointer;overflow-wrap:anywhere}
+.agent-path-pending small{color:var(--text-muted);font-size:11px}
+.chat-image{display:flex;flex-direction:column;width:fit-content;max-width:100%;margin:10px 0;border:1px solid var(--hairline);border-radius:var(--radius-control);overflow:hidden;background:var(--surface-1)}
+.chat-linked-image{display:block;width:fit-content;max-width:100%}
+.chat-linked-image>a{display:inline-block;margin-bottom:8px;font-size:12px}
+.chat-image-open{display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;min-width:44px;padding:0;border:0;background:repeating-conic-gradient(#8881 0% 25%,transparent 0% 50%) 0 0/16px 16px;cursor:zoom-in;max-width:100%;line-height:0}
+.chat-image-open img{display:block;width:auto;height:auto;max-width:100%;max-height:360px;object-fit:contain}
+.chat-image-caption{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:7px 10px;font-size:11px;line-height:1.5;color:var(--text-dim)}
+.chat-image-caption>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-image button:focus-visible,.agent-path-pending:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chat-image-caption button,.chat-image-error button{border:0;background:none;padding:3px;color:var(--ink-2);font:inherit;white-space:nowrap;cursor:pointer;text-decoration:underline}
+.chat-image-caption{flex-wrap:wrap}
+.chat-image-caption button:disabled{opacity:.5;cursor:wait}
+.chat-image-error,.chat-image-loading{padding:18px;min-width:180px;font-size:12px;color:var(--text-dim);line-height:1.6}
+@media(max-width:600px){.chat-image-open img{max-height:260px}.chat-image-caption button{min-height:44px}}
+:is(.agent-markdown,.agent-user-markdown) blockquote{margin:0 0 10px;padding-left:10px;border-left:2px solid var(--hairline-strong);color:var(--text-dim)}
+.agent-meta{font-size:10px;color:var(--text-muted)}
+/* The mockups a message saved or changed (TOA-22): one click opens each on the Mockups screen. */
+.agent-mockups{display:flex;flex-wrap:wrap;gap:6px}
+.agent-mockups button{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--hairline));border-radius:var(--radius-control);background:var(--surface-1);color:var(--text);font:12px var(--font-body);cursor:pointer}
+.agent-mockups button:hover{background:var(--surface-2);border-color:var(--accent)}
+.agent-mockups b{font-weight:600;white-space:nowrap}
+.agent-mockups button span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)}
+
+.agent-tool{border:1px solid var(--hairline);border-radius:var(--radius-control);background:var(--surface-1);overflow:hidden}
+.agent-tool>button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;background:none;color:var(--text-dim);font:12px var(--font-body);text-align:left;cursor:pointer}
+.agent-tool>button:hover{background:var(--surface-2)}
+.agent-tool>button strong{font-weight:600;color:var(--text);white-space:nowrap}
+.agent-tool>button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);font-size:11px}
+.agent-tool>button em{font-style:normal;color:var(--green);font-size:11px}
+.agent-tool.failed>button em{color:var(--red)}
+.agent-tool-details{padding:4px 10px 10px;border-top:1px solid var(--hairline)}
+.agent-tool-details small{display:block;margin:8px 0 4px;font-size:10px;color:var(--text-muted)}
+.agent-tool-details pre,.agent-permission pre{margin:6px 0 0;max-height:260px;overflow:auto;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg);color:var(--text-dim);font:11px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.agent-tool-details pre.error{color:var(--red)}
+.agent-diff .removed{color:#e88a8a}.agent-diff .added{color:#8fd19e}
+.agent-todos{list-style:none;margin:0;padding:6px 10px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-dim)}
+.agent-todos li{display:flex;align-items:center;gap:8px}
+.agent-todos i{width:11px;height:11px;border-radius:3px;border:1px solid var(--hairline-strong);flex-shrink:0}
+.agent-todos li.in_progress{color:var(--text-bright)}.agent-todos li.in_progress i{border-color:var(--line-strong);background:var(--hover)}
+.agent-todos li.completed{color:var(--text-muted);text-decoration:line-through}.agent-todos li.completed i{background:var(--green);border-color:var(--green)}
+.agent-thinking button{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--text-muted);font:italic 12px var(--font-body);cursor:pointer}
+.agent-thinking p{margin:6px 0 0;padding-left:10px;border-left:2px solid var(--hairline);color:var(--text-muted);font-size:12px;line-height:1.6;white-space:pre-wrap}
+.agent-thinking-mark{margin:0;color:var(--text-muted);font:italic 11px var(--font-body)}
+.agent-spinner{display:inline-block;width:10px;height:10px;border:1.5px solid var(--text-muted);border-top-color:var(--line-strong);border-radius:50%;animation:agent-spin .8s linear infinite}
+@keyframes agent-spin{to{transform:rotate(360deg)}}
+
+.agent-permission{padding:12px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-1)}
+.agent-permission:not(.pending){border-color:var(--hairline);opacity:.8}
+.agent-permission-head{display:flex;align-items:flex-start;gap:10px;color:var(--ink-2)}
+.agent-permission-head span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.agent-permission-head strong{font:600 13px var(--font-body);color:var(--text-bright)}
+.agent-permission-head small{font:11px var(--font-mono);color:var(--text-dim);overflow-wrap:anywhere}
+.agent-permission :is(.agent-markdown,.agent-user-markdown){margin-top:8px;padding:10px;border-radius:var(--radius-control);background:var(--bg)}
+.agent-permission-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.agent-permission-actions button{height:30px;padding:0 14px;border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text);font:600 12px var(--font-body);cursor:pointer}
+.agent-permission-actions button:hover{border-color:var(--line-strong)}
+.agent-permission-actions .allow{background:var(--accent);border-color:var(--accent);color:var(--bg-deep)}
+.agent-permission-actions .deny{color:var(--red)}
+.agent-permission-status{margin:8px 0 0;font-size:11px;color:var(--text-muted)}
+.agent-error{margin:0;padding:8px 12px;border:1px solid rgba(232,138,138,.35);border-radius:var(--radius-control);background:rgba(232,138,138,.08);color:#f0b4b4;font-size:12px;white-space:pre-wrap}
+.agent-working{display:flex;align-items:center;gap:4px;margin:0;color:var(--text-muted);font-size:12px}
+.agent-working i{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:voice-dot 1s infinite alternate}
+.agent-working i:nth-child(2){animation-delay:.2s}.agent-working i:nth-child(3){animation-delay:.4s;margin-right:6px}
+.agent-codex-working{width:20px;height:20px;flex-shrink:0;margin-right:4px;color:var(--blue);fill:none;stroke:currentColor;stroke-width:1.5}
+.agent-codex-working .track{opacity:.2}
+.agent-codex-working .orbit{transform-origin:10px 10px;animation:agent-spin 1.6s linear infinite}
+.agent-codex-working .orbit path{stroke-linecap:round}
+.agent-codex-working .orbit circle{fill:currentColor;stroke:none}
+.agent-working.waiting .orbit,.agent-working.waiting i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.agent-codex-working .orbit,.agent-working i{animation:none}}
+.agent-empty{max-width:520px;margin:12vh auto 0;text-align:center;color:var(--text-dim)}
+.agent-empty h2{margin:14px 0 8px;font:600 18px var(--font-display);letter-spacing:-.2px;color:var(--text-bright)}
+.agent-empty p{margin:0 0 8px;font-size:13px;line-height:1.6}
+.agent-empty small{font:11px var(--font-mono);color:var(--text-muted);overflow-wrap:anywhere}
+
+.agent-permission-head small.agent-reason{font-family:var(--font-body);color:var(--text-muted)}
+/* Next messages suggested after a turn ends; one click sends it, like Claude Code's suggestions. */
+.agent-suggestions{flex-shrink:0;align-self:center;display:flex;flex-wrap:wrap;gap:6px;width:calc(100% - 28px);max-width:860px;margin:0 14px 8px}
+.agent-suggestions button{max-width:100%;padding:5px 11px;border:1px solid var(--hairline);border-radius:var(--radius-chip);background:var(--surface-1);color:var(--text);font:12px/1.4 var(--font-body);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.agent-suggestions button:hover{background:var(--surface-2);color:var(--text-bright);border-color:var(--hairline-strong)}
+/* Fixed one-click prompts (the "Hızlı" group) come first as icon buttons; the name shows on hover. */
+.agent-suggestions button.quick{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0;border-color:transparent;background:var(--surface-2);color:var(--ink-2)}
+/* A waiting question pinned above the message box (Ultra Takip's Beyin chat: "Senden beklenen"), and the place a link points to. */
+.agent-pinned-ask{flex:none;max-height:42%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 14px 10px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--beyin-wait,#e8bb78) 55%,var(--hairline));border-radius:11px;background:color-mix(in srgb,var(--beyin-wait,#e8bb78) 5%,transparent)}
+.agent-pinned-ask h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--beyin-wait,#e8bb78);font-size:11px;font-weight:600}
+.agent-pinned-ask .agent-row{margin:0;padding:0}
+.agent-focus{border-radius:10px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 6%,transparent);padding:6px}
+.agent-pinned-ask .cf-card{background:none;box-shadow:none;overflow:visible}
+.agent-pinned-ask .cf-card>header:not(:has(.cf-step-count)){display:none}
+.agent-pinned-ask .cf-question-body{padding:0 0 4px}
+.agent-pinned-ask .cf-card>footer{padding:10px 0 0;border-top:0}
+/* Görsel revizesi kartı: işaretli görüntü, kaynak görsele geçiş, ad ve numaralı notlar (RevisionCard.tsx). */
+.chat-revision{display:flex;flex-direction:column;width:fit-content;max-width:min(100%,420px);margin:10px 0;border:1px solid var(--hairline);border-radius:var(--radius-control);overflow:hidden;background:var(--surface-1)}
+.chat-revision .chat-image{margin:0;border:0;border-radius:0;width:100%}
+.chat-revision .chat-image-open{width:100%}
+.chat-revision .chat-image-open img{max-height:220px}
+.chat-revision figcaption{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;font-size:12px;line-height:1.45;color:var(--text)}
+.chat-revision-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.chat-revision-head b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--text-bright)}
+.chat-revision-head button{flex:none;border:0;background:none;padding:2px;color:var(--ink-2);font:11px var(--font-body);text-decoration:underline;cursor:pointer}
+.chat-revision-head button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chat-revision-notes{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.chat-revision-notes li{display:flex;gap:7px;align-items:flex-start;overflow-wrap:anywhere}
+.chat-revision-notes li:not(.numbered){color:var(--text-dim)}
+.chat-revision-number{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;margin-top:1px;border-radius:50%;background:#ff3b30;color:#fff;font:700 10.5px var(--font-body)}

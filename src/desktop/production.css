@@ -1,0 +1,33 @@
+/* Görev panelinde üretim tarifi adımları. Değerler tokens.css'ten. */
+.production { grid-column: 1 / -1; padding: 0 20px 16px; }
+.production h4 { margin: 4px 0 8px; font: 600 11.5px/1 var(--font-body); letter-spacing:0; color: var(--text-muted); }
+.production-help { margin: 0 0 8px; font-size: 11px; line-height: 1.5; color: var(--text-dim); }
+.production-choose { display: flex; flex-wrap: wrap; gap: 6px; }
+.production select, .production-actions button, .production-choose button { height: 28px; padding: 0 9px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: 12px var(--font-body); cursor: pointer; }
+.production-choose button, .production-actions .production-primary { color: var(--ink-2); border-color: var(--line-strong); font-weight: 600; }
+.production button:disabled { opacity: .5; cursor: default; }
+.production-outline { margin: 8px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--text); }
+.production-outline small { color: var(--text-muted); }
+.production-steps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.production-step { border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--bg); }
+.production-step.running { border-color: var(--blue); }
+.production-step.review { border-color: var(--amber); }
+.production-step.approved { border-color: var(--hairline-strong); }
+.production-step.failed { border-color: var(--red); }
+.production-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 7px 10px; }
+.production-step-head strong { font: 600 12px var(--font-body); color: var(--text-bright); }
+.production-step-head .task-link { font-size: 11px; color: var(--text-muted); }
+.production-step-head .build-chip { margin-left: auto; }
+.production-number { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); color: var(--text-dim); font: 700 11px var(--font-body); }
+.production-step-body { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 9px 38px; }
+.production-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); }
+.production-role small { display: inline-flex; align-items: center; gap: 4px; color: var(--text-dim); }
+.production-meta { font-size: 11px; line-height: 1.5; color: var(--text-dim); overflow-wrap: anywhere; }
+.production-files, .production-review { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 11px; color: var(--text-muted); }
+.production-review label { display: inline-flex; align-items: center; gap: 4px; }
+.production-review input { accent-color: var(--accent); }
+.production-file { padding: 1px 8px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-pill); background: none; color: var(--green); font: 11px var(--font-body); cursor: pointer; }
+.production-file.changed, .production-file.missing { color: var(--amber); border-color: var(--amber); }
+.production-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.production-consent { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+@container (max-width: 760px) { .production { padding: 0 14px 14px; } .production-step-body { padding-left: 10px; } }

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tevhid AI Stüdyo",
+  "version": "0.5.13",
+  "identifier": "com.tevhidmedya.atolye",
+  "build": {
+    "beforeBuildCommand": "npm run desktop:prepare",
+    "frontendDist": "../desktop/splash"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Tevhid Medya",
+    "copyright": "© 2026 Tevhid Medya",
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../.cache/desktop-runtime/": "runtime/",
+      "../.cache/desktop-workshop/": "workshop/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "Turkish"
+        ],
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "./installer-hooks.nsh",
+        "template": "./installer.nsi"
+      }
+    }
+  },
+  "mainBinaryName": "tevhid-atolyesi"
+}

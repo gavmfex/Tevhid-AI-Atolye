@@ -1,0 +1,83 @@
+/* An additional Linear-like row layout. Markers, selection and colours remain shared. */
+.lin-layouts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lin-layouts button{min-width:0;padding:8px 6px;font-size:12px}
+.lin-layouts button>span:last-child{white-space:nowrap;gap:4px}
+.lin-layout-preview.compact{gap:2px;padding:6px}
+.lin-layout-preview.compact i{border-radius:1px;min-height:5px}
+
+.lin-dense-list{padding:4px clamp(8px,1.2vw,18px) 70px}
+.lin-dense-list .lin-group{max-width:none;margin:0 0 12px}
+.lin-dense-list .lin-group-head{min-height:34px;padding:5px 10px;gap:8px}
+.lin-dense-list .lin-group-head strong{font-size:12px}
+.lin-dense-list .lin-day-head{padding:5px 12px 4px 114px;font-size:11px}
+:is(.lin-dense-list,.lin-dense-suggestions) .lin-dense-row{align-items:center;gap:8px;min-height:38px;margin:0;padding:3px 10px;border-top:0;border-right:0;border-radius:0;box-shadow:none}
+:is(.lin-dense-list,.lin-dense-suggestions) .lin-dense-row:last-child{border-bottom:1px solid var(--line)}
+:is(.lin-dense-list,.lin-dense-suggestions) .lin-dense-row.selected{box-shadow:inset 2px 0 var(--accent)}
+.lin-dense-row .lin-check{height:26px}
+.lin-dense-markers{display:flex;align-items:center;gap:4px;flex:none}
+.lin-dense-row .lin-marker.ct-chip{display:inline-flex;justify-content:center;position:relative;flex:none;width:26px;height:26px;min-height:26px;padding:0;gap:0}
+.lin-dense-row .lin-marker>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lin-dense-row>.lin-key{flex:0 0 66px;font-size:11px;font-variant-numeric:tabular-nums}
+.lin-dense-row>.lin-title{flex:1;min-width:0;padding:0;font-size:13px;font-weight:500;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lin-dense-state{display:inline-flex;align-items:center;gap:5px;flex:none;max-width:160px;overflow:hidden;white-space:nowrap}
+.lin-dense-state:empty{display:none}
+.lin-dense-row .lin-subs,.lin-dense-row .lin-blocked{margin-left:0}
+.lin-dense-labels{display:flex;align-items:center;gap:4px;max-width:200px;flex:none;overflow:hidden}
+.lin-dense-labels .lin-label{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:22px;font-size:11px;padding:2px 6px}
+.lin-dense-labels .lin-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lin-dense-more{flex:none;border:0;border-radius:var(--radius-sm);padding:2px 5px;background:var(--inset);color:var(--ink-3);font:11px var(--font-body);cursor:pointer}
+.lin-dense-project{display:inline-flex;align-items:center;gap:4px;max-width:120px;min-width:0;flex:none;height:24px;font-size:11px}
+.lin-dense-project>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lin-dense-owner{flex:none;justify-content:center;width:26px;height:26px;padding:0}
+.lin-dense-row>.lin-date{flex:none;min-width:78px;text-align:right;font-size:11px;padding-left:0}
+.lin-dense-row .lin-row-actions{display:flex;flex-direction:row;align-items:center;gap:2px;flex:none}
+.lin-dense-row .lin-row-actions>button{width:26px;height:26px;min-height:26px}
+.lin-dense-row:focus-within .lin-send-mini{opacity:1}
+@container issue-main (max-width:1000px){
+ .lin-dense-project{display:none}
+ .lin-dense-labels{max-width:140px}
+}
+@container issue-main (max-width:760px){
+ :is(.lin-dense-list,.lin-dense-suggestions) .lin-dense-row{gap:6px;padding-inline:6px}
+ .lin-dense-labels{display:none}
+ .lin-dense-row>.lin-key{flex-basis:56px;font-size:10px}
+ .lin-dense-state{max-width:100px}
+}
+@container issue-main (max-width:520px){
+ .lin-dense-row>.lin-date{display:none}
+ .lin-dense-state{max-width:28px}
+ .lin-dense-state .lin-live{font-size:0;gap:0}
+ .lin-dense-state .lin-blocked,.lin-dense-state .lin-queued{font-size:0;gap:0}
+ .lin-dense-row>.lin-title{font-size:12px}
+}
+@media(pointer:coarse){
+ :is(.lin-dense-list,.lin-dense-suggestions) .lin-dense-row{min-height:44px}
+ .lin-dense-row .lin-marker.ct-chip,.lin-dense-row .lin-row-actions>button,.lin-dense-owner{min-width:32px;min-height:32px}
+}
+
+/* The selected density applies to suggestions and accepted tasks together. */
+.lin-suggestions.lin-dense-suggestions{width:auto;max-width:none;margin:8px clamp(8px,1.2vw,18px) 0;padding:0;border-radius:var(--radius-control)}
+.lin-dense-suggestions .lin-group-head{min-height:38px;padding:6px 10px;gap:8px}
+.lin-dense-suggestions .lin-group-head strong{font-size:12px}
+.lin-dense-suggestions .lin-suggest-caption{display:flex;align-items:center;gap:12px;min-width:0}
+.lin-dense-suggestions .lin-suggest-hint{flex:1;min-width:0;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lin-dense-suggestions .lin-suggestions-body{padding:0}
+.lin-dense-suggestions .lin-dense-row{flex-wrap:nowrap;border-left:3px solid var(--accent)}
+.lin-dense-suggestions .lin-suggest-symbol{width:26px;height:26px;border-radius:var(--radius-sm)}
+.lin-dense-row .lin-suggest-actions{flex:none;flex-basis:auto;width:auto;padding:0;gap:4px;justify-content:flex-end}
+.lin-dense-row .lin-suggest-yes{height:26px;min-height:26px;padding:0 8px;font-size:11.5px;gap:4px}
+.lin-dense-row .lin-suggest-actions .lin-ghost{width:26px;height:26px;min-height:26px;padding:0}
+.lin-dense-parent{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:11px;color:var(--ink-3);white-space:nowrap}
+@container issue-main (max-width:1000px){.lin-dense-parent{display:none}}
+@container issue-main (max-width:760px){
+ .lin-dense-suggestions .lin-suggest-hint{display:none}
+ .lin-dense-suggestions .lin-suggest-caption{flex-basis:auto;flex:1}
+ .lin-dense-suggestions .lin-suggest-group-actions{flex-basis:auto}
+ .lin-dense-suggestions .lin-group-head{align-items:center;flex-wrap:wrap}
+ .lin-dense-suggestions .lin-suggest-group-actions .lin-ghost{font-size:12px;padding-inline:6px}
+}
+@container issue-main (max-width:520px){
+ .lin-dense-row .lin-suggest-yes{width:26px;padding:0;font-size:0;gap:0}
+ .lin-dense-row .lin-suggest-yes svg{width:14px;height:14px}
+}
+@media(pointer:coarse){.lin-dense-row .lin-suggest-actions>button{min-width:32px;min-height:32px}}

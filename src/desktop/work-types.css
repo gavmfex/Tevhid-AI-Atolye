@@ -1,0 +1,19 @@
+.wt-layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px}
+.wt-list{display:flex;flex-direction:column;gap:6px}
+.wt-list button{text-align:left;min-height:48px;padding:9px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-1);color:var(--ink)}
+.wt-list button[aria-pressed=true]{border-color:var(--accent);background:var(--surface-2)}
+.wt-list b,.wt-list small{display:block}.wt-list small{font-size:11px;color:var(--ink-3);margin-top:3px}
+.wt-editor{min-width:0;border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.wt-editor label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2)}
+.wt-editor input,.wt-editor select,.wt-editor textarea{width:100%;min-width:0;min-height:36px;font:12px/1.6 var(--font-body)}
+.wt-editor textarea{resize:vertical}.wt-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wt-editor small,.wt-save small{font-size:11px;color:var(--ink-3);overflow-wrap:anywhere}
+.wt-remove{align-self:flex-start;color:var(--danger)!important}.wt-save{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.wt-save button{flex-shrink:0;min-height:36px}
+@media(max-width:850px){.wt-layout{grid-template-columns:1fr}.wt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wt-save{align-items:flex-start;flex-direction:column}}
+
+.workspace-settings.work-types-open{width:min(1060px,100%);height:min(850px,100%)}
+.settings-scroll .wt-editor label{margin:0;gap:5px}
+.workspace-settings .wt-editor input,.workspace-settings .wt-editor textarea{border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--inset);color:var(--ink);padding:7px 9px}
+
+.work-types-settings button{font-family:var(--font-body);cursor:pointer}.wt-remove{background:none;border:0;padding:6px 0;font-size:12px}.wt-save button{padding:8px 12px;background:var(--accent-bright);color:var(--page);border:0;border-radius:var(--radius-control);font-size:12px}.wt-save button:disabled{opacity:.4;cursor:default}

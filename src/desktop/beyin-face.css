@@ -1,0 +1,27 @@
+/* Beyin's face (BeyinFace.tsx). Look: workspace/maketler/atolye/beyin-yuzu-2.html. Idle: a soft glow. Working (only
+   while Beyin itself answers): light flows from the human half to the AI half and the end nodes light up as it
+   arrives. Waiting for the user: yellow, breathing slowly. */
+.beyin-face{display:block;flex-shrink:0;overflow:visible;user-select:none;
+  --bf-c1:#ff667c;--bf-c2:#b673ff;--bf-glow:rgb(255 92 120 / .55);--bf-flow:#fff1f4;
+  filter:drop-shadow(0 0 var(--bf-gw,.6px) var(--bf-glow))}
+.beyin-face.s-working{--bf-c1:#ff7a8f;--bf-c2:#c78bff;--bf-glow:rgb(255 120 160 / .85);animation:bf-glow 1.8s ease-in-out infinite}
+.beyin-face.s-waiting{--bf-c1:#ffd25e;--bf-c2:#ff9b52;--bf-glow:rgb(255 190 90 / .6)}
+.beyin-face .bf-c1{stop-color:var(--bf-c1)}
+.beyin-face .bf-c2{stop-color:var(--bf-c2)}
+.beyin-face .bf-ln{fill:none;stroke-width:var(--bf-sw);stroke-linecap:round;stroke-linejoin:round}
+.beyin-face .bf-ai{stroke-linejoin:miter;stroke-linecap:square}
+.beyin-face .bf-core{fill-opacity:.28}
+.beyin-face .bf-grid{fill:none;stroke-width:.05;opacity:.2}
+.beyin-face.s-working .bf-ln{stroke-opacity:.8}
+.beyin-face .bf-flow{fill:none;stroke:var(--bf-flow);stroke-width:calc(var(--bf-sw) * 1.15);stroke-linecap:round;stroke-dasharray:14 86;animation:bf-flow 2s linear infinite}
+.beyin-face :is(.bf-dot,.bf-core){transform-box:fill-box;transform-origin:center}
+.beyin-face.s-working .bf-dot{animation:bf-dot 2s ease-in infinite}
+.beyin-face.s-working .bf-core{animation:bf-core 2s ease-in-out infinite}
+.beyin-face.s-waiting .bf-body{transform-box:fill-box;transform-origin:center;animation:bf-breathe 3.4s ease-in-out infinite}
+@keyframes bf-flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes bf-glow{0%,100%{filter:drop-shadow(0 0 var(--bf-gw,.6px) var(--bf-glow)) brightness(1)}50%{filter:drop-shadow(0 0 calc(var(--bf-gw,.6px) * 1.6) var(--bf-glow)) brightness(1.2)}}
+@keyframes bf-breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.62;transform:scale(.975)}}
+@keyframes bf-dot{0%,70%{opacity:.6;transform:scale(.85)}85%{opacity:1;transform:scale(1.35)}100%{opacity:.6;transform:scale(.85)}}
+@keyframes bf-core{0%,45%,100%{fill-opacity:.28}60%{fill-opacity:.75}}
+/* Without motion the states stay apart by colour; working keeps one still light on its way. */
+@media (prefers-reduced-motion:reduce){.beyin-face,.beyin-face *{animation:none!important}.beyin-face.s-working .bf-flow{stroke-dashoffset:60}}

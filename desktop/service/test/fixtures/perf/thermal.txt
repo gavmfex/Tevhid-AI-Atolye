@@ -1,0 +1,24 @@
+IsStatusOverride: false
+ThermalEventListeners:
+	callbacks: 1
+	killed: false
+	broadcasts count: -1
+ThermalStatusListeners:
+	callbacks: 1
+	killed: false
+	broadcasts count: -1
+Thermal Status: 1
+Cached temperatures:
+	Temperature{mValue=33.1, mType=2, mName=battery, mStatus=0}
+	Temperature{mValue=36.0, mType=0, mName=cpu-0-0-usr, mStatus=0}
+HAL Ready: true
+HAL connection:
+	ThermalHAL 2.0 connected: yes
+Current temperatures from HAL:
+	Temperature{mValue=41.5, mType=0, mName=cpu-1-2-usr, mStatus=0}
+	Temperature{mValue=39.2, mType=1, mName=gpuss-0-usr, mStatus=0}
+	Temperature{mValue=34.0, mType=2, mName=battery, mStatus=0}
+	Temperature{mValue=36.8, mType=3, mName=xo-therm, mStatus=1}
+	Temperature{mValue=-273.1, mType=0, mName=cpu-broken, mStatus=0}
+Current cooling devices from HAL:
+	CoolingDevice{mValue=0, mType=2, mName=cpu-cluster0}

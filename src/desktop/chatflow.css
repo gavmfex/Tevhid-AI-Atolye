@@ -1,0 +1,154 @@
+/* Message queue, plan card and question panel of the visual chat (ChatFlow.tsx).
+   Flat surfaces on 1px lines, Genex shape language; tokens from src/styles/tokens.css. */
+
+/* ── Shared controls ── */
+.cf-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:0;border-radius:var(--radius-chip);background:transparent;box-shadow:0 0 0 1px var(--line-strong);color:var(--ink-2);font:550 12px var(--font-body);white-space:nowrap;cursor:pointer;transition:background var(--t-quick) var(--ease-out),color var(--t-quick) var(--ease-out)}
+.cf-btn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.cf-btn:focus-visible,.cf-icon:focus-visible,.cf-chip:focus-visible,.cf-link:focus-visible{outline:none;box-shadow:0 0 0 2px var(--focus-edge)}
+.cf-btn:disabled{opacity:.5;cursor:default}
+.cf-btn.primary{background:var(--accent-fill);box-shadow:none;color:var(--accent-on);font-weight:600}
+.cf-btn.primary:hover:not(:disabled){background:var(--accent-fill-hover);color:var(--accent-on)}
+.cf-btn.danger{color:var(--red)}
+.cf-btn.danger:hover:not(:disabled){color:var(--red)}
+.cf-icon{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--ink-3);cursor:pointer;transition:background var(--t-quick) var(--ease-out),color var(--t-quick) var(--ease-out)}
+.cf-icon:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.cf-icon:disabled{opacity:.5;cursor:default}
+.cf-link{margin-left:auto;padding:0 4px;border:0;border-radius:var(--radius-xs);background:none;color:var(--ink-3);font:12px var(--font-body);cursor:pointer}
+.cf-link:hover:not(:disabled){color:var(--ink)}
+.cf-link:disabled{opacity:.5;cursor:default}
+.cf-pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:cf-pulse 1.2s var(--ease-out) infinite}
+@keyframes cf-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.cf-pulse{animation:none}}
+
+/* ── Message queue (above the composer) ── */
+.cf-queue{flex-shrink:0;align-self:center;width:calc(100% - 28px);max-width:888px;margin:0 14px 8px;border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow-hairline);overflow:hidden}
+.cf-queue header{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.cf-queue header strong{font:600 12px var(--font-body);color:var(--ink-2)}
+.cf-queue header small{margin-left:auto;font-size:12px;color:var(--ink-4);text-align:right}
+.cf-queue ol{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;scrollbar-width:thin}
+.cf-queue-item{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px 6px 14px}
+.cf-queue-item+.cf-queue-item{border-top:1px solid var(--line)}
+.cf-queue-item p{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf-queue-item.steering p{color:var(--ink-3)}
+.cf-queue-item.editing{flex-direction:column;align-items:stretch;padding:10px 14px}
+.cf-queue-item textarea,.cf-revise textarea{width:100%;box-sizing:border-box;resize:vertical;padding:8px 10px;border:0;border-radius:var(--radius-control);background:var(--inset);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:13px/1.5 var(--font-body)}
+.cf-queue-item textarea:focus,.cf-revise textarea:focus,.cf-own:focus{outline:none;box-shadow:0 0 0 1px var(--focus-edge)}
+.cf-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0}
+.cf-queue-item .cf-btn{height:26px;padding:0 9px}
+.cf-state{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-3)}
+/* The composer shows "add to queue" beside Stop while the agent works. */
+.ac-input-row .ac-send+.ac-send{margin-left:6px}
+small.cf-steered{align-self:flex-end;margin-top:-4px;padding:0 6px;border-radius:var(--radius-xs);background:var(--accent-tint);color:var(--ink-2);font-size:11px;line-height:18px}
+
+/* ── Cards in the conversation ── */
+.cf-card{border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow-hairline);overflow:hidden;font-size:13px;color:var(--ink-2)}
+.cf-card>header{display:flex;align-items:center;gap:9px;padding:11px 16px;color:var(--ink-3)}
+.cf-card h3{flex:1;min-width:0;margin:0;font:600 13px var(--font-body);color:var(--ink)}
+.cf-card>footer,.cf-revise footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.cf-card.pending{box-shadow:0 0 0 1px var(--line-strong)}
+.cf-badge{flex-shrink:0;padding:2px 8px;border-radius:var(--radius-xs);background:var(--hover);color:var(--ink-3);font-size:12px}
+.cf-badge.allowed{color:var(--green)}
+.cf-badge.denied{color:var(--red)}
+.cf-badge.revise{color:var(--amber)}
+.cf-note{margin:0;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.cf-note strong{font-weight:600;color:var(--ink-2)}
+
+/* Plan: the plan scrolls, the actions stay in view. */
+.cf-plan-body{max-height:min(52vh,520px);overflow-y:auto;padding:4px 16px 12px;border-top:1px solid var(--line);scrollbar-width:thin}
+.cf-plan-body:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--focus-edge)}
+.cf-plan:not(.pending) .cf-plan-body{max-height:220px;opacity:.85}
+.cf-revise{padding:10px 12px 0;border-top:1px solid var(--line)}
+.cf-revise footer{justify-content:flex-end;padding:10px 0;border-top:0}
+
+/* Questions: options as chips, "Other" opens a text field. */
+.cf-question-body{display:flex;flex-direction:column;gap:14px;padding:4px 16px 14px}
+.cf-ask{min-width:0;margin:0;padding:0;border:0}
+.cf-ask legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px;padding:0;font:550 13px/1.45 var(--font-body);color:var(--ink)}
+.cf-ask legend small{font-size:12px;font-weight:400;color:var(--ink-4)}
+.cf-tag{padding:1px 7px;border-radius:var(--radius-xs);background:var(--hover);color:var(--ink-3);font-size:11px;font-weight:550}
+.cf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cf-chip{display:inline-flex;align-items:center;gap:7px;height:var(--h-ctl);padding:0 13px;border:0;border-radius:var(--radius-chip);background:var(--inset);box-shadow:0 0 0 1px var(--line);color:var(--ink-2);font:13px var(--font-body);cursor:pointer;transition:background var(--t-quick) var(--ease-out),box-shadow var(--t-quick) var(--ease-out)}
+.cf-chip:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.cf-chip.on,.cf-chip.on:hover:not(:disabled){background:var(--accent-tint);box-shadow:0 0 0 1px var(--focus-edge);color:var(--ink)}
+.cf-chip:disabled{opacity:.5;cursor:default}
+.cf-box{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:4px;box-shadow:0 0 0 1px var(--ink-4);color:var(--accent-on)}
+.cf-chip.on .cf-box{background:var(--accent-fill);box-shadow:none}
+.cf-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px}
+.cf-preview{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:var(--radius-control);background:var(--inset);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease-out)}
+.cf-preview:hover{box-shadow:0 0 0 1px var(--focus-edge)}
+.cf-preview.on{background:var(--accent-tint);box-shadow:0 0 0 2px var(--focus-edge)}
+.cf-preview iframe{display:block;width:100%;height:150px;border:0;background:#fff;pointer-events:none}
+.cf-preview button{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:0;background:transparent;color:var(--ink-2);font:13px var(--font-body);text-align:left;cursor:pointer}
+.cf-preview button::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.cf-preview button:focus-visible{outline:none}
+.cf-preview button:focus-visible::after{box-shadow:inset 0 0 0 2px var(--focus-edge)}
+.cf-preview b{font-weight:550;color:var(--ink)}
+.cf-preview small{font-size:12px;line-height:1.4;color:var(--ink-3)}
+.cf-question.dragging{box-shadow:0 0 0 2px var(--focus-edge)}
+.cf-own-files .ac-attachments{padding:8px 0 0}
+.cf-own-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.cf-own-tools .cf-link{margin-left:0;padding:0;text-decoration:underline;text-underline-offset:2px}
+.cf-own-tools small{font-size:12px;color:var(--ink-4)}
+.cf-answer{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cf-step-count{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cf-steps{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 8px}
+.cf-step{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:var(--radius-chip);background:transparent;box-shadow:0 0 0 1px var(--line);color:var(--ink-3);font:12px var(--font-body);cursor:pointer}
+.cf-step i{font-style:normal;font-variant-numeric:tabular-nums}
+.cf-step:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.cf-step:disabled{opacity:.5;cursor:default}
+.cf-step:focus-visible{outline:none;box-shadow:0 0 0 2px var(--focus-edge)}
+.cf-step.done{color:var(--ink-2)}
+.cf-step.on{background:var(--accent-tint);box-shadow:0 0 0 1px var(--focus-edge);color:var(--ink)}
+.cf-chip-text{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.cf-chip-text small{font-size:12px;line-height:1.4;color:var(--ink-3)}
+.cf-chips.rows{flex-direction:column;align-items:stretch}
+.cf-chips.rows .cf-chip{height:auto;min-height:var(--h-ctl);padding:8px 13px;border-radius:var(--radius-control);font-weight:550}
+.cf-chips.rows .cf-chip small{font-weight:400}
+.cf-chips.rows .cf-chip.on small{color:var(--ink-2)}
+.cf-own{display:block;width:100%;box-sizing:border-box;height:var(--h-ctl);margin-top:8px;padding:0 11px;border:0;border-radius:var(--radius-control);background:var(--inset);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:13px var(--font-body)}
+.cf-question>footer{justify-content:flex-end}
+.cf-answers{margin:0;padding:2px 16px 12px;display:flex;flex-direction:column;gap:4px}
+.cf-answers div{display:flex;gap:10px;font-size:12px}
+.cf-answers dt{flex-shrink:0;max-width:55%;color:var(--ink-3);overflow-wrap:anywhere}
+.cf-answers dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.cf-question.done{opacity:.9}
+.cf-question.done.open{opacity:1}
+/* An answered question opens back to the whole question: context, pictures, choices and the answer. */
+.cf-fold{color:var(--accent)}
+.cf-asked{display:flex;flex-direction:column}
+.cf-asked-one{display:flex;flex-direction:column;gap:10px;padding:12px 18px 14px;border-top:1px solid var(--line)}
+.cf-asked-context .cf-eyebrow{margin-bottom:6px}
+.cf-asked-question{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0;font:600 15px/1.4 var(--font-body);color:var(--ink)}
+.cf-asked-options{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.cf-asked-options li{display:flex;align-items:flex-start;gap:8px;padding:7px 12px;border-radius:var(--radius-control);box-shadow:0 0 0 1px var(--line);color:var(--ink-3);font:13px var(--font-body)}
+.cf-asked-options li>i,.cf-asked-options li>svg{flex:none;width:11px;height:11px;margin-top:3px}
+.cf-asked-options li.on{background:var(--accent-tint);box-shadow:0 0 0 1px var(--focus-edge);color:var(--ink)}
+.cf-asked-options li.on>svg{color:var(--accent)}
+.cf-asked-answer{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink)}
+
+/* A question with its own context (soru-karti-baglam.html, option A): the status, pictures and links scroll
+   above; the question, its choices and the buttons stay in view below. */
+.cf-context{max-height:clamp(130px,calc(100vh - 650px),480px);overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 12px;border-top:1px solid var(--line);scrollbar-width:thin}
+.cf-context:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--focus-edge)}
+.cf-eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:8px;font:650 12px var(--font-body);color:var(--ink-3)}
+.cf-eyebrow.decision{flex-basis:100%;margin-bottom:0;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.cf-context-md{font-size:14px;line-height:1.7;color:var(--ink-2)}
+.cf-context-md strong{color:var(--ink)}
+.cf-context-md p{margin:0 0 6px}
+.cf-context-md .chat-image{display:inline-flex;vertical-align:top;margin:8px 10px 4px 0}
+.cf-context-md .chat-image-open img{max-height:180px;max-width:min(320px,100%)}
+.cf-context-md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.cf-scroll-hint{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;border-top:1px solid var(--line);background:var(--inset);font-size:11px;color:var(--ink-3)}
+.cf-scroll-hint .cf-link{margin-left:0;font-size:11px;color:var(--accent)}
+.cf-question.has-context .cf-question-body{padding:14px 18px 12px;border-top:1px solid var(--focus-edge);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.cf-question.has-context .cf-ask legend{margin-bottom:12px}
+.cf-question.has-context .cf-ask-text{font:600 17px/1.4 var(--font-body);color:var(--ink)}
+.cf-question.has-context .cf-chips.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.cf-question.has-context .cf-chips.rows .cf-chip[role=radio]{align-items:flex-start;padding:11px 13px}
+.cf-question.has-context .cf-chips.rows .cf-chip[role=radio]::before{content:'';flex:none;width:13px;height:13px;margin-top:3px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink-4)}
+.cf-question.has-context .cf-chips.rows .cf-chip.on[role=radio]::before{box-shadow:inset 0 0 0 1px var(--focus-edge),inset 0 0 0 4px var(--card),inset 0 0 0 7px var(--accent)}
+.cf-question.has-context .cf-chips.rows .cf-chip.cf-other{grid-column:1/-1;min-height:0;padding:7px 13px;font-weight:400;color:var(--ink-3)}
+.cf-recommended{margin-left:7px;font-style:normal;font-size:10px;font-weight:600;color:var(--accent)}
+/* In a pinned or narrow place the context gives the choices more room. */
+.agent-pinned-ask .cf-context{max-height:22vh;padding:8px 0}
+.agent-pinned-ask .cf-question.has-context .cf-question-body{padding:10px 0 4px;background:none}

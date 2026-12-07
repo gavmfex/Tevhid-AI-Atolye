@@ -1,0 +1,162 @@
+/* The Beyin box (VoiceDock.tsx): the pill beside the menu, its panel and the balloon above it. Look and sizes:
+   workspace/maketler/atolye/beyin-kutusu.html, layout B. Rules inside the box start with .voice-dock so they win
+   over the window's own button and input rules (desktop.css). */
+.voice-dock{--beyin-wait:#e9be7d;--beyin-ready:#5fbf86;--beyin-user:hsl(var(--accent-h) calc(var(--accent-s) * .55) calc(34% + var(--accent-l)));position:fixed;z-index:80;left:26px;bottom:23px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+.voice-controls{display:flex;align-items:center;gap:6px;pointer-events:auto}
+
+/* Beyin's face: BeyinFace.tsx and beyin-face.css; here only its size in each place. */
+.beyin-row .beyin-face{width:22px;height:22px}
+
+/* The pill: the face alone; its name with the hover, an open panel, a count or while Beyin or its team works. */
+.voice-dock .voice-nose{position:relative;height:54px;display:flex;align-items:center;border:1px solid var(--line-strong);background:var(--popover);backdrop-filter:blur(18px);color:var(--ink-2);border-radius:999px;box-shadow:var(--shadow-overlay);padding:4px;transition:background .2s,box-shadow .2s,transform .15s,opacity .2s}
+.voice-dock .voice-nose:hover{background:var(--hover-2);transform:translateY(-1px)}
+.voice-nose .beyin-face{position:relative;width:44px;height:44px;transition:transform .2s}
+.voice-nose:hover .beyin-face{transform:rotate(-6deg) scale(1.04)}
+/* Beyin at work: its face's own working look (beyin-face.css). Its team (sub-agents) and background work: a count in
+   the agent's colour that blinks like the Chats list's sub-agent dot (.session-helpers). */
+.voice-team{position:absolute;left:34px;bottom:2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;border:2px solid var(--popover);background:var(--agent-icon-terminal,#89b7ed);color:#1e1a14;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center;animation:voice-team-blink 1.1s ease-in-out infinite}
+.voice-team[data-agent='claude']{background:var(--agent-icon-claude,#dba68c)}
+.voice-team[data-agent='codex']{background:var(--agent-icon-codex,#88d8bf)}
+.voice-team[data-agent='kimi']{background:var(--agent-icon-kimi,#b3a3f7)}
+@keyframes voice-team-blink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.voice-team{animation:none}}
+.voice-dock .voice-nose.off{opacity:.6}
+.voice-attention{position:absolute;top:4px;left:38px;width:10px;height:10px;background:var(--beyin-wait);border:2px solid var(--popover);border-radius:50%}
+.voice-label{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-size:11.5px;font-weight:500;transition:max-width .25s,opacity .2s,margin .25s}
+.voice-nose:hover .voice-label,.panel-open .voice-label,.voice-nose.busy .voice-label,.voice-nose.counted .voice-label{max-width:190px;opacity:1;margin:0 12px 0 9px}
+.voice-count{min-width:18px;height:18px;padding:0 5px;margin-right:10px;border-radius:999px;background:var(--beyin-wait);color:#1e1a14;font-size:10.5px;font-weight:700;display:grid;place-items:center}
+/* On the Chats screen the closed pill stays short beside the chat's message box: the face and the count; the name with the hover. */
+.workspace-root:has(.chats-surface:not(.in-panel)) .voice-dock:not(.panel-open) .voice-nose:is(.counted,.busy):not(:hover) .voice-label{max-width:0;opacity:0;margin:0}
+.workspace-root:has(.chats-surface:not(.in-panel)) .voice-nose.counted:not(:hover) .voice-count{margin-left:6px}
+
+/* The panel. */
+.voice-panel{pointer-events:auto;width:420px;max-width:calc(100vw - 78px);overflow:hidden;background:var(--popover);backdrop-filter:blur(25px);border:1px solid var(--line-strong);border-radius:var(--radius-card);box-shadow:var(--shadow-overlay);animation:panel-in .18s ease-out;display:flex;flex-direction:column}
+.voice-panel>header{height:58px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 14px;border-bottom:1px solid var(--line);flex-shrink:0}
+.voice-who{display:flex;gap:10px;align-items:center;min-width:0}
+.voice-who>span{display:flex;flex-direction:column;gap:3px}
+.voice-who .beyin-face{width:34px;height:34px}
+.voice-panel header strong{font-size:13px;color:var(--ink);font-weight:600}
+.voice-status{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-3)}
+.voice-status>i{width:7px;height:7px;border-radius:50%;background:var(--ink-4)}
+.voice-status.ready>i{background:var(--beyin-ready)}
+.voice-status.busy>i{background:var(--beyin-wait);animation:voice-dot .8s infinite alternate}
+.voice-head-tools{display:flex;align-items:center;gap:2px}
+.voice-head-tools .desk-icon{border-radius:8px}
+.voice-head-tools .desk-icon:hover:not(:disabled){background:var(--hover);color:var(--ink)!important}
+
+.voice-tabs{display:flex;gap:4px;margin:10px 14px 0;padding:3px;background:var(--inset);border-radius:999px;flex-shrink:0}
+.voice-dock .voice-tabs>button{flex:1;border:0;border-radius:999px;background:none;padding:6px 0;white-space:nowrap;font-size:12px;font-weight:500;color:var(--ink-3);display:flex;gap:6px;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.voice-dock .voice-tabs>button:hover{color:var(--ink-2)}
+.voice-dock .voice-tabs>button.selected{background:var(--popover);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.voice-tabs span{font-size:12px;font-weight:600;background:var(--beyin-wait);color:#1e1a14;border-radius:999px;padding:0 6px;line-height:17px}
+/* Günlük's count: finished work not opened yet, in the accent's red (Bitenler.tsx). */
+.voice-tabs span.new{background:var(--accent-fill);color:var(--accent-on)}
+
+/* The same height for every tab, as in the mockup; a short window gets a shorter panel. */
+.beyin-body{height:clamp(150px,calc(100vh - 290px),366px);display:flex;flex-direction:column;min-height:0}
+.beyin-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 6px;display:flex;flex-direction:column;-webkit-mask-image:linear-gradient(transparent 0,#000 28px);mask-image:linear-gradient(transparent 0,#000 28px);scrollbar-width:thin}
+.beyin-flow{margin-top:auto;display:flex;flex-direction:column}
+.beyin-sep{align-self:center;font-size:10px;color:var(--ink-4);margin:2px 0 9px;display:flex;align-items:center;gap:8px;width:100%}
+.beyin-sep::before,.beyin-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.voice-dock .beyin-older{align-self:center;font-size:10.5px;color:var(--ink-4);margin:0 0 8px;display:flex;gap:5px;align-items:center;background:none;border:0;padding:2px 6px;border-radius:6px}
+.voice-dock .beyin-older:hover{color:var(--ink-2)}
+.beyin-row{display:flex;align-items:flex-end;gap:7px;margin:0 0 9px}
+.beyin-row.user{justify-content:flex-end}
+.beyin-bub{margin:0;max-width:84%;min-width:0;padding:8px 11px;font-size:12px;line-height:1.55;border-radius:14px;overflow-wrap:anywhere}
+.beyin-row.bot .beyin-bub{background:var(--inset);color:var(--ink-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.beyin-row.user .beyin-bub{background:var(--beyin-user);color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden}
+.beyin-row.user.queued .beyin-bub{opacity:.55}
+.beyin-row.bot .beyin-bub.self{border-color:color-mix(in srgb,var(--beyin-wait) 45%,var(--line))}
+.beyin-self-tag{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--beyin-wait);margin:0 0 5px 29px}
+.beyin-note{align-self:center;margin:0 0 9px;font-size:10.5px;color:var(--ink-4);white-space:pre-line;text-align:center}
+.beyin-empty{margin:0;text-align:center;padding:26px 14px;color:var(--ink-3);font-size:12px;line-height:1.6}
+.beyin-typing{display:flex;align-items:center;gap:4px;margin:0 0 9px 29px;font-size:10.5px;color:var(--ink-4)}
+.beyin-typing i{width:4px;height:4px;border-radius:50%;background:var(--ink-3);animation:voice-dot 1s infinite alternate}
+.beyin-typing i:nth-child(2){animation-delay:.2s}.beyin-typing i:nth-child(3){animation-delay:.4s;margin-right:6px}
+
+/* Beyin's words: its reply style, one line per heading. */
+.beyin-words p{margin:0}.beyin-words p+p,.beyin-words p+ul,.beyin-words ul+p,.beyin-words p+ol,.beyin-words ol+p{margin-top:3px}
+.beyin-words strong,.beyin-words h1,.beyin-words h2,.beyin-words h3,.beyin-words h4{color:var(--ink);font-weight:600}
+.beyin-words h1,.beyin-words h2,.beyin-words h3,.beyin-words h4{font-size:inherit;margin:4px 0 2px}
+.beyin-words ul,.beyin-words ol{margin:0;padding-left:18px}
+.beyin-words a{color:var(--accent)}
+.beyin-words code{font-family:var(--font-mono);font-size:11px}
+.beyin-words pre{margin:4px 0;white-space:pre-wrap;font-size:11px}
+.beyin-words table{border-collapse:collapse;font-size:11px}.beyin-words td,.beyin-words th{border:1px solid var(--line);padding:2px 5px}
+.beyin-path{color:var(--ink-3)}
+
+/* A question's choices: Beyin's recommendation filled, "Sonra" quiet. */
+.beyin-acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.voice-dock .beyin-btn{height:28px;max-width:100%;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--hover);color:var(--ink)}
+.beyin-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voice-dock .beyin-btn.pri{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--accent-on)}
+.voice-dock .beyin-btn.ghost{background:none;border-color:var(--line);color:var(--ink-3);font-weight:500}
+.voice-dock .beyin-btn.picked{border-color:var(--accent-fill);box-shadow:inset 0 0 0 1px var(--accent-fill)}
+.voice-dock .beyin-btn:hover:not(:disabled){filter:brightness(1.08)}
+.voice-dock .beyin-btn:disabled{opacity:.55}
+.beyin-chosen{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:10.5px;color:var(--ink-4)}
+.beyin-step{display:block;font-size:10px;color:var(--ink-4);margin:5px 0 2px}
+
+/* What waits for the user. */
+.beyin-exp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 6px;scrollbar-width:thin}
+.beyin-exp{display:flex;align-items:center;gap:9px;padding:9px 10px 9px 14px;border-top:1px solid var(--line)}
+.beyin-exp:first-child{border-top:0}
+.voice-dock .beyin-exp-open{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:none;border:0;padding:0;text-align:left;color:inherit}
+.beyin-exp-open>svg{color:var(--ink-4);flex-shrink:0}
+.beyin-exp-open>svg.wait{color:var(--beyin-wait)}
+.beyin-exp-open>span{flex:1;min-width:0;line-height:1.3}
+.beyin-exp strong{display:block;font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beyin-exp small{display:block;font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beyin-exp-open:hover strong{text-decoration:underline;text-underline-offset:2px}
+.beyin-exp-list>.beyin-sep{margin:16px 14px 8px;width:auto}
+.beyin-exp-list>.beyin-row{margin-left:14px;margin-right:14px}
+
+/* Beyin's questions under "Senden beklenen": the work each is about (Bitenler.tsx AskSource), its words and buttons. */
+.beyin-sep-n{font-size:12px;font-weight:600;background:var(--beyin-wait);color:#1e1a14;border-radius:999px;padding:0 6px;line-height:17px}
+.beyin-exp-list>.beyin-sep:has(.beyin-sep-n){font-size:12.5px;color:var(--ink-3)}
+.beyin-q{margin:0 14px 12px;border:1px solid color-mix(in srgb,var(--beyin-wait) 55%,transparent);border-radius:14px;background:var(--inset);padding:11px 12px 12px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.beyin-q .beyin-words{font-size:13px}
+.voice-dock .beyin-q .beyin-btn{height:30px;padding:0 13px;font-size:12.5px}
+.beyin-q .beyin-chosen{font-size:12px}
+
+/* Günlük: Beyin's finished work (Bitenler.tsx, bitenler.css), and the work journal's two actions at its foot. */
+.beyin-done{flex:1;min-height:0;display:flex;flex-direction:column}
+.beyin-journal-foot{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink-4)}
+.voice-dock .beyin-journal-foot button{background:none;border:0;padding:0;font-size:12px;color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.voice-dock .beyin-journal-foot button:hover:not(:disabled){color:var(--ink)}
+.beyin-unmarked{flex:1;overflow-y:auto;padding:18px 16px;font-size:12px;line-height:1.6;color:var(--ink-2)}
+.beyin-unmarked p{margin:0 0 8px}.beyin-unmarked strong{color:var(--ink);font-weight:600}
+
+/* The message box: the voice place (not working yet), the words and the send button. */
+.voice-compose{display:flex;align-items:center;gap:6px;margin:8px 12px 12px;padding:4px;border:1px solid var(--line-strong);border-radius:999px;background:var(--inset);transition:border-color .15s;flex-shrink:0}
+.voice-compose:focus-within{border-color:hsl(var(--accent-h) var(--accent-s) calc(60% + var(--accent-l)))}
+.voice-dock .voice-compose input{flex:1;min-width:0;min-height:0;padding:5px 4px;border:0;border-radius:0;background:none;font-size:12px;box-shadow:none}
+.voice-dock .voice-compose input:is(:focus,:focus-visible){outline:none;box-shadow:none}
+.voice-dock .voice-compose input::placeholder{color:var(--ink-4)}
+.beyin-mic{height:30px;min-width:30px;padding:0 9px 0 7px;border-radius:999px;display:flex;align-items:center;gap:5px;border:1.5px dashed var(--line-strong);color:var(--ink-4);font-size:10px;flex-shrink:0;cursor:default;user-select:none;white-space:nowrap}
+.voice-dock .beyin-send{height:30px;width:30px;padding:0;border-radius:999px;display:grid;place-items:center;background:var(--beyin-user);color:#fff;border:0;flex-shrink:0}
+.voice-dock .beyin-send:disabled{opacity:.5}
+
+/* The balloon: Beyin spoke up while the box was closed; answered here without opening it. */
+.beyin-balloon{pointer-events:auto;width:360px;max-width:calc(100vw - 78px);position:relative;background:var(--popover);border:1px solid color-mix(in srgb,var(--beyin-wait) 45%,var(--line-strong));border-radius:var(--radius-card);box-shadow:var(--shadow-overlay);padding:12px 12px 12px 14px;animation:panel-in .18s ease-out}
+.beyin-balloon::after{content:"";position:absolute;left:20px;bottom:-7px;width:12px;height:12px;background:var(--popover);border-right:1px solid color-mix(in srgb,var(--beyin-wait) 45%,var(--line-strong));border-bottom:1px solid color-mix(in srgb,var(--beyin-wait) 45%,var(--line-strong));transform:rotate(45deg)}
+.beyin-balloon-head{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--beyin-wait);margin-bottom:6px}
+.beyin-balloon-head .desk-icon{margin-left:auto;width:22px;height:22px;color:var(--ink-4)!important}
+.beyin-balloon-body{cursor:pointer}
+.beyin-balloon-body .beyin-words{font-size:12.5px;line-height:1.55;color:var(--ink-2);max-height:min(36vh,190px);overflow-y:auto;scrollbar-width:thin}
+.beyin-balloon-body .beyin-acts{cursor:default}
+
+/* In the separate Chats window the pill sits small at the top right and the panel opens below it. */
+.voice-dock.chats{top:7px;bottom:auto;right:83px;left:auto;align-items:flex-end;flex-direction:column-reverse;gap:10px}
+.voice-dock.chats .voice-nose{height:30px;padding:2px;box-shadow:none;background:var(--inset)}
+.voice-dock.chats .voice-nose .beyin-face{width:24px;height:24px}
+.voice-dock.chats .voice-attention{left:20px;top:0;width:7px;height:7px}
+.voice-dock.chats .voice-nose :is(.voice-label,.voice-count){display:none}
+.voice-dock.chats :is(.voice-panel,.beyin-balloon){width:370px;max-width:calc(100vw - 22px);margin-right:-72px}
+.voice-dock.chats .beyin-body{height:min(50vh,366px)}
+.voice-dock.chats .voice-tabs>button{flex:1 1 auto;padding:6px 8px}
+.voice-dock.chats .beyin-balloon::after{top:-7px;bottom:auto;left:auto;right:84px;transform:rotate(225deg)}
+
+/* Ultra Takip with its Beyin panel or tree (UltraBeyin.tsx) shows Beyin itself: the pill and its balloon step aside
+   there; "Open in the box" still opens the box, with the pill to close it. */
+body:has(.ut-screen[data-beyin]) .voice-dock:not(.panel-open) .voice-controls,body:has(.ut-screen[data-beyin]) .beyin-balloon{display:none}

@@ -1,0 +1,44 @@
+/* Checkpoints: the quiet "undo a turn" button in the chat bar and its small panel. */
+.turn-undo-button{opacity:.7}.turn-undo-button:hover,.turn-undo-button.active{opacity:1}
+.turn-panel{position:absolute;top:34px;right:10px;z-index:66;width:290px;max-width:calc(100% - 20px);max-height:calc(100% - 44px);overflow-y:auto;scrollbar-width:thin;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--inset);box-shadow:var(--shadow-overlay);padding:8px 8px 6px;font-size:11px;color:var(--ink-3)}
+.turn-panel>header{display:flex;align-items:center;gap:8px;padding:2px 2px 8px 4px}.turn-panel>header strong{font-weight:550;color:var(--ink)}.turn-panel>header small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--ink-4)}
+.turn-list{list-style:none;margin:0;padding:0}.turn-list>li{padding:7px 6px;border-radius:var(--radius-sm)}.turn-list>li:hover{background:var(--hover)}.turn-list>li.undone{opacity:.55}
+.turn-row{display:flex;align-items:center;gap:8px}.turn-time{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.turn-counts{display:flex;gap:6px;flex:1}.turn-counts b{font-weight:500;font-size:10px}.turn-counts .added{color:#9fd3a8}.turn-counts .modified{color:#d8c58f}.turn-counts .deleted{color:#e3a3a9}
+.turn-flag{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:#d8c58f22;color:#d8c58f;cursor:help}
+.turn-action{border:1px solid var(--line-strong);background:var(--inset);border-radius:var(--radius-sm);padding:4px 9px;font-size:10px}.turn-action:hover:not(:disabled){background:var(--hover)}.turn-action:disabled{opacity:.45}
+.turn-files{margin-top:3px;font-size:10px;color:var(--ink-4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn-confirm{padding:2px 4px}.turn-confirm p{margin:0 0 9px;line-height:1.6}.turn-warning{color:#d8c58f}
+.turn-skipped{margin-bottom:9px;padding:7px 9px;border-radius:var(--radius-sm);background:var(--inset);font-size:10px}.turn-skipped ul{margin:5px 0 0;padding-left:15px}.turn-skipped li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn-actions{display:flex;justify-content:flex-end;gap:7px}.turn-actions button{min-height:29px;padding:5px 12px;font-size:11px}.turn-actions button:disabled{opacity:.5}
+.turn-note{margin:6px 4px 2px;font-size:10px;line-height:1.5;color:var(--ink-3)}.turn-note.error{color:#e3a3a9}
+.turn-panel>footer{margin-top:6px;padding:6px 4px 0;border-top:1px solid var(--line);font-size:10px;color:var(--ink-4)}
+.turn-changes-link{display:flex;align-items:center;gap:5px;width:100%;margin-top:4px;padding:7px 6px;border:0;border-radius:var(--radius-sm);background:none;font-size:10.5px;color:var(--ink-2)}.turn-changes-link:hover{background:var(--hover)}
+
+/* Changes view: every file a chat changed, its diff, per-file undo and "reviewed". */
+.changes-view{position:absolute;inset:34px 0 0;z-index:64;display:flex;flex-direction:column;container-type:inline-size;background:var(--card);border-top:1px solid var(--line);animation:panel-in .15s ease-out;font-size:11px;color:var(--ink-3)}
+.changes-view>header{display:flex;align-items:center;gap:9px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--line)}.changes-view>header strong{font-size:13px;font-weight:550;color:var(--ink)}.changes-view>header small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--ink-4)}
+.changes-view>header select{max-width:46%;font-size:10.5px;padding:5px 7px;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:var(--inset);color:inherit}
+.changes-columns{flex:1;min-height:0;display:grid;grid-template-columns:minmax(190px,34%) 1fr}
+.changes-list{overflow-y:auto;scrollbar-width:thin;border-right:1px solid var(--line);padding:6px}.changes-summary{margin:3px 6px 7px;font-size:10px;color:var(--ink-4)}
+.changes-row{display:flex;align-items:center;gap:7px;width:100%;padding:6px 7px;border:0;border-radius:var(--radius-sm);background:none;text-align:left;font-size:11px;color:inherit}.changes-row:hover{background:var(--hover)}.changes-row.selected{background:var(--hover)}
+.changes-row.child{padding-left:24px;opacity:.75}.changes-row.accepted,.changes-row.reverted{opacity:.5}.changes-row.reverted .changes-name b{text-decoration:line-through}
+.changes-row>i{width:14px;flex-shrink:0;font-style:normal;font-weight:700;text-align:center}.status-A{color:#9fd3a8}.status-M{color:#d8c58f}.status-D{color:#e3a3a9}
+.changes-name{flex:1;min-width:0;display:flex;flex-direction:column}.changes-name b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.changes-name small{font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;color:var(--ink-4)}
+.changes-lines{display:flex;gap:5px;font-size:10px}.changes-lines .added{font-weight:500;color:#9fd3a8}.changes-lines .deleted{font-weight:500;color:#e3a3a9}.changes-bin{font-size:9.5px;color:var(--ink-4)}.changes-mark{font-size:11px;color:var(--ink-3)}
+.changes-detail{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.changes-detail-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.changes-back{display:none}.changes-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;font-family:var(--font-mono,ui-monospace,Consolas,monospace);font-size:10.5px;color:var(--ink-2)}
+.changes-actions{display:flex;gap:6px;flex-shrink:0}.changes-actions button,.changes-confirm button{border:1px solid var(--line-strong);background:var(--inset);border-radius:var(--radius-sm);padding:5px 10px;font-size:10.5px}.changes-actions button:hover:not(:disabled),.changes-confirm button:hover:not(:disabled){background:var(--hover)}.changes-actions button[aria-pressed=true]{border-color:#9fd3a855;color:#9fd3a8}.changes-view .danger{color:#eeb1b6}.changes-actions button:disabled,.changes-confirm button:disabled{opacity:.45}
+.changes-confirm{margin:8px 10px 0;padding:9px 11px;border-radius:var(--radius-sm);background:#e3a3a912;border:1px solid #e3a3a92a}.changes-confirm p{margin:0 0 8px;line-height:1.55}.changes-confirm span{display:flex;justify-content:flex-end;gap:6px}
+.changes-note{margin:7px 12px 0;font-size:10px;color:var(--ink-3)}
+.changes-empty{margin:auto;padding:24px;text-align:center;line-height:1.7;color:var(--ink-4)}
+.changes-diff{flex:1;overflow:auto;scrollbar-width:thin;padding:6px 0 14px;font-family:var(--font-mono,ui-monospace,Consolas,monospace);font-size:11px;line-height:1.55}
+.diff-line{display:flex;min-width:max-content}.diff-num{width:38px;flex-shrink:0;padding-right:7px;text-align:right;user-select:none;color:var(--ink-4)}.diff-text{white-space:pre;padding:0 14px 0 6px;tab-size:4}
+.diff-line.add{background:#9fd3a814}.diff-line.add .diff-text{color:#c4e8ca}.diff-line.del{background:#e3a3a914}.diff-line.del .diff-text{color:#f0c6ca}
+.diff-line.hunk,.diff-line.note{margin:6px 0 2px;color:hsl(var(--accent-h) var(--accent-s) calc(74% + var(--accent-l)) / 0.75)}.diff-line.hunk .diff-text,.diff-line.note .diff-text{padding-left:12px}.diff-line.note{font-family:inherit;font-style:italic}
+.changes-images{flex:1;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;padding:14px}.changes-image{margin:0;flex:1 1 180px;max-width:48%;display:flex;flex-direction:column;gap:6px}.changes-image figcaption{font-size:10px;color:var(--ink-3)}
+.changes-image img{max-width:100%;max-height:340px;object-fit:contain;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:repeating-conic-gradient(#ffffff08 0 25%,transparent 0 50%) 0 0/14px 14px}.changes-image span{padding:30px 0;text-align:center;font-size:10px}.changes-sizes{flex-basis:100%;margin:0;font-size:10px;color:var(--ink-4)}
+@container (max-width: 560px){
+  .changes-columns{grid-template-columns:1fr}.changes-list{border-right:0}.changes-view.has-selection .changes-list{display:none}.changes-view:not(.has-selection) .changes-detail{display:none}.changes-back{display:inline-flex}
+  .changes-detail-head{flex-wrap:wrap}.changes-actions{width:100%;justify-content:flex-end}.changes-image{max-width:100%}
+}

@@ -1,0 +1,18 @@
+/* The to-do screen's own lists (IssueLists.tsx): tabs like the built-in ones, with a small delete. */
+.lin-list-tab { display: inline-flex; align-items: center; min-height: 34px; border-radius: var(--radius-control); border: 1px solid var(--line); flex: none; }
+.lin-list-tab.active { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); background: var(--studio-wash, var(--accent-tint)); }
+.lin-list-tab button { height: 100%; border: 0; background: none; color: var(--lin-ink-2); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.lin-list-tab > button:first-child { padding: 0 4px 0 10px; }
+.lin-list-tab.active > button:first-child, .lin-list-tab > button:first-child:hover { color: var(--lin-ink); }
+.lin-list-x { padding: 0 7px 0 3px; opacity: .45; }
+.lin-list-x:hover { opacity: 1; color: var(--tag-red); }
+.lin-list-add { min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: none; color: var(--lin-ink-3, var(--ink-3)); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.lin-list-add:hover { color: var(--lin-ink); background: var(--lin-hover); }
+
+.lin-list-save { display: grid; gap: 10px; width: 290px; padding: 12px; }
+.lin-list-save label > span, .lin-list-save legend { display: block; margin-bottom: 4px; color: var(--ink-3); font-size: 12px; font-weight: 600; }
+.lin-list-save input[type=text], .lin-list-save input:not([type]) { width: 100%; box-sizing: border-box; height: 30px; padding: 0 8px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.lin-list-save fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 3px; }
+.lin-list-when { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.lin-list-save small { color: var(--ink-4); font-size: 11.5px; line-height: 1.45; }
+.lin-list-actions { display: flex; justify-content: flex-end; gap: 6px; }

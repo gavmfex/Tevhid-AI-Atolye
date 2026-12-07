@@ -1,0 +1,86 @@
+.mosque-showcase {
+  min-width: 0;
+  align-self: start;
+  overflow: hidden;
+}
+.mosque-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 18px 12px;
+}
+.mosque-heading h2 { font-size: clamp(21px, 2.2cqi, 30px); letter-spacing: -.025em; line-height: 1.15 }
+.mosque-heading p, .mosque-showcase figcaption {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mosque-heading p { margin-top: 5px }
+.mosque-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-inline: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.mosque-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+}
+.mosque-tabs button[aria-pressed=true] { border-color: var(--accent); color: var(--ink); font-weight: 650 }
+.mosque-tabs button:hover, .mosque-other :is(a,button):hover { background: var(--hover) }
+.mosque-photos {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+.mosque-photos.has-near { grid-template-columns: minmax(0, 2.6fr) minmax(120px, 1fr) }
+.mosque-showcase figure { margin: 0; min-width: 0 }
+.mosque-showcase figcaption { padding: 7px 0 0 }
+.mosque-primary button.bl-stage, .mosque-near button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--page);
+}
+.mosque-primary button.bl-stage { aspect-ratio: 1.7; cursor: zoom-in }
+.mosque-near button { aspect-ratio: 1.3; cursor: pointer }
+.mosque-near button:hover { border-color: var(--accent) }
+.mosque-primary button.bl-stage img, .mosque-near button img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  object-fit: contain;
+}
+.mosque-primary button.bl-stage .mosque-game-crop { object-fit: cover; transform: scale(2.05); transform-origin: 95% 45% }
+.mosque-near button img { object-fit: cover }
+.mosque-other { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 14px }
+.mosque-other :is(a,button) { padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); font-size: 13px }
+.mosque-model-figure { padding: 14px }
+.mosque-model-stage { position: relative; height: clamp(250px,34vw,490px); border: 1px solid var(--line); border-radius: var(--radius-control); overflow: hidden }
+@container (max-width: 740px) {
+  .bl-desk.mosque-desk .mosque-showcase { grid-row: 1 }
+  .mosque-tabs { padding-inline: 7px }
+  .mosque-tabs button { padding-inline: 8px }
+}
+@container (max-width: 480px) {
+  .mosque-photos.has-near { grid-template-columns: minmax(0,1fr) }
+  .mosque-near { display: flex; align-items: center; gap: 10px }
+  .mosque-near button { width: 118px; aspect-ratio: 16 / 9 }
+  .mosque-near figcaption { padding: 0 }
+}

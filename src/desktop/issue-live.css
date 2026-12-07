@@ -1,0 +1,23 @@
+/* A to-do item's latest chat (IssueLive.tsx): the row's mark and the page's "latest state". */
+.lin-live { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 1px 7px 1px 6px; border-radius: var(--radius-control); font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; color: var(--ink-3); background: color-mix(in oklab, var(--ink-4) 14%, transparent); }
+.lin-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.lin-live.working { color: var(--tag-blue); background: color-mix(in oklab, var(--tag-blue) 14%, transparent); }
+.lin-live.working i { animation: lin-live-pulse 1.4s ease-in-out infinite; }
+.lin-live.waiting { color: var(--tag-orange); background: color-mix(in oklab, var(--tag-orange) 16%, transparent); }
+.lin-live.unseen { color: var(--tag-green); background: color-mix(in oklab, var(--tag-green) 16%, transparent); }
+@keyframes lin-live-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .lin-live.working i { animation: none; } }
+
+.lin-live-panel { margin: 0; padding: 12px 14px; border-radius: var(--studio-radius, var(--radius-card)); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.lin-live-panel h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 14px; }
+.lin-live-panel h3 .lin-live { font-size: 12px; }
+.lin-live-panel h4 { margin: 10px 0 6px; color: var(--ink-3); font-size: 12px; font-weight: 600; }
+.lin-live-result { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+.lin-live-panel ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.lin-live-panel li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12.5px; }
+.lin-live-panel li b { flex: none; min-width: 64px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.lin-live-panel li b.st-A { color: var(--tag-green); }
+.lin-live-panel li b.st-D { color: var(--tag-red); }
+.lin-live-panel li span { flex: none; color: var(--ink); }
+.lin-live-panel li small { overflow: hidden; color: var(--ink-4); text-overflow: ellipsis; white-space: nowrap; }
+.lin-live-more { display: block; margin-top: 6px; color: var(--ink-4); font-size: 12px; }

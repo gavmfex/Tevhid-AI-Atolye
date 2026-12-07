@@ -1,0 +1,94 @@
+/* Canlı Ekranlar */
+.live-screens{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);min-width:0}
+.live-header{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--hairline);flex-wrap:wrap}
+.live-header>span{display:flex;align-items:center;gap:9px;color:var(--ink-2);font-size:14px}
+.live-header>span strong{color:var(--text);font-weight:600}
+.live-header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.live-header select,.screen-launch select{border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-solid);color:var(--text);padding:6px 8px;font:12px var(--font-body)}
+.live-header .desk-secondary{display:flex;align-items:center;gap:6px}
+.live-header .desk-secondary.active{border-color:var(--focus-edge);color:var(--ink)}
+.screen-launch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.screen-launch button{display:flex;align-items:center;gap:6px;border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-dim);padding:6px 10px;font:12px var(--font-body)}
+.screen-launch button:hover{color:var(--text);border-color:var(--focus-edge)}
+.launch-avd{display:flex;gap:4px}
+.screen-picker{position:absolute;right:14px;top:56px;z-index:5;width:min(420px,calc(100% - 28px));max-height:70%;overflow:auto;background:var(--surface-solid);border:1px solid var(--hairline-strong);border-radius:var(--radius-card);box-shadow:var(--shadow-2);padding:10px}
+.screen-picker header{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}
+.screen-picker h4{font:600 11.5px var(--font-body);letter-spacing:0;color:var(--ink-2);margin:10px 4px 6px}
+.screen-picker section button{display:flex;align-items:center;gap:9px;width:100%;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);padding:7px 8px;text-align:left;font-size:12px}
+.screen-picker section button:hover:not(:disabled){background:var(--surface-3)}
+.screen-picker section button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen-picker section button small{color:var(--text-muted);font-size:10px;flex-shrink:0}
+.live-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;color:var(--text-dim)}
+.live-empty svg{color:var(--ink-2)}
+.live-empty h2{font:600 20px var(--font-display);letter-spacing:-.2px;color:var(--text);margin:6px 0 0}
+.live-empty p{max-width:520px;line-height:1.7;font-size:13px}
+.live-grid{flex:1;min-height:0;display:grid;gap:10px;padding:10px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+.live-grid.count-2{grid-template-columns:1fr 1fr}
+.live-grid.count-3,.live-grid.count-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.screen-tile{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--hairline-strong);border-radius:var(--radius-card);background:var(--bg-deep);overflow:hidden}
+.screen-tile>header{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--hairline);background:var(--surface-1)}
+.screen-tile>header strong{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen-tile>header small{color:var(--text-muted);font-size:10px;white-space:nowrap}
+.screen-dot{width:7px;height:7px;border-radius:50%;background:var(--text-muted);flex-shrink:0}
+.screen-dot.live{background:var(--green);box-shadow:none}
+.screen-dot.error{background:var(--red)}
+.screen-dot.booting{background:var(--amber);animation:screen-boot 1.2s ease-in-out infinite}
+@keyframes screen-boot{50%{opacity:.35}}
+.screen-shutdown.confirm{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.screen-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
+.screen-actions>button:first-child{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--hover);color:var(--ink-2);padding:4px 9px;font:600 11px var(--font-body);white-space:nowrap}
+.screen-actions>button:first-child:hover{background:var(--accent);color:var(--bg-deep)}
+.screen-view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.screen-view canvas{width:100%;height:100%;object-fit:contain;display:block}
+.screen-tile.android canvas{cursor:pointer;touch-action:none}
+.screen-message,.screen-note{position:absolute;left:50%;transform:translateX(-50%);max-width:90%;margin:0;padding:8px 12px;border-radius:var(--radius-control);font-size:12px;line-height:1.5;text-align:center}
+.screen-message{top:50%;translate:0 -50%;background:#000b;color:var(--text)}
+.screen-note{bottom:12px;background:var(--surface-solid);border:1px solid var(--line-strong);color:var(--text)}
+.android-controls{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--hairline);background:var(--surface-1)}
+.android-controls>button,.android-controls form button{border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-dim);min-width:30px;height:28px;display:flex;align-items:center;justify-content:center}
+.android-controls>button:hover,.android-controls form button:hover{color:var(--ink);border-color:var(--focus-edge)}
+.android-controls form{flex:1;display:flex;gap:4px;min-width:0}
+.android-controls input{flex:1;min-width:0;border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);padding:0 9px;font:12px var(--font-body)}
+.live-grid{padding-bottom:70px}
+.android-tools{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--hairline);background:var(--surface-1);flex-wrap:wrap}
+.android-tools>button,.apk-menu>button{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--hairline-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text-dim);font:500 11px var(--font-body);white-space:nowrap}
+.android-tools>button:hover:not(:disabled),.apk-menu>button:hover:not(:disabled){color:var(--ink);border-color:var(--focus-edge)}
+.android-tools button:disabled{opacity:.55}
+.android-tools>button.recording{color:var(--red);border-color:var(--red);font-variant-numeric:tabular-nums}
+.apk-menu{position:relative}
+.apk-list{position:absolute;bottom:34px;left:0;z-index:5;width:300px;max-height:300px;overflow:auto;padding:6px;border:1px solid var(--hairline-strong);border-radius:var(--radius-control);background:var(--surface-solid);box-shadow:var(--shadow-2)}
+.apk-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:7px 9px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text);text-align:left}
+.apk-list button:hover{background:var(--surface-2)}
+.apk-list strong{font:550 12px var(--font-body);overflow-wrap:anywhere}
+.apk-list small{font-size:10px;color:var(--text-muted)}
+.apk-list p{margin:6px 9px;font-size:11px;color:var(--text-muted)}
+.apk-list .apk-browse{margin-top:4px;border-top:1px solid var(--hairline);border-radius:0 0 var(--radius-sm) var(--radius-sm);color:var(--ink-2);font-size:11px}
+.screen-tile.dropping{border-color:var(--line-strong);box-shadow:0 0 0 1px var(--accent)}
+.screen-drop{position:absolute;inset:12px;display:flex;align-items:center;justify-content:center;margin:0;border:2px dashed var(--accent);border-radius:var(--radius-control);background:#000a;color:var(--text);font-size:13px;pointer-events:none}
+/* B yerleşimi: köşede yüzen küçük pencere; büyüt düğmesi çalışma alanını doldurur. */
+.live-screens.mini{inset:auto 16px 16px auto;width:min(360px,calc(100% - 232px - 32px));min-width:240px;height:min(520px,calc(100% - 32px));z-index:35;border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow-overlay);overflow:hidden}
+.live-screens.mini .live-header{padding:5px 6px 5px 8px;gap:6px;flex-wrap:nowrap}
+.live-screens.mini .live-header-actions{gap:0}
+.live-screens.mini .live-header .desk-icon{width:26px;height:26px}
+.live-mini-tabs{display:flex;gap:2px;min-width:0;flex:1;overflow:hidden}
+.live-mini-tabs>span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+.live-mini-tabs>button{border:0;background:none;color:var(--ink-3);font-size:11.5px;padding:4px 8px;border-radius:var(--radius-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.live-mini-tabs>button[aria-selected=true]{background:var(--hover);color:var(--ink)}
+.live-screens.mini .live-grid{padding:6px}
+.live-screens.mini .live-empty{gap:8px;padding:16px}
+.live-screens.mini .live-empty p{font-size:12px}
+.live-screens.mini .screen-picker{top:44px;right:8px;width:calc(100% - 16px)}
+/* Light mode with Unity or Blender open: capture runs slower (LiveScreens HEAVY_FPS). */
+.live-heavy { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; }
+/* Sohbet ekranında: sohbetin sağında, sol kenarından genişliği değişen bir sütun. */
+.live-screens.mini.side{position:relative;inset:auto;flex:0 0 auto;height:100%;min-width:280px;max-width:70vw;z-index:auto;border:0;border-left:1px solid var(--hairline-strong);border-radius:0;box-shadow:none}
+.live-resize{position:absolute;left:-3px;top:0;bottom:0;width:7px;z-index:6;cursor:col-resize}
+.live-resize:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+body.live-resizing{cursor:col-resize;user-select:none}
+body.live-resizing canvas,body.live-resizing iframe{pointer-events:none}
+.live-missing{display:flex;flex-direction:column;gap:8px;margin:8px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-1);font-size:12px;line-height:1.55;color:var(--text-dim)}
+.live-missing p{margin:0}
+.live-missing strong{color:var(--text)}
+.live-missing>div{display:flex;align-items:center;gap:6px}
+.live-missing .desk-secondary{display:flex;align-items:center;gap:6px}
+.live-missing .desk-icon{margin-left:auto}

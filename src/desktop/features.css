@@ -1,0 +1,23 @@
+/* Özellikler: kompakt butonlar prototypes.css'ten (.pt-tile); burada yalnızca lamba, "Yeni" etiketi ve ayrıntı kartı. */
+.ft-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ft-summary { color: var(--ink-3); font-size: 13px; margin-right: 6px; }
+.ft-section { display: flex; flex-direction: column; gap: 10px; }
+.ft-section > h2 { margin: 0; color: #eee8f0; font: 750 17px/1.3 var(--font-display); }
+.ft-art { font-size: 24px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
+.ft-groups .pt-tile { padding: 12px 14px 12px 12px; }
+.ft-groups .pt-tile-art { width: 56px; height: 56px; border-radius: 14px; font-size: 28px; }
+.ft-new { flex: none; margin-right: 6px; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, transparent); color: color-mix(in srgb, var(--c) 80%, #fff); font: 700 10.5px/1.5 var(--font-body); font-style: normal; text-transform: uppercase; letter-spacing: 0.03em; }
+.ft-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 5px 1px color-mix(in srgb, var(--c) 60%, transparent); }
+.ft-state { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font: 600 12px var(--font-body); }
+.ft-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 60%, transparent); }
+
+.ft-detail { display: flex; flex-direction: column; gap: 16px; max-width: 760px; padding: 20px 22px; border-radius: 16px; background: var(--pt-surface); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+.ft-detail header { display: flex; align-items: center; gap: 16px; }
+.ft-detail-art { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 16px; font-size: 34px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 28%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent); }
+.ft-detail h1 { margin: 0; color: #f5f1f6; font: 800 24px/1.2 var(--font-display); }
+.ft-detail header p { margin: 4px 0 0; color: var(--ink-3); font-size: 13.5px; }
+.ft-detail-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; color: var(--ink-4); font-size: 12px; }
+.ft-detail section h2 { margin: 0 0 4px; color: #e6e0eb; font: 650 14px var(--font-display); }
+.ft-detail section p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+.ft-detail .pt-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ft-file { margin-left: auto; }

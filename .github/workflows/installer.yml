@@ -1,0 +1,116 @@
+﻿name: Kurulum paketleri
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            name: Windows-x64
+            bundles: nsis
+          - runner: macos-15
+            name: macOS-arm64
+            bundles: app,dmg
+            arch: arm64
+          - runner: macos-15-intel
+            name: macOS-x64
+            bundles: app,dmg
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Check public sources and release version
+        run: |
+          npm run test:template
+          node -e "const v=require('./src-tauri/tauri.conf.json').version;if(process.env.GITHUB_REF_NAME!=='v'+v)throw Error('Tag and app version differ')"
+      - run: npm run desktop:build -- --bundles "${{ matrix.bundles }}"
+      - name: Inspect the installer and verify clean first launch
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*-setup.exe')
+          if ($setup.Count -ne 1 -or $setup[0].VersionInfo.ProductName -cne 'Tevhid AI Stüdyo') { throw 'Invalid Windows installer' }
+          $output = Join-Path $env:RUNNER_TEMP 'studio-extracted'
+          & "$env:ProgramFiles/7-Zip/7z.exe" x "-o$output" $setup[0].FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/check-package.mjs $output (Join-Path $output 'tevhid-atolyesi.exe')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & ./scripts/check-windows-first-launch.ps1 $setup[0].FullName
+          New-Item -ItemType Directory release-assets | Out-Null
+          Copy-Item -LiteralPath $setup[0].FullName -Destination "release-assets/Tevhid-AI-Studyo-$env:GITHUB_REF_NAME-Windows-x64-setup.exe"
+      - name: Inspect the macOS disk image and bundled service
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          PLATFORM_NAME: ${{ matrix.name }}
+        run: |
+          images=(src-tauri/target/release/bundle/dmg/*.dmg)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          mount="$(mktemp -d)"
+          hdiutil attach "${images[0]}" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Tevhid AI Stüdyo.app"
+          info="$app/Contents/Info.plist"
+          native="$app/Contents/MacOS/tevhid-atolyesi"
+          test "$(/usr/libexec/PlistBuddy -c "Print CFBundleDisplayName" "$info")" = "Tevhid AI Stüdyo"
+          test "$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$info")" = "com.tevhidmedya.atolye"
+          test "$(lipo -archs "$native")" = "$EXPECTED_ARCH"
+          test "$(lipo -archs "$app/Contents/Resources/runtime/node")" = "$EXPECTED_ARCH"
+          node scripts/check-package.mjs "$app/Contents/Resources" "$native"
+          mkdir release-assets
+          cp "${images[0]}" "release-assets/Tevhid-AI-Studyo-$GITHUB_REF_NAME-$PLATFORM_NAME.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.name }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: Publish verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          prefix="installers/Tevhid-AI-Studyo-$GITHUB_REF_NAME"
+          files=("$prefix-Windows-x64-setup.exe" "$prefix-macOS-arm64.dmg" "$prefix-macOS-x64.dmg")
+          for file in "${files[@]}"; do test -s "$file"; done
+          {
+            printf '%s\n\n' 'Windows x64, Apple Silicon ve Intel kurulum dosyaları hazır.'
+            printf '%s\n\n' 'Paketlerde yayıncı imzası ve Apple noter onayı bulunmuyor.'
+            printf '%s\n' '### SHA-256' '```text'
+            (cd installers && sha256sum -- *)
+            printf '%s\n' '```'
+          } > "$RUNNER_TEMP/studio-release-notes.md"
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --verify-tag --repo "$GITHUB_REPOSITORY" --title "Tevhid AI Stüdyo $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/studio-release-notes.md"

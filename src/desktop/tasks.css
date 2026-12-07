@@ -1,0 +1,101 @@
+/* Görev panosu (ana sayfa), görev paneli (kart sayfası) ve görev penceresi. Değerler tokens.css'ten. */
+.task-board-section .section-head { align-items: center; }
+.task-board-new { margin-left: auto; height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--ink-2); font: 600 11px var(--font-body); cursor: pointer; }
+.task-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.task-column { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--surface-1); }
+.task-column h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 2px; font: 600 11.5px/1.2 var(--font-body); letter-spacing:0; color: var(--text-muted); }
+.task-column h3 b { margin-left: auto; font-size: 12px; color: var(--text); }
+.task-column:not(:has(.task-tile)) h3 { margin: 0; opacity: .7; }
+.task-dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+.task-dot.working { background: var(--green); }
+.task-dot.review { background: var(--amber); }
+.task-dot.verified { background: var(--blue); }
+.task-dot.approved { background: var(--accent-bright); }
+.task-tile { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); text-decoration: none; }
+.task-tile:hover { border-color: var(--line-strong); }
+.task-tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.task-tile strong { font: 600 12px/1.35 var(--font-body); color: var(--text-bright); overflow-wrap: anywhere; }
+.task-tile-goal { font-size: 11px; line-height: 1.45; color: var(--text-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.task-tile-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 10px; color: var(--text-muted); }
+.task-tile-meta em { font-style: normal; color: var(--blue); }
+.task-approved { color: var(--ink-2); }
+
+.task-panel { flex: none; max-height: 46vh; overflow: auto; border-bottom: 1px solid var(--hairline); background: var(--surface-1); container-type: inline-size; }
+.task-panel.collapsed { max-height: none; }
+.task-panel-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface-solid); border-bottom: 1px solid var(--hairline); }
+.task-collapse { width: 24px; height: 24px; border: 0; background: none; color: var(--text-dim); cursor: pointer; }
+.task-steps { display: flex; flex-wrap: wrap; flex: 1; min-width: 0; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.task-steps li { flex: none; }
+.task-steps li > * { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: 500 11px var(--font-body); white-space: nowrap; }
+.task-steps button { cursor: pointer; }
+.task-steps button:hover:not(:disabled) { color: var(--text-bright); border-color: var(--hairline-strong); }
+.task-steps li.past > * { color: var(--text-dim); }
+.task-steps li.current > * { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); font-weight: 650; }
+.task-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; padding: 12px 20px 16px; }
+.task-col h4 { margin: 12px 0 6px; font: 600 11.5px/1 var(--font-body); letter-spacing:0; color: var(--text-muted); }
+.task-col h4:first-child { margin-top: 2px; }
+.task-goal { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+.task-criteria, .task-files, .task-evidence { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.task-criteria label { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--text); cursor: pointer; }
+.task-criteria input { margin-top: 2px; accent-color: var(--accent); }
+.task-facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 12px 0 0; font-size: 12px; }
+.task-facts dt { color: var(--text-muted); }
+.task-facts dd { margin: 0; min-width: 0; display: flex; align-items: center; gap: 5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-link { max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink-2); font: 12px var(--font-body); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-link:hover { text-decoration: underline; }
+.task-files li, .task-evidence li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; }
+.task-x { flex: none; margin-left: auto; width: 20px; height: 20px; border: 0; border-radius: 4px; background: none; color: var(--text-muted); cursor: pointer; }
+.task-x:hover { color: var(--red); background: var(--surface-2); }
+.task-chats { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.task-chats > small { font-size: 11px; line-height: 1.5; color: var(--text-muted); }
+.task-chat { display: inline-flex; align-items: center; border: 1px solid var(--hairline); border-radius: var(--radius-pill); }
+.task-chat > button:first-child { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 3px 4px 3px 9px; border: 0; background: none; color: var(--text-dim); font: 11px var(--font-body); cursor: pointer; }
+.task-chat > button:first-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-chat.closed > button:first-child { cursor: default; text-decoration: line-through; opacity: .7; }
+.task-chat-actions, .task-evidence-form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.task-chat-actions select, .task-chat-actions button, .task-evidence-form select, .task-evidence-form input, .task-evidence-form button, .task-dialog select {
+  height: 28px; padding: 0 9px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: 12px var(--font-body);
+}
+.task-chat-actions button, .task-evidence-form button { color: var(--ink-2); border-color: var(--line-strong); cursor: pointer; }
+.task-chat-actions :disabled, .task-evidence-form button:disabled { opacity: .55; cursor: default; }
+.task-evidence-form input { flex: 1 1 140px; min-width: 0; }
+.task-evidence-kind { flex: none; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-dim); font-size: 10px; }
+.task-evidence-text { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.task-evidence-text small, .task-evidence li > small { color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+.task-empty { color: var(--text-muted); font-size: 11px !important; }
+.task-approval { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--hairline-strong); border-radius: var(--radius-sm); }
+.task-approval > div { flex: 1; min-width: 0; }
+.task-approval h4 { margin: 0 0 4px !important; }
+.task-approval small { font-size: 11px; line-height: 1.45; color: var(--text-dim); }
+.task-approval.given { border-style: solid; border-color: var(--line-strong); }
+.task-approval button:not(.desk-primary) { height: 30px; padding: 0 11px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-dim); font: 12px var(--font-body); cursor: pointer; }
+.task-approval .desk-primary { min-height: 32px; padding: 6px 14px; }
+
+.desk-dialog.task-dialog { width: 520px; }
+.task-dialog textarea { width: 100%; resize: vertical; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); background: var(--bg); color: var(--text); padding: 9px 10px; font: 13px/1.5 var(--font-body); outline: none; }
+.task-dialog select { height: 34px; }
+.task-dialog-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* The Workshop area can be narrow even on a wide screen (chat panel open), so the panel follows its own width. */
+@container (max-width: 760px) {
+  .task-body { grid-template-columns: 1fr; gap: 6px; padding: 10px 14px 14px; }
+  .task-panel-head { padding: 6px 10px; }
+  .task-approval { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 560px) {
+  .task-panel { max-height: 55vh; }
+  .task-dialog-row { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Görsel geri bildirim listesi ve önce/sonra penceresi. */
+.task-col h4 .task-compare { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: none; color: var(--ink-2); font: 600 10px var(--font-body); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.task-feedback { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.task-feedback li { display: flex; gap: 9px; align-items: flex-start; font-size: 11px; color: var(--text-dim); }
+.task-feedback li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.task-feedback li > span span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-feedback small { color: var(--text-muted); font-size: 10px; }
+.task-thumb { flex: none; width: 76px; height: 48px; padding: 0; border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; cursor: zoom-in; }
+.task-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.task-thumb-missing { display: grid; place-items: center; height: 100%; font-size: 10px; color: var(--red); }
+.desk-dialog.task-compare-dialog { width: min(1100px, calc(100vw - 24px)); }
+.task-dialog input:not([type='checkbox']) { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); background: var(--bg); color: var(--text); font: 12px var(--font-body); outline: none; }

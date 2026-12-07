@@ -1,0 +1,91 @@
+/* İşler on Ultra Takip (UltraJobs.tsx; look: workspace/maketler/atolye/ultra-takip-is-etiketi-gorunumu-v2.html,
+   approved 2026-11-25). The colours are the map's, not the mockup's neon: the agent's ink (--ut-model-ink, as on a
+   circle on the map) on a soft translucent fill, the map's glow (.ut-halo) behind a label at work or waiting, and its
+   state marks (.ut-mark, .ut-dot). Every appearance and scheme comes through the theme's own variables. */
+.uj-list { width: min(780px, calc(100% - 64px)); margin: 26px auto 40px; display: grid; gap: 30px; }
+.uj-project h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font: 600 15px/1.3 var(--font-body); color: var(--ink-2); }
+.uj-project h2 > svg { color: var(--ink-3); }
+.uj-project h2 small { padding-left: 3px; color: var(--ink-3); font-size: 11px; font-weight: 450; }
+.uj-rows { display: grid; gap: 22px; }
+
+.uj-row {
+  --ut-model-ink: var(--ut-agent, var(--ink-3));
+  display: grid; grid-template-columns: 60px minmax(0, max-content) auto; grid-template-areas: 'icon label tags' '. subs .';
+  align-items: center; justify-content: start; column-gap: 14px; transition: opacity .2s; animation: ut-fade .3s var(--ut-ease);
+}
+:root[data-scheme='light'] .uj-row { --ut-model-ink: color-mix(in srgb, var(--ut-agent, var(--ink-3)) 65%, #000); }
+.uj-row.dim { opacity: .35; }
+.uj-icon { grid-area: icon; display: grid; place-items: center; cursor: pointer; }
+:root[data-scheme] .ut-screen .uj-icon .ut-job-icon { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ut-model-ink) 42%, transparent)); }
+:root[data-scheme] .ut-screen .uj-icon .ut-job-icon :is(.ut-job-neon, .ut-job-neon-detail) { stroke: var(--ut-model-ink); }
+
+/* The label: the job's name, its agent and its state, growing with the name. */
+.uj-label { grid-area: label; position: relative; min-width: 0; }
+.ut-screen .uj-pill {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 18px 6px 22px;
+  border: 2px solid color-mix(in srgb, var(--ut-model-ink) 70%, var(--card)); border-radius: 22px;
+  background: color-mix(in srgb, var(--ut-model-ink) 12%, var(--card)); color: var(--ink); text-align: left;
+  transition: border-color .2s, filter .2s;
+}
+.ut-screen .uj-pill:hover { border-color: var(--ut-model-ink); filter: brightness(1.06); }
+.ut-screen .uj-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ut-screen .uj-row[data-state='stopped'] .uj-pill { border-style: dashed; }
+.uj-name { min-width: 0; margin-right: 6px; font: 750 28px/1.15 var(--font-body); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.uj-agent { flex: none; display: grid; place-items: center; margin-left: auto; color: var(--ut-model-ink); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ut-model-ink) 30%, transparent)); }
+.uj-by-beyin { flex: none; display: grid; place-items: center; }
+/* The map's marks, standing in the label instead of on a circle's rim. */
+.ut-screen .uj-pill :is(.ut-mark, .ut-dot) { position: static; flex: none; scale: 1; border: 0; }
+.ut-screen .uj-pill .ut-mark { width: 22px; height: 22px; font-size: 14px; }
+.ut-screen .uj-pill .ut-dot { width: 14px; height: 14px; margin: 0 4px; }
+/* The map's glow: a label at work glows in its agent's ink, a waiting one in amber; nothing else moves. */
+.uj-label > .ut-halo { inset: -8px; border-radius: 30px; display: none; }
+.uj-row[data-state='working'] .uj-label > .ut-halo { display: block; background: var(--ut-model-ink); animation: ut-halo 2.4s steps(16) infinite; }
+.uj-row[data-state='waiting'] .uj-label > .ut-halo { display: block; background: var(--ut-wait); animation: ut-halo 3.4s steps(20) infinite; }
+
+/* Its labels after the job's label; the + only on hover, as under a circle. */
+.uj-row > .ut-tags { grid-area: tags; }
+.uj-row > .ut-tags.empty { opacity: 0; transition: opacity .15s; }
+.uj-row:hover > .ut-tags.empty, .uj-row > .ut-tags.empty:focus-within { opacity: 1; }
+
+/* The sub-agents hang under the middle of the label on thin threads, as under a circle on the map. */
+.uj-subs { grid-area: subs; contain: inline-size; display: flex; flex-direction: column; align-items: center; }
+.uj-subs .ut-fan { margin: 0; }
+.uj-subs .ut-sats { left: auto; transform: none; }
+.ut-screen .uj-subs .ut-wire { stroke-width: 1.4; stroke-linecap: round; opacity: .5; }
+.ut-screen .uj-subs .ut-flow { stroke-width: 1.7; }
+.ut-screen .uj-subs .ut-sat { position: relative; }
+.ut-screen .uj-subs .ut-sat-c { width: 32px; height: 32px; border-width: 1.5px; background: color-mix(in srgb, var(--s, var(--line-strong)) 10%, var(--card)); }
+.ut-screen .uj-subs .ut-sat.off .ut-sat-c { background: var(--card); }
+.ut-screen .uj-subs .ut-sat-c > svg { width: 62%; height: 62%; }
+.ut-screen .uj-subs .ut-sat-m { font-size: 10.5px; line-height: 1.25; }
+.ut-screen .uj-subs .ut-sat-state {
+  position: absolute; top: -2px; left: calc(50% + 5px); width: 14px; height: 14px; border: 1.5px solid var(--page); border-radius: 50%;
+  display: grid; place-items: center; font: 750 10px/1 var(--font-body);
+}
+.ut-screen .uj-subs .ut-sat-state.ok { background: var(--ut-ok); color: #17241e; }
+.ut-screen .uj-subs .ut-sat-state.warn { background: var(--hover-2); color: var(--ink); }
+:root[data-appearance='mercan'] .ut-screen .uj-subs .ut-wire:not(.off) { stroke: var(--s); opacity: .5; }
+:root[data-appearance='mercan'] .ut-screen .uj-subs .ut-flow { stroke: var(--s); }
+:root[data-appearance='mercan'] .ut-screen .uj-subs .ut-sat.on .ut-sat-c {
+  background: color-mix(in srgb, var(--s) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--s) 60%, var(--line));
+  color: var(--s);
+}
+
+.uj-none { display: grid; justify-items: center; gap: 8px; margin: 80px auto; text-align: center; color: var(--ink-3); }
+.uj-none h2 { margin: 0; font-size: 16px; color: var(--ink); }
+.uj-none p { margin: 0 0 6px; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .uj-list { width: calc(100% - 32px); }
+  .uj-row { grid-template-columns: 44px minmax(0, max-content) auto; column-gap: 10px; }
+  .uj-icon .ut-job-icon { width: 40px; height: 40px; }
+  .ut-screen .uj-pill { min-height: 46px; gap: 9px; padding: 4px 13px 4px 16px; border-radius: 17px; }
+  .uj-name { font-size: 21px; }
+}
+@media (forced-colors: active) {
+  .uj-row { --ut-model-ink: CanvasText; }
+  :root[data-scheme='light'] .uj-row { --ut-model-ink: CanvasText; }
+  .ut-screen .uj-pill { border-color: ButtonText; background: Canvas; color: ButtonText; }
+  :root[data-scheme] .ut-screen .uj-icon .ut-job-icon { filter: none; }
+}

@@ -1,0 +1,58 @@
+/* Bağlantılar ekranı (Readiness.tsx). The .tm- names come from the old team screens; .tm-head stays inside
+   .tm-root because the Work net's sub-agent box uses the same name (TeamBox.tsx). */
+
+.tm-root { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--page); color: var(--ink); font-size: 13px; position: relative; }
+.tm-root button { font: inherit; color: inherit; cursor: pointer; }
+.tm-root .tm-head { display: flex; align-items: center; gap: 10px; padding: 12px 20px; min-height: 56px; border-bottom: 1px solid var(--line); flex: none; }
+.tm-root .tm-head h1 { margin: 0; font: 600 16px var(--font-display, var(--font-body)); }
+.tm-project { background: var(--inset); border: 1px solid var(--line-strong); border-radius: 8px; padding: 4px 8px; color: var(--ink-2); font-size: 12.5px; }
+.tm-gap { flex: 1; }
+.tm-muted { color: var(--ink-3); font-size: 12px; margin: 0; }
+.tm-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--inset); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; text-decoration: none; }
+.tm-btn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.tm-btn:disabled { opacity: .55; cursor: default; }
+.tm-btn.primary { background: var(--accent-fill, var(--accent)); border-color: var(--accent-fill, var(--accent)); color: #fff; font-weight: 600; }
+.tm-btn.ok { border-color: color-mix(in oklab, #3fc07a 55%, transparent); color: #bff0d1; background: color-mix(in oklab, #3fc07a 10%, transparent); }
+.tm-btn.danger { color: #ff8a8a; }
+.tm-btn b { min-width: 17px; height: 17px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
+.rd-body { flex: 1; overflow: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; max-width: 820px; }
+.rd-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 16px; }
+.rd-sum b { font-size: 14px; } .rd-sum span { flex-basis: 100%; color: var(--ink-3); font-size: 12px; padding-left: 28px; }
+.rd-sum.ok { border-color: #3fc07a55; color: #a6e8bf; } .rd-sum.warn { border-color: #ff9f4355; color: #ffc993; }
+.rd-sum.rd-opened { border-color: #5aa9ff55; color: #a9d0ff; }
+.rd-group { display: flex; flex-direction: column; gap: 6px; }
+.rd-group h4 { margin: 0 0 2px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.rd-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 11px; padding: 9px 12px; }
+.rd-row.missing { border-color: #ff5fa244; } .rd-row.warn { border-color: #ff9f4344; }
+.rd-mark { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--inset); color: var(--ink-3); font-style: normal; }
+.rd-mark.green { background: #3fc07a26; color: #6fdc9d; } .rd-mark.orange { background: #ff9f4326; color: #ffb26b; } .rd-mark.pink { background: #ff5fa226; color: #ff8ec0; }
+.rd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rd-text b { font-size: 12.5px; } .rd-text b small { color: var(--ink-4); font-weight: 400; }
+.rd-text span { color: var(--ink-3); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.rd-row .tm-btn { height: 27px; padding: 0 10px; font-size: 12px; flex: none; }
+.rd-row.ok { padding: 6px 12px; background: none; }
+.rd-row.ok .rd-text { flex-direction: row; align-items: baseline; gap: 10px; }
+.rd-row.ok .rd-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-row.ok .rd-mark { width: 18px; height: 18px; }
+
+/* Yapay zeka hizmetleri (AiConnections.tsx) */
+.ai-conn { gap: 8px; }
+.ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.ai-card { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ai-card.on { border-color: #3fc07a44; }
+.ai-top { display: flex; align-items: center; gap: 10px; }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-4); flex: none; }
+.ai-card.on .ai-dot { background: #6fdc9d; }
+.ai-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ai-text b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-text span { color: var(--ink-3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-top .tm-btn { height: 27px; padding: 0 10px; font-size: 12px; flex: none; }
+.ai-note { margin: 0; color: var(--ink-3); font-size: 11.5px; line-height: 1.5; }
+.ai-form { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line-strong); background: var(--card); border-radius: 12px; padding: 14px; max-width: 460px; }
+.ai-form h5 { margin: 0; font-size: 13px; }
+.ai-form label { display: flex; flex-direction: column; gap: 5px; color: var(--ink-3); font-size: 11.5px; }
+.ai-form input { background: var(--inset); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px; color: var(--ink); font: inherit; font-size: 12.5px; outline: none; }
+.ai-form input:focus-visible { border-color: var(--focus-edge); }
+.ai-link { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 12px; width: fit-content; }
+.ai-actions { display: flex; gap: 8px; }
+.ai-error { margin: 0; color: #ff8a8a; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }

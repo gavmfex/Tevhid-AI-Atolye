@@ -1,0 +1,81 @@
+/* Night/day follows the workspace into every app-owned surface. Artwork and
+   user-selected media backdrops keep their original colours. */
+:root[data-appearance] :is(.assets-screen, .pt-screen) { --as-surface: var(--card); --pt-surface: var(--card); }
+:root[data-appearance] :is(.as-detail, .ap-modal, .report-inspect) { background: var(--card); color: var(--ink); box-shadow: var(--shadow-overlay); }
+:root[data-appearance] :is(.report-frame, .report-inspect > iframe, .agent-file-page, .c3d-select) { background-color: var(--page); color-scheme: inherit; }
+:root[data-appearance] .terminal-host .xterm-viewport { background-color: var(--page); }
+:root[data-appearance] :is(.ap-cover, .pl-model, .ss-thumb) { background: var(--inset); }
+:root[data-appearance] .ap-art { background: color-mix(in srgb, var(--c) 14%, var(--inset)); }
+:root[data-appearance] :is(.pl-gcard-art, .pl-card-main) { background: color-mix(in srgb, var(--c) 12%, var(--inset)); }
+:root[data-appearance] .as-stage:not([data-backdrop]) { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 14%, transparent), transparent 65%), var(--inset); }
+:root[data-appearance] .as-zoom-tools { background: var(--popover); border-color: var(--line); }
+:root[data-appearance] .desktop-offline { background: color-mix(in srgb, var(--amber) 12%, var(--card)); color: var(--amber); }
+
+/* Fixed pale headings previously vanished in day mode. Use the same semantic
+   text colour in both modes, including nested windows and selected items. */
+:root[data-appearance] :is(
+  .as-h1, .as-lamp-stat b, .as-crumb[aria-current='page'], .as-sec > h2, .as-sub h3,
+  .as-tile-body strong, .as-summary b, .as-name, .as-font-sample, .as-detail-title h2,
+  .as-zoom-ratio, .as-facts h3, .as-detail-text,
+  .ap-block-head, .ap-head-text h1, .ap-modal > header h2,
+  .er-section-head h3, .er-md strong, .er-rule-head b, .er-example-text b,
+  .er-history b, .er-questions b, .er-verdict-head, .er-step.hit, .er-card-head b,
+  .er-card-head code, .er-big, .er-tile-body > b, .er-alert code, .er-group-title,
+  .rm-item-text b, .rm-zoom h3, .rm-stop-head > b, .rm-series-title h3,
+  .rm-arrow-label, .rm-cond b, .rm-badge b,
+  .pl-section-head h2, .pl-entry-head strong,
+  .pl-entry-title, .pl-gcard-body strong, .pl-card-info h2, .pl-card-name,
+  .pl-block-head h3, .pb-tools button.on, .pl-present-head h1,
+  .pt-tile-body strong, .pt-hero h1, .pt-title, .pt-plan-head strong, .pt-empty h2,
+  .mk-group-text h1, .mk-current, .mk-list a.on, .em-set-text h1, .ss-day-text h1
+) { color: var(--ink); }
+:root[data-appearance] :is(.as-count, .as-pill, .as-tag, .as-cond, .as-seg button) { color: var(--ink-2); }
+:root[data-appearance] .as-zoom-hint { color: var(--ink-3); }
+:root[data-appearance] :is(.as-seg button, .as-review button, .pt-seg button, .er-rule, .as-lamp-stat, .as-summary > span) { background: var(--card); }
+:root[data-appearance] :is(.as-count, .as-pill, .as-limits, .er-tile-stats span, .rm-series-icon, .rm-rarity) { background: var(--inset); }
+:root[data-appearance] :is(.as-seg button:hover, .pt-seg button:hover, .as-tag.link:hover, .rm-task:hover, button.er-section-head:hover) { background: var(--hover); color: var(--ink); }
+:root[data-appearance] :is(.as-seg button[aria-pressed='true'], .as-review button[aria-pressed='true']) { background: var(--accent-tint); color: var(--accent); }
+:root[data-appearance] .as-text-button.primary { background: var(--accent-fill); color: var(--accent-on); border-color: var(--accent-fill); }
+:root[data-appearance] .tm-btn.primary { color: var(--accent-on); }
+
+/* Status text remains readable on both the regular and tinted card surfaces. */
+:root[data-appearance] :is(.as-pill.gold, .as-pill.warn, .as-pill.review-review, .as-findings,
+  .bb-pill.warn, .er-step.blocked, .er-kind.fixed, .rm-tile-warn, .rm-zoom-unlock,
+  .rm-gap-row, .rd-sum.warn, .rd-mark.orange, .chat-headline-status.waiting) { color: var(--amber); }
+:root[data-appearance] :is(.as-pill.review-approved, .bb-done, .bb-pill:not(.warn):not(.newer),
+  .tm-btn.ok, .rd-sum.ok, .rd-mark.green) { color: var(--green); }
+:root[data-appearance] :is(.as-pill.fresh-added, .as-by, .bb-pill.newer,
+  .rd-sum.rd-opened, .chat-headline-status.working) { color: var(--blue); }
+:root[data-appearance] :is(.as-pill.fresh-changed, .er-kind.removed, .rm-next b) { color: var(--accent); }
+:root[data-appearance] :is(.as-warning, .er-kind:not(.fixed):not(.removed), .er-alert b, .er-alert-go,
+  .ai-error, .tm-btn.danger, .pl-save.error, .pt-menu button.danger,
+  .pt-icon.mk-remove, .pt-tool.em-delete, .pt-tool.ss-delete, .desk-error-inline,
+  .voice-bubble.failed, .side-menu button.danger, .chat-mark-item.danger,
+  .history-bulk button.danger, .history-delete.armed, .chat-headline-status.unread) { color: var(--red); }
+:root[data-appearance] .tm-btn b { background: var(--accent-fill); color: var(--accent-on); }
+:root[data-appearance] .rm-stop-node { background: var(--card); }
+:root[data-appearance] .rm-stop.start .rm-stop-node { background: color-mix(in srgb, var(--green) 12%, var(--card)); }
+:root[data-appearance] .rm-stop-node b { color: var(--ink); }
+:root[data-appearance] .ap-flag { color: var(--ink); }
+:root[data-appearance][data-scheme='light'] :is(.as-glow-top, .as-state, .as-art-glyph.audio) { color: var(--ink-2); }
+:root[data-appearance][data-scheme='light'] .rd-mark.pink { color: #9e2560; }
+:root[data-appearance][data-scheme='light'] .rm-rarity.r-parlak { color: #17608b; }
+:root[data-appearance][data-scheme='light'] .rm-rarity.r-nadir { color: #17613a; }
+:root[data-appearance][data-scheme='light'] :is(.rm-rarity.r-hareketli, .rm-rarity.r-obsidyen) { color: #67358c; }
+:root[data-appearance][data-scheme='light'] .rm-rarity.r-efsane { color: #78500b; }
+:root[data-appearance][data-scheme='light'] .rm-rarity.r-hologram { color: #96285b; }
+:root[data-appearance][data-scheme='light'] .rm-rarity.r-platin { color: var(--ink-2); }
+:root[data-appearance] :is(.pt-menu button.danger.armed, .pt-icon.mk-remove.armed,
+  .pt-tool.em-delete.armed, .pt-tool.ss-delete.armed, .em-remove.armed) { color: var(--red); }
+:root[data-appearance] .mk-new { color: var(--green); }
+
+/* App-owned viewer chrome changes mode without recolouring the picture. */
+:root[data-appearance] .desk-scrim.ss-viewer { background: color-mix(in srgb, var(--page) 94%, transparent); }
+:root[data-appearance] .ss-viewer-title strong { color: var(--ink); }
+:root[data-appearance] .ss-nav { background: var(--popover); color: var(--ink); }
+:root[data-appearance] .ss-nav:hover { background: var(--hover); border-color: var(--accent); }
+:root[data-appearance] .as-zoom:is([data-backdrop='dark'], [data-backdrop='checker']) .as-zoom-hint { color: #b2bac8; }
+:root[data-appearance] .as-zoom[data-backdrop='light'] .as-zoom-hint { color: #535b68; }
+/* Sun and moon communicate the mode independently of the current accent. */
+.scheme-picker i[data-scheme='dark'] { border-radius: 50%; border: 0; background: transparent; box-shadow: inset 5px -3px 0 var(--ink-2); }
+.scheme-picker i[data-scheme='light'] { border: 3px solid var(--card); background: var(--amber); box-shadow: 0 0 0 1px var(--amber); }

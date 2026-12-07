@@ -1,0 +1,42 @@
+/* The Workshop's image viewer (ImagePreview.tsx): the report lightbox's layout in the app's own colours, so it
+   follows every appearance (Mercan included) and light or dark. Reports outside the app keep report.css alone. */
+dialog.mak-lightbox.image-viewer { border: 1px solid var(--line, #ffffff28); border-radius: var(--radius-card, 14px); background: var(--page, #0c0d11); color: var(--ink, #e5dfeb); font: 13px/1.5 var(--font-body, var(--mak-font)); box-shadow: var(--shadow-overlay, 0 24px 100px #000c); }
+dialog.mak-lightbox.image-viewer::backdrop { background: color-mix(in srgb, #050609 82%, transparent); backdrop-filter: blur(8px); }
+.image-viewer .mak-lightbox-toolbar { gap: 8px; padding: 8px 10px 8px 16px; background: var(--card, #17171e); border-bottom: 1px solid var(--line, #ffffff15); }
+.image-viewer .mak-lightbox-caption { display: flex; align-items: center; gap: 10px; min-width: 120px; color: var(--ink, #d7d1df); font: 600 13px var(--font-body, var(--mak-font)); }
+.image-viewer .mak-lightbox-caption .iv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.image-viewer .mak-lightbox-caption .iv-count { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--inset, #ffffff10); color: var(--ink-2, #d7d1df); font: 600 12px var(--font-body, var(--mak-font)); font-variant-numeric: tabular-nums; }
+.image-viewer .mak-lightbox-toolbar :is(button, a) { min-height: 30px; padding: 5px 10px; border: 1px solid var(--line, #ffffff1a); border-radius: var(--radius-xs, 7px); background: transparent; color: var(--ink, #eee5f0); font: 600 12px var(--font-body, var(--mak-font)); }
+.image-viewer .mak-lightbox-toolbar :is(button, a):hover:not(:disabled) { background: var(--hover, #ffffff12); border-color: var(--line-strong, #ffffff30); }
+.image-viewer .mak-lightbox-toolbar :is(button, a):focus-visible, .image-viewer .mak-lightbox-strip button:focus-visible, .image-viewer .mak-lightbox-step:focus-visible { outline: 2px solid var(--accent, #c9a7ff); outline-offset: 1px; }
+.image-viewer .mak-lightbox-toolbar .iv-icon { width: 30px; padding: 0; }
+.image-viewer .mak-lightbox-zoom { gap: 2px; padding: 2px; border: 1px solid var(--line, #ffffff1a); border-radius: var(--radius-xs, 7px); }
+.image-viewer .mak-lightbox-zoom button { min-width: 30px; border-color: transparent; }
+.image-viewer .mak-lightbox-zoom output { min-width: 46px; color: var(--ink-2, #d7d1df); font: 600 12px var(--font-body, var(--mak-font)); }
+.image-viewer .iv-actions { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: 100%; }
+.image-viewer .mak-lightbox-body { background: var(--inset, #08090c); }
+.image-viewer .mak-lightbox-stage[data-sliding] { cursor: grabbing; }
+.image-viewer .mak-lightbox-stage img { box-shadow: var(--shadow-raised, 0 10px 50px #0008); }
+.image-viewer .mak-lightbox-step { display: grid; place-items: center; width: 40px; height: 56px; margin-top: -28px; border: 1px solid var(--line, #ffffff1f); border-radius: var(--radius-card, 10px); background: color-mix(in srgb, var(--card, #17171e) 86%, transparent); color: var(--ink, #eee5f0); opacity: .82; backdrop-filter: blur(6px); }
+.image-viewer .mak-lightbox-step:hover:not(:disabled) { opacity: 1; background: var(--card, #26262f); border-color: var(--accent, #c9a7ff); }
+.image-viewer .mak-lightbox-step:disabled { opacity: .25; cursor: default; }
+.image-viewer .mak-lightbox-strip { position: relative; justify-content: flex-start; gap: 6px; padding: 8px 16px; background: var(--card, #0c0d11); border-top: 1px solid var(--line, #ffffff10); scrollbar-width: thin; }
+/* Centred while it fits, scrolls from its first picture when it does not (centre alone would cut the start off). */
+.image-viewer .mak-lightbox-strip > :first-child { margin-left: auto; }
+.image-viewer .mak-lightbox-strip > :last-child { margin-right: auto; }
+.image-viewer .mak-lightbox-strip button { width: 60px; height: 44px; border-radius: var(--radius-xs, 7px); background: var(--inset, #ffffff08); opacity: .6; }
+.image-viewer .mak-lightbox-strip button.on { border-color: var(--accent, #c9a7ff); opacity: 1; }
+.image-viewer .mak-lightbox-note { margin: 0; padding: 6px 12px; background: var(--card, transparent); color: var(--ink-3, #aba0b5); }
+.image-viewer .mak-lightbox-strip + .mak-lightbox-note { padding-top: 0; }
+.image-viewer .mak-lightbox-note button { border-color: var(--line, #ffffff1a); background: transparent; color: var(--ink, #eee5f0); }
+/* Two pictures side by side (an asset page's before / after): each half fits on its own, the toolbar zooms both. */
+.image-viewer .iv-pair { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.image-viewer .iv-half { position: relative; min-width: 0; overflow: hidden; }
+.image-viewer .iv-half-name { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card, #17171e) 88%, transparent); color: var(--ink, #eee5f0); font: 600 12px var(--font-body, var(--mak-font)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.image-viewer .mak-lightbox-strip button[data-pair] { display: flex; gap: 2px; width: 76px; }
+.image-viewer .mak-lightbox-strip button[data-pair] img { width: 50%; }
+@media (max-width: 760px) {
+  .image-viewer .mak-lightbox-toolbar { gap: 5px; padding: 8px; }
+  .image-viewer .mak-lightbox-caption { flex-basis: 100%; }
+  .image-viewer .iv-actions { gap: 3px; }
+}
