@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, readlink, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, readlink, realpath, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -119,7 +119,8 @@ test('Git: status of a project, a first commit with a fitting .gitignore, and no
     process.env[key] = value;
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
   }
-  const dir = await unityProject(await outside());
+  // Git reports the canonical path even if the runner uses a short TEMP path.
+  const dir = await unityProject(await realpath(await outside()));
   assert.deepEqual(await gitStatus(dir), { repo: false, parent: null });
   assert.deepEqual(await unityChecks(dir), []);
   const started = await gitInit(dir, 'unity');
