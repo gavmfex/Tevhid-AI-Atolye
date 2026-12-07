@@ -16,7 +16,7 @@ jobs:
           - runner: windows-latest
             name: Windows-x64
             bundles: nsis
-          - runner: macos-15
+          - runner: macos-latest
             name: macOS-arm64
             bundles: app,dmg
             arch: arm64
