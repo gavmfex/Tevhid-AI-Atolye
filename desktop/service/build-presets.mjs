@@ -10,7 +10,7 @@ import { say } from './util.mjs';
 
 export const UNITY_SCRIPT = 'Assets/Editor/AtolyeDerleme.cs';
 const UNITY_OUTPUT = 'Builds/atolye.apk';
-const UNITY_SOURCE = `// Tevhid AI Stüdyo: "Derle ve çalıştır" için Android derlemesi. Stüdyo bu dosyayı bir kez ekler,
+const UNITY_SOURCE = `// Tevhid AI Atölye: "Derle ve çalıştır" için Android derlemesi. Stüdyo bu dosyayı bir kez ekler,
 // sonra dokunmaz; istediğin gibi değiştirebilirsin. Build Settings'te açık sahneleri derler.
 using System.IO;
 using System.Linq;

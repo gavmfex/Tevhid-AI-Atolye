@@ -1,7 +1,7 @@
 {
-  "name": "Tevhid AI Stüdyo",
-  "short_name": "Tevhid AI Stüdyo",
-  "description": "Tevhid AI Stüdyo’nun sohbetleri telefonda",
+  "name": "Tevhid AI Atölye",
+  "short_name": "Tevhid AI Atölye",
+  "description": "Tevhid AI Atölye’nin sohbetleri telefonda",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",

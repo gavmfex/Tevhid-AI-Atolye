@@ -7,7 +7,7 @@ use tauri::menu::CheckMenuItem;
 use tauri_plugin_window_state::StateFlags;
 
 /// The visible product name. The existing data directory and executable identity are used for upgrades.
-const DISPLAY_NAME: &str = "Tevhid AI Stüdyo";
+const DISPLAY_NAME: &str = "Tevhid AI Atölye";
 mod external_links;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
@@ -487,7 +487,7 @@ fn main() {
                     app_handle.exit(1);
                 }
             });
-            let workspace_item = MenuItem::with_id(app, "workspace", format!("{DISPLAY_NAME}’yu göster"), true, None::<&str>)?;
+            let workspace_item = MenuItem::with_id(app, "workspace", format!("{DISPLAY_NAME}’yi göster"), true, None::<&str>)?;
             let chats_item = MenuItem::with_id(app, "chats", "Sohbetleri göster", true, None::<&str>)?;
             let both_item = MenuItem::with_id(app, "both", "İki pencereyi de göster", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Çık ve terminalleri durdur", true, None::<&str>)?;
@@ -500,7 +500,7 @@ fn main() {
                 let shortcut = win_key::WinKeyShortcut::start(app.handle(), enabled);
                 let available = shortcut.is_ok();
                 if let Ok(shortcut) = shortcut { app.manage(shortcut); }
-                let item = CheckMenuItem::with_id(app, "win-key", format!("Win tuşu {DISPLAY_NAME}’yu göstersin"), available, enabled && available, None::<&str>)?;
+                let item = CheckMenuItem::with_id(app, "win-key", format!("Win tuşu {DISPLAY_NAME}’yi göstersin"), available, enabled && available, None::<&str>)?;
                 menu.insert(&item, 3)?;
                 app.manage(item);
                 publish_shortcut(app.handle(), None, if available { None } else { Some("Windows kısayolu kaydedemedi.".into()) });

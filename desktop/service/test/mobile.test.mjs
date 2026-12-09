@@ -96,7 +96,7 @@ test('sign-in: the page is open, the data needs the PIN, five wrong PINs lock it
   const { mobile, call, forget } = await setup(t);
   await mobile.configure({ pin: '482913', enabled: true });
   const page = await call('/');
-  assert.equal(page.status, 200); assert.match(page.body, /<title>Tevhid AI Stüdyo<\/title>/);
+  assert.equal(page.status, 200); assert.match(page.body, /<title>Tevhid AI Atölye<\/title>/);
   assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   assert.equal((await call('/app.js')).status, 200);
   assert.equal((await call('/../mobile.mjs')).status, 404);

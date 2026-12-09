@@ -864,7 +864,7 @@ export class GuiChats extends EventEmitter {
    */
   async mcpMessage(session, chat, event, child) {
     const respond = response => { if (chat.process === child) this.write(chat, { type: 'control_response', response }); };
-    if (!this.conductor || event.request.server_name !== CONDUCTOR_SERVER || !child || chat.leadProcess !== child) return respond({ subtype: 'error', request_id: event.request_id, error: 'Not supported by Tevhid AI Stüdyo' });
+    if (!this.conductor || event.request.server_name !== CONDUCTOR_SERVER || !child || chat.leadProcess !== child) return respond({ subtype: 'error', request_id: event.request_id, error: 'Not supported by Tevhid AI Atölye' });
     const marked = !!chat.leadMarked && !!this.conductor.marked(session);
     const refusal = () => chat.leadMarked && !this.conductor.marked(session) ? say('This chat is no longer the Beyin chat.', 'Bu sohbet artık Beyin sohbeti değil.')
       : chat.process !== child ? say('This Claude Code run has ended.', 'Bu Claude Code çalışması bitti.')
@@ -883,7 +883,7 @@ export class GuiChats extends EventEmitter {
   controlRequest(session, chat, event) {
     const request = event.request || {};
     if (request.subtype !== 'can_use_tool') {
-      this.write(chat, { type: 'control_response', response: { subtype: 'error', request_id: event.request_id, error: 'Not supported by Tevhid AI Stüdyo' } });
+      this.write(chat, { type: 'control_response', response: { subtype: 'error', request_id: event.request_id, error: 'Not supported by Tevhid AI Atölye' } });
       return;
     }
     // AskUserQuestion and ExitPlanMode come through the same channel; the chat shows them as a

@@ -1,5 +1,5 @@
 /* ────────────────────────────────────────────────────────────────
-   Tevhid AI Stüdyo — tema değişkenleri
+   Tevhid AI Atölye — tema değişkenleri
    Her tema yalnızca ton parametrelerini değiştirir; tüm arayüz renkleri
    (desktop.css, global.css, mcp.css, documents.css) bu parametrelerden
    hsl() ile türetilir. Tema seçimi: <html data-theme="...">.

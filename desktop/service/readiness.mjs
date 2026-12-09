@@ -61,7 +61,7 @@ function openConsole(title, lines) {
     `Write-Host ''; Write-Host '${say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Stüdyo\'da Yeniden denetle\'ye bas.')}' -ForegroundColor Green`,
   ].join('\n');
   const encoded = Buffer.from(script, 'utf16le').toString('base64');
-  const child = spawn('cmd.exe', ['/d', '/s', '/c', `"start "Tevhid AI Stüdyo" powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -EncodedCommand ${encoded}"`], { windowsHide: true, windowsVerbatimArguments: true, stdio: 'ignore' });
+  const child = spawn('cmd.exe', ['/d', '/s', '/c', `"start "Tevhid AI Atölye" powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -EncodedCommand ${encoded}"`], { windowsHide: true, windowsVerbatimArguments: true, stdio: 'ignore' });
   child.on('error', () => {});
 }
 /** A tool installed after the Workshop started is on the registry's PATH, not yet on this process's. */
@@ -200,7 +200,7 @@ export class Readiness {
    */
   async fix(id) {
     const lines = consoleScript(id);
-    if (lines) { this.open(`Tevhid AI Stüdyo · ${NAMES[id.slice(id.indexOf('-') + 1)]}`, lines); return { ok: true, opened: true }; }
+    if (lines) { this.open(`Tevhid AI Atölye · ${NAMES[id.slice(id.indexOf('-') + 1)]}`, lines); return { ok: true, opened: true }; }
     if (id === 'lfs') { await this.exec('git', ['lfs', 'install'], { timeout: 60000 }); return { ok: true }; }
     if (id === 'git-name') {
       const ghFile = this.github.ghFile();

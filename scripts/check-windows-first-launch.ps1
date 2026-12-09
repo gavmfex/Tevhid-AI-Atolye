@@ -13,7 +13,7 @@ if (Test-Path -LiteralPath $workspace) { throw 'Windows runner already has a Stu
 $setupProcess = Start-Process -FilePath $Setup -ArgumentList '/S', '/NS', "/D=$install" -WindowStyle Hidden -Wait -PassThru
 if ($setupProcess.ExitCode -ne 0) { throw 'Windows installer failed' }
 $binary = Join-Path $install 'tevhid-atolyesi.exe'
-if ((Get-Item -LiteralPath $binary).VersionInfo.ProductName -cne 'Tevhid AI Stüdyo') { throw 'Installed product name mismatch' }
+if ((Get-Item -LiteralPath $binary).VersionInfo.ProductName -cne 'Tevhid AI Atölye') { throw 'Installed product name mismatch' }
 
 $studio = Start-Process -FilePath $binary -WorkingDirectory $env:RUNNER_TEMP -WindowStyle Hidden -PassThru
 try {

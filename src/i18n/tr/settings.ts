@@ -144,7 +144,7 @@ const dict: Record<string, string> = {
   // Ayarlar › Telefon
   'Phone': 'Telefon',
   'Follow and answer your chats from the phone.': 'Sohbetlerini telefondan izle ve yanıtla.',
-  'Phone (Tevhid AI Stüdyo)': 'Telefon (Tevhid AI Stüdyo)',
+  'Phone (Tevhid AI Atölye)': 'Telefon (Tevhid AI Atölye)',
   'Beyin and all your chats on your phone, away from the computer. Only your own devices reach it through Tailscale, and the Workshop PIN signs a phone in.': 'Beyin ve bütün sohbetlerin, bilgisayardan uzaktayken telefonunda. Tailscale sayesinde ona yalnızca senin cihazların ulaşır; telefon Atölye PIN’i ile girer.',
   'Open the Workshop on the phone': 'Atölye’yi telefonda aç',
   'Works only while the Workshop is open on this computer.': 'Yalnızca Atölye bu bilgisayarda açıkken çalışır.',

@@ -79,7 +79,7 @@ class Connection {
   respond(id, result) { this.child.stdin.write(JSON.stringify({ id, result }) + '\n'); }
   fail(id, message) { this.child.stdin.write(JSON.stringify({ id, error: { code: -32601, message } }) + '\n'); }
   async initialize() {
-    await this.rpc('initialize', { clientInfo: { name: 'tevhid_atolye', title: 'Tevhid AI Stüdyo', version: '0.5.1' }, capabilities: { experimentalApi: true } });
+    await this.rpc('initialize', { clientInfo: { name: 'tevhid_atolye', title: 'Tevhid AI Atölye', version: '0.5.1' }, capabilities: { experimentalApi: true } });
     this.notify('initialized', {});
   }
   kill() { this.child.kill(); }
@@ -324,7 +324,7 @@ export class CodexDriver {
       return;
     }
     // Permission profiles, dynamic tools and token refresh are not supported by this view yet.
-    chat.process.fail(id, 'Tevhid AI Stüdyo cannot answer this request yet.');
+    chat.process.fail(id, 'Tevhid AI Atölye cannot answer this request yet.');
   }
 
   answer(chat, request, decision, answers) {

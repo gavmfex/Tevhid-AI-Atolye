@@ -145,8 +145,8 @@ export default function WorkspaceSettings({ onClose }: { onClose: () => void }) 
       <Toggle label="Screenshot from anywhere (Ctrl+Alt+S)" hint="Works while another program is in front. The Workshop asks what should be done and which chat it goes to." checked={settings.snapHotkey !== false} disabled={busy || !snapKeys?.available} onChange={on => pick({ snapHotkey: on })} />
       {snapKeys?.available && snapKeys.enabled && !snapKeys.hotkey && <p className="settings-note">{t('Another program is using Ctrl+Alt+S. Close it or turn this off.')}</p>}
       <Toggle label="Notifications" hint="A Windows notification with sound when an agent finishes or needs you while you are not looking at that chat." checked={settings.notifications !== false} disabled={busy} onChange={on => pick({ notifications: on })} /></Group>
-    <Group id="phone" title="Phone" hint="Follow and answer your chats from the phone." words={['Phone', 'Tevhid AI Stüdyo', 'PIN', 'Tailscale', 'Open the Workshop on the phone', 'Sign out all phones']} active={active}>
-      <Block words={['Phone', 'Tevhid AI Stüdyo', 'PIN', 'Tailscale', 'Open the Workshop on the phone', 'Sign out all phones']}><div className="settings-block"><MobileSettings /></div></Block></Group>
+    <Group id="phone" title="Phone" hint="Follow and answer your chats from the phone." words={['Phone', 'Tevhid AI Atölye', 'PIN', 'Tailscale', 'Open the Workshop on the phone', 'Sign out all phones']} active={active}>
+      <Block words={['Phone', 'Tevhid AI Atölye', 'PIN', 'Tailscale', 'Open the Workshop on the phone', 'Sign out all phones']}><div className="settings-block"><MobileSettings /></div></Block></Group>
     <Group id="project" title="Project" hint="Skills, knowledge and processes belong to this repository." words={['Repository', 'Folder']} active={active}>
       <p className="settings-repo">{repo}</p></Group>
   </>

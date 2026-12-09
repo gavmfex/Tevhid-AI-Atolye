@@ -1,4 +1,4 @@
-// Tevhid AI Stüdyo: the Workshop's chats on the phone (desktop/service/mobile.mjs serves this page and its /api).
+// Tevhid AI Atölye: the Workshop's chats on the phone (desktop/service/mobile.mjs serves this page and its /api).
 // Screens: PIN sign-in, Sohbetler (working chats and questions on top, every chat below, grouped), a chat to read
 // and write, a waiting question full screen, and Bitenler. Plain modules, no build step; addresses are hashes:
 // #/ · #/sohbet/<id> · #/soru/<chat>/<request> · #/bitenler · #/sorular.
@@ -94,7 +94,7 @@ const gallery = (files, chatId) => files.length ? `<div class="pictures">${files
 // ── Screens ──
 function showLogin(error = '') {
   clearTimeout(timer)
-  app.innerHTML = `<header class="top">${brand}<span class="top-name">Tevhid AI Stüdyo</span><span class="spacer"></span><span class="conn">${icon('shield')}Tailscale</span></header>
+  app.innerHTML = `<header class="top">${brand}<span class="top-name">Tevhid AI Atölye</span><span class="spacer"></span><span class="conn">${icon('shield')}Tailscale</span></header>
   <main class="signIn"><div class="loginHero">${brand}<span class="heroLabel">${icon('shield')}ÖZEL BAĞLANTI</span></div>
     <h1>Atölyene bağlan</h1><p>Bilgisayarındaki sohbetlerine ve işlerine Tailscale üzerinden ulaş.</p>
     <form class="pin" data-login><label for="pin">Atölye PIN’i</label><input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]*" maxlength="12" required>
@@ -135,7 +135,7 @@ function homeScreen() {
     return `<div class="groupTitle">${icon(title === 'Arşiv' ? 'archive' : 'folder')}${esc(title)}<small>${items.length}</small></div><div class="rows">${shown.map(row).join('')}${items.length > shown.length ? `<button type="button" class="more" data-expand="${esc(title)}">Tümünü göster (${items.length})</button>` : ''}</div>`
   }).join('')
   const pill = (id, label) => `<button type="button" class="pill" data-filter="${id}" aria-pressed="${filter === id}"><span>${label}</span></button>`
-  return `<header class="top">${brand}<span class="top-name">Tevhid AI Stüdyo</span><span class="spacer"></span><span class="conn">${icon('shield')}Tailscale</span>
+  return `<header class="top">${brand}<span class="top-name">Tevhid AI Atölye</span><span class="spacer"></span><span class="conn">${icon('shield')}Tailscale</span>
     <button type="button" class="iconBtn" data-go="#/sorular" aria-label="Bekleyen sorular">${icon('bell')}${badge(questionCount)}</button></header>
   <main class="main" data-scroll="home"><div class="pad">
     <div class="metrics" aria-label="Özet"><button type="button" class="metric green" data-filter="working"><strong>${data.working.length}</strong><span><span class="dot"></span>Çalışıyor</span></button>
@@ -286,7 +286,7 @@ const nativeVoice = window.AtolyeCepteSes
 const inWebView = /; wv\)/.test(navigator.userAgent)
 const browserSpeech = inWebView ? null : window.SpeechRecognition || window.webkitSpeechRecognition
 const speech = !!(nativeVoice || browserSpeech)
-const NO_MIC = 'Mikrofon izni verilmedi. Telefonun ayarlarından Tevhid AI Stüdyo’ya mikrofon izni ver.'
+const NO_MIC = 'Mikrofon izni verilmedi. Telefonun ayarlarından Tevhid AI Atölye’ye mikrofon izni ver.'
 const VOICE_ERRORS = { 'not-allowed': NO_MIC, permission: NO_MIC, 'no-speech': 'Ses duyulmadı; yeniden dene.', network: 'Ses tanıma için telefonun internete bağlı olması gerekiyor.', unavailable: 'Bu telefonda ses tanıma hizmeti yok. Klavyedeki mikrofonu kullanabilirsin.', busy: 'Ses tanıma meşgul; birazdan yeniden dene.' }
 let voiceBase = '', voiceChat = ''
 function setListening(on) { listening = on || null; app.querySelector('[data-mic]')?.setAttribute('aria-pressed', String(!!on)) }

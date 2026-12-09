@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './client'
 import { t } from '../i18n'
 
-/** Tevhid AI Stüdyo (desktop/service/mobile.mjs): the Workshop on the phone over Tailscale, behind the Workshop's own PIN. */
+/** Tevhid AI Atölye (desktop/service/mobile.mjs): the Workshop on the phone over Tailscale, behind the Workshop's own PIN. */
 type MobileStatus = { enabled: boolean; running: boolean; port: number; hasPin: boolean; devices: number; error: string; tailscale: { addresses: string[]; name: string; url: string }; command: string }
 
 export default function MobileSettings() {
@@ -25,7 +25,7 @@ export default function MobileSettings() {
   const line = status.error || (status.running ? t('Running on port {port}. Signed-in phones: {count}.', { port: status.port, count: status.devices }) : status.enabled ? t('Starting…') : t('Off.'))
   const hasTailscale = !!status.tailscale.url || status.tailscale.addresses.length > 0
   return <div className="mobile-settings">
-    <h4>{t('Phone (Tevhid AI Stüdyo)')}</h4>
+    <h4>{t('Phone (Tevhid AI Atölye)')}</h4>
     <p>{t('Beyin and all your chats on your phone, away from the computer. Only your own devices reach it through Tailscale, and the Workshop PIN signs a phone in.')}</p>
     <label className="setting-row"><span><b>{t('Open the Workshop on the phone')}</b><small>{status.hasPin ? t('Works only while the Workshop is open on this computer.') : t('Set a PIN first.')}</small></span><input type="checkbox" role="switch" checked={status.enabled} disabled={busy || !status.hasPin} onChange={event => void send({ enabled: event.target.checked })} /></label>
     <div className="setting-row mobile-pin"><span><b>{t('PIN')}</b><small>{t('6–12 digits. Changing it signs out every phone.')}</small></span>

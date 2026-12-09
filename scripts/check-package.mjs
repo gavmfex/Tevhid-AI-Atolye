@@ -34,7 +34,7 @@ assert.deepEqual(await json(path.join(starter, 'workspace/workspace.json')), { e
 const version = await json(path.join(runtime, 'version.json'));
 const config = await json('src-tauri/tauri.conf.json');
 assert.equal(version.version, config.version);
-assert.equal(config.productName, 'Tevhid AI Stüdyo');
+assert.equal(config.productName, 'Tevhid AI Atölye');
 assert.equal(config.identifier, 'com.tevhidmedya.atolye');
 assert.equal(path.basename(binary), windows ? 'tevhid-atolyesi.exe' : 'tevhid-atolyesi');
 for (const name of ['NODE-LICENSE.txt', 'THIRD_PARTY_NOTICES.md']) {

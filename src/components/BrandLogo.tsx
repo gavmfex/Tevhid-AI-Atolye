@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** Tevhid AI Stüdyo işareti: tema renklerini izleyen çekiç-T monogramı. */
+/** Tevhid AI Atölye işareti: tema renklerini izleyen çekiç-T monogramı. */
 export default function BrandLogo({ size = 64 }: { size?: number; animated?: boolean }) {
   const id = useId()
   return <svg className="brand-logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>

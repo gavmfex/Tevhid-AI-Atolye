@@ -356,7 +356,7 @@
       "id": "atolye-cepte",
       "group": "bolumler",
       "emoji": "📱",
-      "title": "Tevhid AI Stüdyo telefonda",
+      "title": "Tevhid AI Atölye telefonda",
       "line": "Beyin ve bütün sohbetler telefonda",
       "what": "Bilgisayardan uzaktayken Beyin ile ve bütün sohbetlerinle telefondan konuşursun: çalışan sohbetler üstte, bir sohbeti okur ve yazarsın, bekleyen soru tam ekran açılır, Bitenler de oradadır. Telefon Atölye'ye Tailscale ile ulaşır; internete kapı açılmaz, yalnızca senin cihazların görür. Giriş Atölye'nin kendi PIN'iyle yapılır; beş yanlış denemede giriş on dakika kilitlenir. Claude hesabı gerekmez, Atölye bilgisayarda açık olmalıdır. Android telefona Android yardımcı uygulaması da kurulabilir; kendi simgesinden aynı arayüzü doğrudan açar, bilgisayar adresi hatırlanır ve bağlantı yoksa yeniden deneme ekranı gösterilir. Bilgisayardaki Atölye ve iki cihazdaki Tailscale açık kalmalıdır.",
       "how": "Ayarlar › Telefon'da PIN belirle ve anahtarı aç. Bir kerelik: Tailscale'i bilgisayara ve telefona aynı hesapla kur, gösterilen komutu bilgisayarda bir kez çalıştır, adresi telefonda açıp PIN'i gir ve ana ekrana ekle.",

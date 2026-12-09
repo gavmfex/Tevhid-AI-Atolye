@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Tevhid AI Stüdyo",
+  "productName": "Tevhid AI Atölye",
   "version": "0.5.13",
   "identifier": "com.tevhidmedya.atolye",
   "build": {

@@ -13,18 +13,19 @@
 
 ; The program was mrmak-workspace.exe until 2026-10-23; an update leaves no copy of it behind.
 
+; Shortcuts of the earlier names (the install identity, then "Tevhid AI Stüdyo" in 0.5.13) take the current name.
 ; Migrate only shortcuts that point to this installation. Preserve their arguments and AppUserModel ID.
-!macro RenameStudioShortcut ROOT SUFFIX
-  !insertmacro IsShortcutTarget "${ROOT}\${INSTALL_IDENTITY}${SUFFIX}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+!macro RenameStudioShortcut ROOT FROM SUFFIX
+  !insertmacro IsShortcutTarget "${ROOT}\${FROM}${SUFFIX}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
   Pop $0
   ${If} $0 = 1
     ClearErrors
-    Rename "${ROOT}\${INSTALL_IDENTITY}${SUFFIX}.lnk" "${ROOT}\${PRODUCTNAME}${SUFFIX}.lnk"
+    Rename "${ROOT}\${FROM}${SUFFIX}.lnk" "${ROOT}\${PRODUCTNAME}${SUFFIX}.lnk"
     ${If} ${Errors}
       !insertmacro IsShortcutTarget "${ROOT}\${PRODUCTNAME}${SUFFIX}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
       Pop $0
       ${If} $0 = 1
-        Delete "${ROOT}\${INSTALL_IDENTITY}${SUFFIX}.lnk"
+        Delete "${ROOT}\${FROM}${SUFFIX}.lnk"
       ${EndIf}
     ${EndIf}
   ${EndIf}
@@ -32,7 +33,10 @@
 
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\mrmak-workspace.exe"
-  !insertmacro RenameStudioShortcut "$SMPROGRAMS" ""
-  !insertmacro RenameStudioShortcut "$SMPROGRAMS" " — Atölye"
-  !insertmacro RenameStudioShortcut "$DESKTOP" ""
+  !insertmacro RenameStudioShortcut "$SMPROGRAMS" "${INSTALL_IDENTITY}" ""
+  !insertmacro RenameStudioShortcut "$SMPROGRAMS" "${INSTALL_IDENTITY}" " — Atölye"
+  !insertmacro RenameStudioShortcut "$DESKTOP" "${INSTALL_IDENTITY}" ""
+  !insertmacro RenameStudioShortcut "$SMPROGRAMS" "Tevhid AI Stüdyo" ""
+  !insertmacro RenameStudioShortcut "$SMPROGRAMS" "Tevhid AI Stüdyo" " — Atölye"
+  !insertmacro RenameStudioShortcut "$DESKTOP" "Tevhid AI Stüdyo" ""
 !macroend

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tevhid AI Stüdyo · hata özeti
+// Tevhid AI Atölye · hata özeti
 // Recent errors of one game project, short and without repeats, for an agent that is
 // debugging: Unity Editor.log (when it belongs to this project), the project's own Logs/*.log
 // from batch builds, and Android logcat errors of the project's app on connected devices.

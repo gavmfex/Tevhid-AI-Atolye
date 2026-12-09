@@ -1,7 +1,7 @@
 [package]
 name = "tevhid-atolyesi"
 version = "0.5.13"
-description = "Tevhid AI Stüdyo: workspace and independent agent terminals"
+description = "Tevhid AI Atölye: workspace and independent agent terminals"
 authors = ["Tevhid Medya"]
 edition = "2021"
 license = "MIT"

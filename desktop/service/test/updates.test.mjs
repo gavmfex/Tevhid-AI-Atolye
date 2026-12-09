@@ -54,10 +54,10 @@ test('a developer computer is never offered a release, nor asks GitHub', async (
 });
 
 test('install downloads the setup and hands it to the desktop shell', async () => {
-  const { updates, calls, sent } = await workshop({ latest: 'v0.5.13', assets: ['Tevhid AI Stüdyo_0.5.13_x64-setup.exe'] });
+  const { updates, calls, sent } = await workshop({ latest: 'v0.5.13', assets: ['Tevhid AI Atölye_0.5.13_x64-setup.exe'] });
   assert.deepEqual(await updates.install(), { ok: true, version: '0.5.13' });
   assert.ok(calls.some(line => line.startsWith('release download v0.5.13 -R ekip/atolye -p *-setup.exe')));
-  assert.equal(sent[0].type, 'update-install'); assert.match(sent[0].file, /Tevhid AI Stüdyo_0\.5\.13_x64-setup\.exe$/);
+  assert.equal(sent[0].type, 'update-install'); assert.match(sent[0].file, /Tevhid AI Atölye_0\.5\.13_x64-setup\.exe$/);
   await assert.rejects((await workshop({ latest: 'v0.5.7' })).updates.install(), error => error.status === 409);
 });
 
