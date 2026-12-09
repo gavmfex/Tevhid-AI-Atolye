@@ -62,7 +62,7 @@ const dict: Record<string, string> = {
   'MCP responds': 'MCP yanıt veriyor',
   'No MCP server': 'MCP sunucusu yok',
   'No device connected': 'Bağlı cihaz yok',
-  'Saved for the Workshop and its projects. Open chats see it after they restart.': 'Stüdyo ve projeleri için kaydedildi. Açık sohbetler yeniden başlatılınca görür.',
+  'Saved for the Workshop and its projects. Open chats see it after they restart.': 'Atölye ve projeleri için kaydedildi. Açık sohbetler yeniden başlatılınca görür.',
   'Saved. Open chats see it after they restart.': 'Kaydedildi. Açık sohbetler yeniden başlatılınca görür.',
   'Turn off without deleting': 'Silmeden kapat',
   'Turn on': 'Aç',

@@ -25,7 +25,7 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: pa
 const repo = path.join(base, 'repo'), home = path.join(base, 'home'), kasaba = path.join(base, 'TevhidKasabasi'), studyo = path.join(base, 'Studyo');
 for (const dir of [path.join(repo, 'workspace'), kasaba, studyo]) await mkdir(dir, { recursive: true });
 const card = (id, title, folder) => ({ id, title, folder: id, category: 'Proje', status: 'active', created: '2026-11-01', updated: '2026-11-01', steps: [], project: { kind: 'game', path: folder } });
-await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Oyun', kasaba), card('proje-studyo', 'Stüdyo', studyo)] }));
+await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Oyun', kasaba), card('proje-studyo', 'Atölye', studyo)] }));
 // A picture Beyin puts in its message (a warm mosque reference, drawn here).
 const picture = path.join(kasaba, 'mescit-referans.svg');
 await writeFile(picture, `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420"><rect width="960" height="420" fill="#f6e8d4"/><rect x="250" y="190" width="460" height="190" fill="#efd9b8" stroke="#c9a77a" stroke-width="6"/><path d="M380 190a100 100 0 0 1 200 0Z" fill="#d9b37c"/><rect x="440" y="270" width="80" height="110" rx="40" fill="#8a5a33"/><rect x="700" y="90" width="34" height="290" fill="#e6cda6" stroke="#c9a77a" stroke-width="5"/><circle cx="717" cy="80" r="20" fill="#d9b37c"/><rect x="0" y="380" width="960" height="40" fill="#cfe0a8"/></svg>`);
@@ -68,7 +68,7 @@ try {
   const done = extra => ({ ...running, activity: 'idle', lastOutputAt: ago(30), updatedAt: ago(30), lastInputAt: ago(31), lastResultSeenAt: ago(1), completionVersion: 1, completionSeenVersion: 1, ...extra });
   const concept = await make('Yeni mescit konsepti', kasaba), big = await make('Büyük mescit 3B modeli', kasaba, 'codex'), door = await make('Mescit v10 ahşap kapı modeli', kasaba);
   const unity = await make('Mescit v9 Unity aktarımı', kasaba, 'codex'), land = await make('Mescit çevresi ve arazi', kasaba), notes = await make('Kasaba genel notları', kasaba);
-  const ultraWork = await make('Ultra Takip yeni düzeni', studyo, 'codex'), usage = await make('Stüdyo kullanım notları', studyo);
+  const ultraWork = await make('Ultra Takip yeni düzeni', studyo, 'codex'), usage = await make('Atölye kullanım notları', studyo);
   set(concept, waiting({ openedBy: opener, preview: 'Giriş oranları korunsun mu?' }));
   set(big, working({ openedBy: opener }));
   set(door, working({ helpers: [helper('d1', 'working', 'Ahşap doku', { model: 'claude-sonnet-5-5', background: false, startedAt: new Date().toISOString() })] }));

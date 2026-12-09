@@ -34,7 +34,7 @@ const dict: Record<string, string> = {
   'No task for this project': 'Bu proje için görev yok',
   'Build and run recipe': 'Derleme ve çalıştırma tarifi',
   'Build command': 'Derleme komutu',
-  'Runs in the project folder. A Unity batch build does not start while the editor has the project open; the Workshop never closes the editor.': 'Proje klasöründe çalışır. Editör projeyi açık tutarken Unity toplu derlemesi başlamaz; Stüdyo editörü asla kapatmaz.',
+  'Runs in the project folder. A Unity batch build does not start while the editor has the project open; the Workshop never closes the editor.': 'Proje klasöründe çalışır. Editör projeyi açık tutarken Unity toplu derlemesi başlamaz; Atölye editörü asla kapatmaz.',
   'Output file': 'Çıktı dosyası',
   'Time limit (minutes)': 'Süre sınırı (dakika)',
   'Run on': 'Çalıştırma yeri',

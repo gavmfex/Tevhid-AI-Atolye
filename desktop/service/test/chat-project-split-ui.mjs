@@ -68,7 +68,7 @@ try {
   assert.equal(await page.locator('.chat-drop-zone').count(), 0);
 
   // The Workshop's own heading on the left half: the Workshop stays left, the other project opens right.
-  await dropAt('Stüdyo', left, 0.25);
+  await dropAt('Atölye', left, 0.25);
   await page.locator('.chats-surface.project-split').waitFor();
   assert.equal(await columns.count(), 2);
   await title(left, 'Atölye işi');
@@ -124,14 +124,14 @@ try {
   assert.deepEqual(await rows(right), []);
   await title(left, 'Atölye ikinci');
   // Choosing the left chat's project on the right swaps the two.
-  await pickProject('Stüdyo');
+  await pickProject('Atölye');
   await title(right, 'Atölye ikinci');
   await left.locator('.chat-start').waitFor();
 
   // A heading dragged onto the left shows that project there; the right project's heading swaps them.
   await dropAt('Örnek Oyun', left, 0.5);
   await title(left, 'Kasaba ikinci');
-  await dropAt('Stüdyo', left, 0.5);
+  await dropAt('Atölye', left, 0.5);
   await title(left, 'Atölye ikinci');
   await title(right, 'Kasaba ikinci');
 

@@ -72,7 +72,7 @@ export function prototypePrompt({ title, folder, plan }) {
     'Aşağıdaki plana göre tarayıcıda çalışan, oynanabilir küçük bir prototip yap.',
     '- Ana dosya bu klasördeki index.html olsun (HTML + CSS + JS). Bir kütüphane gerekiyorsa (ör. three.js) dosyasını bu klasöre koy ya da HTML\'e göm; CDN\'e bağlı kalma.',
     '- Telefon ekranında (dikey) ve masaüstünde oynanabilsin: dokunma + fare/klavye.',
-    '- Stüdyonun Prototipler ekranı dosyayı bir çerçevede açar ve her kaydettiğinde kendiliğinden yeniler.',
+    '- Atölyenin Prototipler ekranı dosyayı bir çerçevede açar ve her kaydettiğinde kendiliğinden yeniler.',
     '- Ayrı bir deneme sürümü yapacaksan yeni bir adla kaydet (ör. index-v2.html); eskisini silme.',
     '- plan.md kullanıcının planıdır, onu değiştirme. Bitince ne yaptığını ve nasıl oynandığını kısaca yaz.',
     '',

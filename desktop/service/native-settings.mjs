@@ -11,7 +11,7 @@ export class NativeSettings {
     if (pending) { clearTimeout(pending.timer); this.pending.delete(event.requestId); event.error ? pending.reject(new Error(event.error)) : pending.resolve(this.value); }
   }
   set(winKey) {
-    if (typeof winKey !== 'boolean') throw new Error(say('Choose whether the Win key should show the workshop.', "Win tuşunun Stüdyoyu gösterip göstermeyeceğini seçin."));
+    if (typeof winKey !== 'boolean') throw new Error(say('Choose whether the Win key should show the workshop.', "Win tuşunun Atölyeyi gösterip göstermeyeceğini seçin."));
     if (!this.value.available) throw new Error(say('The Windows shortcut is not available.', "Windows kısayolu kullanılamıyor."));
     if (this.pending.size) throw new Error(say('A shortcut change is already in progress.', "Bir kısayol değişikliği zaten sürüyor."));
     const requestId = randomUUID();
@@ -21,5 +21,5 @@ export class NativeSettings {
       this.send({ type: 'native-settings', requestId, winKey });
     });
   }
-  close() { for (const pending of this.pending.values()) { clearTimeout(pending.timer); pending.reject(new Error(say('The workshop is closing.', "Stüdyo kapanıyor."))); } this.pending.clear(); }
+  close() { for (const pending of this.pending.values()) { clearTimeout(pending.timer); pending.reject(new Error(say('The workshop is closing.', "Atölye kapanıyor."))); } this.pending.clear(); }
 }

@@ -444,7 +444,7 @@ export class Perf extends EventEmitter {
       `echo @@version@@; dumpsys package ${pkg} | grep -m 2 -E 'versionCode=|versionName='`, `echo @@gpu@@; cat ${gpuPaths} 2>/dev/null`,
     ].join('; '), 20000));
     const pid = Number((info.pid || '').split(/\s+/)[0]);
-    if (!pid) throw fail(`${pkg} is not running on this device. Open the app first; the Workshop does not start it.`, `${pkg} bu cihazda çalışmıyor. Önce uygulamayı açın; Stüdyo onu kendisi başlatmaz.`);
+    if (!pid) throw fail(`${pkg} is not running on this device. Open the app first; the Workshop does not start it.`, `${pkg} bu cihazda çalışmıyor. Önce uygulamayı açın; Atölye onu kendisi başlatmaz.`);
     const size = /Override size:\s*(\d+x\d+)/.exec(info.size || '')?.[1] || /Physical size:\s*(\d+x\d+)/.exec(info.size || '')?.[1] || null;
     const gpuReadable = /^\s*\d+/.test(info.gpu || '');
     stop();

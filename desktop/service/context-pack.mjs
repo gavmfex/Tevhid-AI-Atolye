@@ -61,7 +61,7 @@ export class ContextPacks {
       const full = this.resolve(root, value);
       const info = full && await stat(full).catch(() => null);
       const item = { id: `${group}:${value}`, group, label: value, path: full || value, tokens: tokens(value) + 8, selected: false, ...extra };
-      if (!full) return { ...item, blocked: say('outside the project and the Workshop', 'proje ve Stüdyo dışında') };
+      if (!full) return { ...item, blocked: say('outside the project and the Workshop', 'proje ve Atölye dışında') };
       if (secretFile(full)) return { ...item, blocked: say('may contain keys or passwords', 'anahtar ya da şifre içerebilir') };
       if (!info?.isFile()) return { ...item, missing: true };
       if (TEXT.test(full) && info.size <= MAX_CONTENT) item.contentTokens = Math.ceil(info.size / 3.2);
@@ -108,7 +108,7 @@ export class ContextPacks {
     const { entity, task, root } = await this.card(id);
     const { items } = await this.candidates(id);
     const chosen = items.filter(item => selection[item.id] && !item.blocked && !item.missing);
-    const blocks = [`# Bağlam paketi: ${entity.title}`, '', 'Stüdyo bu paketi kullanıcının seçtiği parçalardan yapay zeka kullanmadan oluşturdu. Dosya yolları güncel diskteki dosyalardır; paket ile dosyalar çelişirse dosyalara güven.'];
+    const blocks = [`# Bağlam paketi: ${entity.title}`, '', 'Atölye bu paketi kullanıcının seçtiği parçalardan yapay zeka kullanmadan oluşturdu. Dosya yolları güncel diskteki dosyalardır; paket ile dosyalar çelişirse dosyalara güven.'];
     let removed = 0;
     const pointers = [];
     for (const item of chosen) {

@@ -39,7 +39,7 @@ const harness = text => /^\s*(<|# AGENTS\.md|\[Request interrupted|Caveat:)/.tes
 export const APPS = {
   'claude-desktop': 'Claude Desktop', 'claude-cli': 'Claude Code (terminal)', 'claude-vscode': 'Claude Code (VS Code)', 'claude-sdk': 'Claude Code (betik)',
   'codex-app': 'Codex uygulaması', 'codex-cli': 'Codex (terminal)', 'codex-exec': 'Codex (betik)', 'codex-vscode': 'Codex (VS Code)',
-  atolye: 'Stüdyo', other: 'Diğer',
+  atolye: 'Atölye', other: 'Diğer',
 };
 const claudeApp = entrypoint => ({ 'claude-desktop': 'claude-desktop', cli: 'claude-cli', 'claude-vscode': 'claude-vscode', 'sdk-cli': 'claude-sdk', 'sdk-ts': 'claude-sdk', 'sdk-py': 'claude-sdk' })[entrypoint] || 'other';
 const codexApp = originator => originator === 'Codex Desktop' ? 'codex-app' : originator === 'tevhid_atolye' || /^(atolye|mrmak)_chat_/.test(originator || '') ? 'atolye' : originator === 'codex_cli_rs' ? 'codex-cli' : originator === 'codex_exec' ? 'codex-exec' : /vscode/i.test(originator || '') ? 'codex-vscode' : 'other';

@@ -366,7 +366,7 @@ async function captureDirectory(page, source, originalDir) {
   if (!process.env.ATOLYE_MOSQUE_QA) await shot('04-parca');
   // The project's own HTML page and the legacy links both reach the current native content.
   await page.goto(url + '&html=1');
-  await page.frameLocator('iframe.report-frame').getByText('Stüdyo’da Binalar’ı aç').click();
+  await page.frameLocator('iframe.report-frame').getByText('Atölye’de Binalar’ı aç').click();
   await card('&bina=mescit').waitFor();
   await page.goto(url + '&varlik=mescit');
   await library.locator('.bl-stage img').waitFor();

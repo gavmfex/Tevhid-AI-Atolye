@@ -23,7 +23,7 @@ export class Workspace {
   async saveData(id, name, data) {
     if (typeof name !== 'string' || !/^[\w-]+(\.[\w-]+)*\.json$/.test(name)) throw new Error(say('Name the data file like choices.json.', 'Veri dosyasının adı secimler.json gibi olmalı.'));
     const entity = (await this.registry()).entities.find(item => item.id === id);
-    if (!entity) throw new Error(say('Workspace card was not found.', 'Stüdyo kartı bulunamadı.'));
+    if (!entity) throw new Error(say('Workspace card was not found.', 'Atölye kartı bulunamadı.'));
     const root = path.resolve(this.repo, 'workspace'), folder = path.resolve(root, entity.folder || '');
     // Never the registry itself or anything outside the card's own folder.
     if (folder === root || !folder.startsWith(root + path.sep)) throw new Error(say('This card has no folder of its own.', 'Bu kartın kendi klasörü yok.'));
@@ -38,7 +38,7 @@ export class Workspace {
   }
   async read(id, step = 0) {
     const entity = (await this.registry()).entities.find(item => item.id === id);
-    if (!entity) throw new Error(say('Workspace card was not found.', 'Stüdyo kartı bulunamadı.'));
+    if (!entity) throw new Error(say('Workspace card was not found.', 'Atölye kartı bulunamadı.'));
     const result = { ...brief(entity), text: '' };
     const selected = entity.steps?.[step];
     if (!selected) return result;
@@ -69,7 +69,7 @@ export class Workspace {
         await saveJson(this.file, registry); this.changed();
         return result;
       }
-      throw new Error(say('Workspace is being updated by another task. Try the change again.', 'Stüdyo başka bir iş tarafından güncelleniyor. Değişikliği tekrar deneyin.'));
+      throw new Error(say('Workspace is being updated by another task. Try the change again.', 'Atölye başka bir iş tarafından güncelleniyor. Değişikliği tekrar deneyin.'));
     });
     this.writes = operation;
     return operation;
@@ -179,7 +179,7 @@ export class Workspace {
         await saveJson(this.file, registry); this.changed();
         return brief(entity);
       }
-      throw new Error(say('Workspace is being updated by another task. Try the change again.', 'Stüdyo başka bir iş tarafından güncelleniyor. Değişikliği tekrar deneyin.'));
+      throw new Error(say('Workspace is being updated by another task. Try the change again.', 'Atölye başka bir iş tarafından güncelleniyor. Değişikliği tekrar deneyin.'));
     });
     this.writes = operation;
     return operation;

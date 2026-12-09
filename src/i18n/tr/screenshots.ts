@@ -2,8 +2,8 @@
 const tr: Record<string, string> = {
   'Screenshots': 'Ekran görüntüleri',
   'Home, Chats, Ultra Tracking, Mockups, Phone screen and Labels': 'Ana sayfa, Sohbetler, Ultra Takip, Maketler, Telefon Ekranı ve Etiketler',
-  'The screenshots you take in the Workshop, their marked-up copies, images pasted into chats and screen recordings, day by day. Open a day to look through them, send one to a chat or move the ones you no longer need to the Recycle Bin.': 'Stüdyo\'da aldığın ekran görüntüleri, işaretli kopyaları, sohbetlere yapıştırdığın görseller ve ekran kayıtları gün gün burada. Bir güne girip bakabilir, birini sohbete gönderebilir, artık gerekmeyenleri Geri Dönüşüm Kutusu\'na taşıyabilirsin.',
-  'No screenshots yet. Press Ctrl+Shift+S anywhere in the Workshop to capture an area of the screen.': 'Henüz ekran görüntüsü yok. Ekrandan bir alan yakalamak için Stüdyo\'nun herhangi bir yerinde Ctrl+Shift+S\'ye bas.',
+  'The screenshots you take in the Workshop, their marked-up copies, images pasted into chats and screen recordings, day by day. Open a day to look through them, send one to a chat or move the ones you no longer need to the Recycle Bin.': 'Atölye\'de aldığın ekran görüntüleri, işaretli kopyaları, sohbetlere yapıştırdığın görseller ve ekran kayıtları gün gün burada. Bir güne girip bakabilir, birini sohbete gönderebilir, artık gerekmeyenleri Geri Dönüşüm Kutusu\'na taşıyabilirsin.',
+  'No screenshots yet. Press Ctrl+Shift+S anywhere in the Workshop to capture an area of the screen.': 'Henüz ekran görüntüsü yok. Ekrandan bir alan yakalamak için Atölye\'nin herhangi bir yerinde Ctrl+Shift+S\'ye bas.',
   'No files left on this day.': 'Bu günde dosya kalmadı.',
   '{count} files': '{count} dosya',
   '{count} selected': '{count} seçili',
@@ -51,7 +51,7 @@ const tr: Record<string, string> = {
   'Mark up {name}': '{name} görselini işaretle',
   'Done · back to the message': 'Bitti · mesaja dön',
   'Screenshot from anywhere (Ctrl+Alt+S)': 'Her yerden ekran görüntüsü (Ctrl+Alt+S)',
-  'Works while another program is in front. The Workshop asks what should be done and which chat it goes to.': 'Başka bir program öndeyken de çalışır. Stüdyo ne yapılacağını ve hangi sohbete gideceğini sorar.',
+  'Works while another program is in front. The Workshop asks what should be done and which chat it goes to.': 'Başka bir program öndeyken de çalışır. Atölye ne yapılacağını ve hangi sohbete gideceğini sorar.',
   'Another program is using Ctrl+Alt+S. Close it or turn this off.': 'Ctrl+Alt+S\'yi başka bir program kullanıyor. O programı kapat ya da bunu kapat.',
   // Right-click menu on images and models (FileMenu.tsx)
   'Send to a chat…': 'Sohbete gönder…',
@@ -67,7 +67,7 @@ const tr: Record<string, string> = {
   'Send this view to a chat as a picture': 'Bu açıyı görsel olarak bir sohbete gönder',
   // Telefon Ekranı (PhoneScreen.tsx).
   'Phone screen': 'Telefon Ekranı',
-  'Screenshots of the phone connected with a USB cable: take one here, with the shortcut or with the phone button next to the message box of a chat. Each is saved with the other screenshots of the Workshop and can go to a chat.': "USB kabloyla bağlı telefonun ekran görüntüleri: buradan, kısayolla ya da sohbet yazma kutusunun yanındaki telefon düğmesiyle al. Her biri Stüdyo'nun diğer ekran görüntüleriyle birlikte kaydedilir ve bir sohbete gönderilebilir.",
+  'Screenshots of the phone connected with a USB cable: take one here, with the shortcut or with the phone button next to the message box of a chat. Each is saved with the other screenshots of the Workshop and can go to a chat.': "USB kabloyla bağlı telefonun ekran görüntüleri: buradan, kısayolla ya da sohbet yazma kutusunun yanındaki telefon düğmesiyle al. Her biri Atölye'nin diğer ekran görüntüleriyle birlikte kaydedilir ve bir sohbete gönderilebilir.",
   'Looking for the phone…': 'Telefon aranıyor…',
   'adb was not found. Install Android SDK platform-tools.': 'adb bulunamadı. Android SDK platform-tools kurulu olmalı.',
   'No phone connected. Plug it in with USB debugging turned on.': 'Bağlı telefon yok. USB hata ayıklama açıkken telefonu tak.',
@@ -87,7 +87,7 @@ const tr: Record<string, string> = {
   'Press the new keys…': 'Yeni tuşlara bas…',
   'The shortcut is off.': 'Kısayol kapalı.',
   'The shortcut works in the Windows desktop app.': 'Kısayol Windows masaüstü uygulamasında çalışır.',
-  'Works while the Workshop is open, also when another program is in front: the picture goes into the chat you last wrote in.': 'Stüdyo açıkken, başka bir program öndeyken de çalışır: görüntü en son yazdığın sohbetin yazma kutusuna düşer.',
+  'Works while the Workshop is open, also when another program is in front: the picture goes into the chat you last wrote in.': 'Atölye açıkken, başka bir program öndeyken de çalışır: görüntü en son yazdığın sohbetin yazma kutusuna düşer.',
   'Another program is using this combination; choose another one.': 'Bu tuş birleşimini başka bir program kullanıyor; başka birini seç.',
 }
 export default tr

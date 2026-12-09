@@ -146,7 +146,7 @@ export class Sessions extends EventEmitter {
   }
 
   async create(options) {
-    if (this.closed) throw new Error(say('The workshop is shutting down', "Stüdyo kapanıyor"));
+    if (this.closed) throw new Error(say('The workshop is shutting down', "Atölye kapanıyor"));
     if (this.active().length >= 80) throw new Error(say('Close a tab before opening another (80 open tab limit). Closed chats remain in History.', "Yenisini açmadan önce bir sekmeyi kapatın (en fazla 80 açık sekme). Kapatılan sohbetler Geçmiş içinde kalır."));
     const agent = String(options.agent || 'codex');
     if (options.effort && !workerEfforts.includes(options.effort)) throw new Error('Reasoning effort must be medium, high, xhigh or max.');
@@ -700,7 +700,7 @@ export class Sessions extends EventEmitter {
   }
   stop(id) { const session = this.get(id); if (session.view === 'gui') return this.gui.interrupt(session); session.process?.kill(); return { stopped: !!session.process }; }
   async resume(id, nativeId) {
-    if (this.closed) throw new Error(say('The workshop is shutting down', "Stüdyo kapanıyor"));
+    if (this.closed) throw new Error(say('The workshop is shutting down', "Atölye kapanıyor"));
     const session = this.get(id);
     if (session.stopping) await session.stopping;
     if (session.process) return publicSession(session);

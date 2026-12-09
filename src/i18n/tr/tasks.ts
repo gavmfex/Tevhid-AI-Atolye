@@ -28,7 +28,7 @@ const dict: Record<string, string> = {
   'No goal written yet.': 'Henüz amaç yazılmadı.',
   'Not assigned': 'Atanmadı',
   'Works in': 'Çalışma yeri',
-  'Workshop': 'Stüdyo',
+  'Workshop': 'Atölye',
   'Reference': 'Referans',
   'Related files': 'İlgili dosyalar',
   'This chat is closed.': 'Bu sohbet kapalı.',

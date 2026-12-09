@@ -1,10 +1,10 @@
 {
-  "_note": "Stüdyo'nun Özellikler ekranı (#/ozellikler) bu dosyayı gösterir. Stüdyo'ya yeni bir ekran, eklenti, bağlantı, hazır kalıp ya da yardımcı program eklendiğinde buraya bir kayıt ekleyin; 'added' alanına ekleme tarihini yazın ki 'Son eklenenler' şeridinde görünsün. 'check' alanı canlı durum içindir: plugin:<ad>, mcp:<ad>, skill:<klasör>, agent:<id>, headroom.",
+  "_note": "Atölye'nin Özellikler ekranı (#/ozellikler) bu dosyayı gösterir. Atölye'ye yeni bir ekran, eklenti, bağlantı, hazır kalıp ya da yardımcı program eklendiğinde buraya bir kayıt ekleyin; 'added' alanına ekleme tarihini yazın ki 'Son eklenenler' şeridinde görünsün. 'check' alanı canlı durum içindir: plugin:<ad>, mcp:<ad>, skill:<klasör>, agent:<id>, headroom.",
   "groups": [
     {
       "id": "bolumler",
       "emoji": "🧭",
-      "title": "Stüdyo'nun bölümleri",
+      "title": "Atölye'nin bölümleri",
       "line": "Menüdeki ekranlar ve ne işe yaradıkları",
       "color": "#f5b54a"
     },
@@ -64,7 +64,7 @@
       "line": "Farklı projelerdeki koordinatörleri, alt ajanlarını ve Beyin'in ekibini tek ekrandan izle",
       "what": "Sohbetler'den eklediğin her sohbet burada durur; iki görünüm var ve seçimin hatırlanır. İşler: sohbetler projelere göre sıralanır; her sohbet bir satırda işinin büyük simgesi ve adı büyük yazılı bir etiket, etiketin içinde ajanı ve durumu (soru bekliyorsa ?, okunmamış sonuçta kırmızı nokta; çalışırken yalnız hafif parıltı), alt ajanları ince iplerle etiketin altında; tıklayınca sohbet yanda açılır. Harita (serbest tuval): her sohbet bir daire; sağ üstte durumu, sağ altta grubunun simgesi, sol altta ajanı, altında alt ajanları, üstünde mesaj balonu; düğümleri taşırsın, yerleri hatırlanır. Bir sohbeti Beyin diye işaretlediysen tuvalde Beyin bir düğümdür; açtığı sohbetlere kısa düz ipler, alt ajanlarına kesik ipler gider. İki görünümde de sağda Beyin ile sohbet açıktır: Sohbetler ekranındaki sohbetin aynısı (tüm geçmiş, mesaj içi görseller, düğmeli sorular \"Senden beklenen\" başlığıyla yazma kutusunun üstünde, yazma kutusu); açılıp kapanır, genişliği kenarındaki çizgiden ayarlanır ve hatırlanır. Bir alt ajana tıklayınca kendi konuşması aynı yerde salt okunur açılır. Üstteki Bitenler düğmesi Beyin'in biten işlerini listeler. Bu ekrandayken sol alttaki Beyin hapı gizlenir.",
       "how": "Sol çubuktan Ultra Takip'e gir, + ile ya da Sohbetler'de sağ tıklayarak sohbet ekle. Başlığın yanından Harita ya da İşler'i seç; araç çubuğundaki Tümü, Çalışıyor, Senden beklenen ve Bitti süzer, büyüteç sohbet, proje ya da grup arar. Beyin ile sohbet düğmesi sağdaki sohbeti açıp kapatır.",
-      "where": "Stüdyo masaüstü uygulaması",
+      "where": "Atölye masaüstü uygulaması",
       "added": "2026-11-07"
     },
     {
@@ -82,9 +82,9 @@
       "emoji": "🏠",
       "title": "Ana sayfa",
       "line": "Her güne burada başla: her ekrana tek adım, yarım işler ve not tahtası",
-      "what": "Stüdyo açıldığında seni karşılar. Bütün ekranlara tek tıkla gidersin, son çalışma gününün özetini görürsün, onaylamadığın sohbetleri tek düğmeyle kapatırsın. Not tahtasına renkli kâğıtlarla kendine not bırakır, notu sohbete ya da Yapılacaklar'a çevirirsin.",
-      "how": "Sol çubuktan Ana ekran'a bas ya da Stüdyo'yu aç. Üstteki kutuya Ctrl+K ile geç; yazdığın bir yere gider, eşleşme yoksa yeni sohbetin yazısı olur. Vakit bilgisi için alttaki şeritten şehrini seç.",
-      "where": "Stüdyo masaüstü uygulaması",
+      "what": "Atölye açıldığında seni karşılar. Bütün ekranlara tek tıkla gidersin, son çalışma gününün özetini görürsün, onaylamadığın sohbetleri tek düğmeyle kapatırsın. Not tahtasına renkli kâğıtlarla kendine not bırakır, notu sohbete ya da Yapılacaklar'a çevirirsin.",
+      "how": "Sol çubuktan Ana ekran'a bas ya da Atölye'yi aç. Üstteki kutuya Ctrl+K ile geç; yazdığın bir yere gider, eşleşme yoksa yeni sohbetin yazısı olur. Vakit bilgisi için alttaki şeritten şehrini seç.",
+      "where": "Atölye masaüstü uygulaması",
       "added": "2026-11-06"
     },
     {
@@ -124,7 +124,7 @@
       "emoji": "🖼️",
       "title": "Sohbette görsel revizesi",
       "line": "Taslağı sakla, görsele yazı yaz, işaretleri taşı ve karşılaştır",
-      "what": "Ajanın paylaştığı görselde ok, daire, alan, numaralı not ve doğrudan görsel üzerine yazı ekleyebilirsin. Seç ve taşı ile işaretlerin yerini değiştirir, seçileni siler veya geri alırsın. Yakınlaştırma küçük ayrıntıları işaretlemeyi kolaylaştırır. Önce / sonra ile kaynak ve işaretli görseli karşılaştırabilir, bilgisayardan başka bir önceki görsel seçebilirsin. İşaretler ve notlar otomatik taslak olarak saklanır; pencereyi veya Stüdyo uygulamasını kapatıp açınca düzenlenebilir biçimde geri gelir. Mesajdaki işaretli kopyayı da yeniden düzenleyebilirsin. Revizeyi mesaja ekle görseli ve notları yazı alanına koyar; sen gönderene kadar ajana gitmez. Kaynak dosya korunur.",
+      "what": "Ajanın paylaştığı görselde ok, daire, alan, numaralı not ve doğrudan görsel üzerine yazı ekleyebilirsin. Seç ve taşı ile işaretlerin yerini değiştirir, seçileni siler veya geri alırsın. Yakınlaştırma küçük ayrıntıları işaretlemeyi kolaylaştırır. Önce / sonra ile kaynak ve işaretli görseli karşılaştırabilir, bilgisayardan başka bir önceki görsel seçebilirsin. İşaretler ve notlar otomatik taslak olarak saklanır; pencereyi veya Atölye uygulamasını kapatıp açınca düzenlenebilir biçimde geri gelir. Mesajdaki işaretli kopyayı da yeniden düzenleyebilirsin. Revizeyi mesaja ekle görseli ve notları yazı alanına koyar; sen gönderene kadar ajana gitmez. Kaynak dosya korunur.",
       "how": "Görselde Düzenle ve işaretle düğmesine bas. Yazı için Görsele yazı, yer değiştirmek için Seç ve taşı kullan. Önce / sonra ile karşılaştır; bitince Revizeyi mesaja ekle ve sohbetten gönder.",
       "where": "Sohbetler → Görsel → Düzenle ve işaretle",
       "added": "2026-11-02"
@@ -135,7 +135,7 @@
       "emoji": "🎨",
       "title": "Terminal teması ve LED renkleri",
       "line": "Terminal görünümü; turuncu, yeşil, kırmızı, turkuaz, mavi ve mor LED",
-      "what": "Stüdyo koyu zemin, tek aralıklı yazı, ince çizgiler ve keskin köşelerle terminal görünümü alır. Başlıklar, seçim çizgileri ve düğmeler seçilen LED rengini kullanır. Turuncu, yeşil, kırmızı, turkuaz, mavi ve mor seçenekleri vardır. Renk seçimi kaydedilir; tema değiştirip geri gelince ve yeniden açınca korunur. Görseller, büyütme, indirme, dosya bağlantıları, Plan Ağı, varlık ve rapor yönlendirmeleri mevcut sohbet içinde çalışır. Ajan imzaları ve izin düğmeleri kullanılmaya devam eder. Hafif modda parlamalar kapanır.",
+      "what": "Atölye koyu zemin, tek aralıklı yazı, ince çizgiler ve keskin köşelerle terminal görünümü alır. Başlıklar, seçim çizgileri ve düğmeler seçilen LED rengini kullanır. Turuncu, yeşil, kırmızı, turkuaz, mavi ve mor seçenekleri vardır. Renk seçimi kaydedilir; tema değiştirip geri gelince ve yeniden açınca korunur. Görseller, büyütme, indirme, dosya bağlantıları, Plan Ağı, varlık ve rapor yönlendirmeleri mevcut sohbet içinde çalışır. Ajan imzaları ve izin düğmeleri kullanılmaya devam eder. Hafif modda parlamalar kapanır.",
       "how": "Ayarlar → Genel → Görünüm bölümünde Terminal temasını seç; altında açılan LED rengi bölümünden rengini belirle. Seçim anında uygulanır ve kaydedilir.",
       "where": "Ayarlar → Genel → Görünüm → Terminal → LED rengi",
       "added": "2026-10-29"
@@ -146,7 +146,7 @@
       "emoji": "🎨",
       "title": "Sohbet imzaları",
       "line": "Claude, Codex ve Kimi için isteğe bağlı küçük görsel izler",
-      "what": "Claude sıcak bakır ve yuvarlak işaretler, Codex serin mavi ve düz çizgiler, Kimi mor detaylar kullanır. Küçük imza şeridi, yanıt kartı kenarı ve mesaj kutusu çerçevesi yalnız o sohbette değişir. Stüdyo teması aynı kalır. Yan yana sohbetlerde her biri kendi imzasını taşır; terminal sohbetlerinde de görünür. Her ayar bağımsızdır ve başlangıçta kapalıdır. Kaydetme yanıtı geldiğinde ayar hemen uygulanır. Kabul edilmeyen ayar için Kaydedildi gösterilmez.",
+      "what": "Claude sıcak bakır ve yuvarlak işaretler, Codex serin mavi ve düz çizgiler, Kimi mor detaylar kullanır. Küçük imza şeridi, yanıt kartı kenarı ve mesaj kutusu çerçevesi yalnız o sohbette değişir. Atölye teması aynı kalır. Yan yana sohbetlerde her biri kendi imzasını taşır; terminal sohbetlerinde de görünür. Her ayar bağımsızdır ve başlangıçta kapalıdır. Kaydetme yanıtı geldiğinde ayar hemen uygulanır. Kabul edilmeyen ayar için Kaydedildi gösterilmez.",
       "how": "Ayarlar → Sohbetler → Sohbet imzaları bölümünden istediğin yapay zekânın anahtarını aç. Kapatınca standart sohbet görünümü geri gelir.",
       "where": "Ayarlar → Sohbetler → Sohbet imzaları",
       "added": "2026-10-28"
@@ -155,7 +155,7 @@
       "id": "okunakli-temalar",
       "group": "bolumler",
       "emoji": "🎨",
-      "title": "Stüdyo temaları",
+      "title": "Atölye temaları",
       "line": "Açık gri temalar, koyu ve daha belirgin yazılar",
       "what": "Kor ve Nar aynı açık gri yapıyı kullanır; Kor turuncu, Nar kan kırmızısıdır. Kâğıt krem ve bakır, Grafit kömür ve ametist tonlarındadır. Açık temalarda ana ve yardımcı yazılar koyulaştırılır; sohbet metni 15 piksel ve daha belirgin ağırlıktadır. Alıntı, ipucu, durum, seçili sohbet, hata ve dosya değişikliği yazıları gerçek bileşenlerde karşıtlık kontrolünden geçirilmiştir. Mesaj ve arama alanları tek dış çerçeve kullanır. Açık temalarda mevcut neon ikon tasarımı korunur; yalnızca çizgiler kalınlaştırılır ve renkler daha canlıdır. İkon arkasına beyaz zemin veya ek halka konmaz. Ajanların özgün neon parlaması ve durum işaretleri devam eder.",
       "how": "Ayarlar → Genel → Görünüm bölümünde küçük önizlemesine bas. Seçim hemen uygulanır ve kaydedilir. Eski renk dağılımını ayrıca seçmen gerekmez.",
@@ -168,7 +168,7 @@
       "emoji": "🔗",
       "title": "Sohbetten ilgili ekrana git",
       "line": "Yapılan işi tek tıkla yerinde incele",
-      "what": "Ajan, Stüdyo içinde incelemeni istediği işin bağlantısını yanıtında verir. Plan ağında ilgili bölüm veya kart, varlıklar içinde ilgili sayfa, raporda ilgili sekme açılır. Maketler, prototipler ve diğer ekranlara da gidilebilir. Bağlantılar görsel ve terminal sohbetlerinde çalışır; ayrı sohbet penceresi açık kalırken hedef Stüdyo penceresinde açılır.",
+      "what": "Ajan, Atölye içinde incelemeni istediği işin bağlantısını yanıtında verir. Plan ağında ilgili bölüm veya kart, varlıklar içinde ilgili sayfa, raporda ilgili sekme açılır. Maketler, prototipler ve diğer ekranlara da gidilebilir. Bağlantılar görsel ve terminal sohbetlerinde çalışır; ayrı sohbet penceresi açık kalırken hedef Atölye penceresinde açılır.",
       "how": "Yanıttaki Plan kartını aç, Avatarları aç veya Raporu aç gibi bağlantıya tıkla. Genel menü yerine mümkün olan en yakın hedef açılır.",
       "where": "Sohbetler ve terminal",
       "added": "2026-10-27"
@@ -200,8 +200,8 @@
       "group": "bolumler",
       "emoji": "💬",
       "title": "Sohbetler",
-      "line": "Stüdyonun merkezi: yapay zekâlarla sohbetler",
-      "what": "Stüdyo açılınca sohbetler gelir. Solda projeler ve altlarında sohbetleri, ortada açık sohbet durur; çalışan, seni bekleyen ve biten sohbetler ışıklarından anlaşılır; listenin üstündeki Çalışan ve Bekleyen düğmeleri yalnız onları gösterir. Yeni sohbet Claude Code'daki gibi form açmadan mesaj kutusuyla başlar: proje, Stüdyo, bir klasör ya da projesiz (kendi klasöründe) seçilir, ajan, izin modu ve model kutunun çevresindedir. Sohbetin içinde Claude Code'un kısayolları çalışır: geri sarma, görünüm seçimi, @ ile dosya, arama. Sohbetin yanında paneller açılır: bir turun değişiklikleri (satıra yorum yazılabilir), adı geçen dosya, arka plan işleri, yan soru, sayfa önizlemesi ve terminal. Sohbet bir mesajdan çatallanabilir, arşivlenebilir, terminalde başlamış Claude Code sohbetlerine burada devam edilebilir; kullanım sınırı dolunca sohbet bekler ve kendiliğinden devam eder. Eski Çalışma ağının kartları kalktı.",
+      "line": "Atölyenin merkezi: yapay zekâlarla sohbetler",
+      "what": "Atölye açılınca sohbetler gelir. Solda projeler ve altlarında sohbetleri, ortada açık sohbet durur; çalışan, seni bekleyen ve biten sohbetler ışıklarından anlaşılır; listenin üstündeki Çalışan ve Bekleyen düğmeleri yalnız onları gösterir. Yeni sohbet Claude Code'daki gibi form açmadan mesaj kutusuyla başlar: proje, Atölye, bir klasör ya da projesiz (kendi klasöründe) seçilir, ajan, izin modu ve model kutunun çevresindedir. Sohbetin içinde Claude Code'un kısayolları çalışır: geri sarma, görünüm seçimi, @ ile dosya, arama. Sohbetin yanında paneller açılır: bir turun değişiklikleri (satıra yorum yazılabilir), adı geçen dosya, arka plan işleri, yan soru, sayfa önizlemesi ve terminal. Sohbet bir mesajdan çatallanabilir, arşivlenebilir, terminalde başlamış Claude Code sohbetlerine burada devam edilebilir; kullanım sınırı dolunca sohbet bekler ve kendiliğinden devam eder. Eski Çalışma ağının kartları kalktı.",
       "how": "Kenar menüden Sohbetler'e gir. Sarı rozet seni bekleyen sohbet sayısıdır. Yeni sohbet için + düğmesine bas ya da Ctrl+Shift+T; yeri kutunun üstündeki düğmeden seç, ilk mesajı yazıp Enter'a bas. Sohbette: Esc durdurur, boş kutuda iki kez Esc geri sarar, Ctrl+O görünümü değiştirir, ↑ eski mesajları getirir, @ dosya önerir, Ctrl+F arar. Turun altındaki +/− sayısı değişiklikleri açar; sohbetteki dosya adına tıklamak dosyayı açar, sağ tık sohbete ekler. Bütün kısayollar için Ctrl+/.",
       "added": "2026-10-19"
     },
@@ -222,7 +222,7 @@
       "emoji": "🔌",
       "title": "Bağlantılar ve kurulum",
       "line": "Kurulumdan sonra herkes kendi hesaplarını buradan bağlar",
-      "what": "Hesaplar (Claude Code, ChatGPT ile Codex, isteğe bağlı GitHub), bu bilgisayar (Git, büyük dosyalar, kayıtlarda görünen ad), oyun (Unity sürümü ve ayarları) ve Unity Hub, Unity ile Blender bağlantıları tek listede. Eksik program için Kur, hesap için Giriş yap düğmesi bir PowerShell penceresi açar; kurulumu ya da girişi kişi orada kendi hesabıyla yapar, Stüdyo şifre görmez. Pencereden dönünce liste kendiliğinden yeniden denetlenir. Kurulumdan sonraki ilk açılışta Stüdyo bu ekranla açılır.",
+      "what": "Hesaplar (Claude Code, ChatGPT ile Codex, isteğe bağlı GitHub), bu bilgisayar (Git, büyük dosyalar, kayıtlarda görünen ad), oyun (Unity sürümü ve ayarları) ve Unity Hub, Unity ile Blender bağlantıları tek listede. Eksik program için Kur, hesap için Giriş yap düğmesi bir PowerShell penceresi açar; kurulumu ya da girişi kişi orada kendi hesabıyla yapar, Atölye şifre görmez. Pencereden dönünce liste kendiliğinden yeniden denetlenir. Kurulumdan sonraki ilk açılışta Atölye bu ekranla açılır.",
       "how": "Kenar menüde Bağlantılar'a gir.",
       "where": "Bu bilgisayar ve oyun klasörü",
       "added": "2026-10-23"
@@ -232,8 +232,8 @@
       "group": "bolumler",
       "emoji": "🔑",
       "title": "Yapay zeka bağlantıları",
-      "line": "Bir hizmetin anahtarını yapıştır, Stüdyo bağlasın",
-      "what": "Bağlantılar ekranının üstündeki \"Yapay zeka hizmetleri\" bölümünde fal.ai ve OpenAI (sesli asistan) hazır durur; MCP adresi olan başka bir yapay zekâ da eklenebilir. Anahtarı yapıştırıp Kaydet'e basınca Stüdyo anahtarı bu bilgisayardaki .env dosyasına yazar, Claude ve Codex için MCP sunucusunu kendisi tanımlar ve bağlantıyı hemen dener. Anahtar ekranda bir daha gösterilmez, ayar dosyalarına yazılmaz. Değiştir ve Kaldır düğmeleri her şeyi geri alır.",
+      "line": "Bir hizmetin anahtarını yapıştır, Atölye bağlasın",
+      "what": "Bağlantılar ekranının üstündeki \"Yapay zeka hizmetleri\" bölümünde fal.ai ve OpenAI (sesli asistan) hazır durur; MCP adresi olan başka bir yapay zekâ da eklenebilir. Anahtarı yapıştırıp Kaydet'e basınca Atölye anahtarı bu bilgisayardaki .env dosyasına yazar, Claude ve Codex için MCP sunucusunu kendisi tanımlar ve bağlantıyı hemen dener. Anahtar ekranda bir daha gösterilmez, ayar dosyalarına yazılmaz. Değiştir ve Kaldır düğmeleri her şeyi geri alır.",
       "how": "Kenar menüde Bağlantılar'a gir, hizmetin yanındaki Bağlan'a bas, anahtarı yapıştır. Anahtarı nereden alacağını form gösterir. Açık sohbetler yeni bağlantıyı yeniden başlayınca görür.",
       "where": "Bağlantılar ekranı",
       "added": "2026-10-26"
@@ -271,7 +271,7 @@
       "emoji": "🖼️",
       "title": "Maketler",
       "line": "Ekran tasarımı taslakları",
-      "what": "Uygulama ve oyun ekranlarının taslakları. Gruplara ve kategorilere ayrılır, her taslak Stüdyo'nun içinde çalışır hâlde açılır.",
+      "what": "Uygulama ve oyun ekranlarının taslakları. Gruplara ve kategorilere ayrılır, her taslak Atölye'nin içinde çalışır hâlde açılır.",
       "how": "Sol çubuktan Maketler'e bas (Ultra Takip ile Etiketler arasında; dar çubukta yalnız maket simgesi, üstüne gelince adı çıkar). Bir projenin kendi maketleri o projenin Varlıklar › Maketler sekmesinde de durur.",
       "where": "Sol çubuk › Maketler"
     },
@@ -327,7 +327,7 @@
       "emoji": "📑",
       "title": "Varlık sayfaları",
       "line": "Avatarlar, isimlikler, rozetler… kendi sayfalarında",
-      "what": "Varlıklar ekranının en üstünde projenin varlık sayfaları durur: Avatarlar, Çerçeveler, İsimlikler, Ünvanlar, Rozetlerim gibi her tür için bir HTML sayfası. Karta tıklayınca sayfa Varlıklar'ın içinde açılır; sayfadaki bir varlığa tıklayınca ayrıntısı çıkar. Sayfalar eklenir, adı, açıklaması, simgesi, türü ve kapak resmi düzenlenir, sürükleyerek sıralanır, kaldırılır (istersen klasörüyle, Stüdyo'nun çöp klasörüne). Liste projenin klasöründeki varliklar.json'da durur; klasörde index.html'i olan yeni bir klasör kendiliğinden bulunur.",
+      "what": "Varlıklar ekranının en üstünde projenin varlık sayfaları durur: Avatarlar, Çerçeveler, İsimlikler, Ünvanlar, Rozetlerim gibi her tür için bir HTML sayfası. Karta tıklayınca sayfa Varlıklar'ın içinde açılır; sayfadaki bir varlığa tıklayınca ayrıntısı çıkar. Sayfalar eklenir, adı, açıklaması, simgesi, türü ve kapak resmi düzenlenir, sürükleyerek sıralanır, kaldırılır (istersen klasörüyle, Atölye'nin çöp klasörüne). Liste projenin klasöründeki varliklar.json'da durur; klasörde index.html'i olan yeni bir klasör kendiliğinden bulunur.",
       "how": "Projenin Varlıklar ekranında \"Sayfa ekle\"ye bas: yeni boş sayfa (içini bir ajan doldurabilir) ya da klasördeki hazır bir HTML. Açık sayfada Düzenle ve Kaldır düğmeleri var.",
       "where": "Varlıklar › Varlık sayfaları",
       "added": "2026-10-27"
@@ -399,7 +399,7 @@
       "group": "bolumler",
       "emoji": "✨",
       "title": "Hazır derleme tarifi",
-      "line": "Derle ve çalıştır için komutu Stüdyo önerir",
+      "line": "Derle ve çalıştır için komutu Atölye önerir",
       "what": "\"Derle ve çalıştır\" tarifinde \"Hazır tarif\" düğmesi projeye uygun komutu doldurur: Unity için kurulu editörle Android derlemesi (gerekli küçük derleme betiğini bir kez ekler), Expo ve React Native için Gradle ile release APK. Tarif kaydedilince derlenir, emülatöre kurulur, açılır ve ekran görüntüsü alınır.",
       "how": "Proje sayfasında \"Derle ve çalıştır\" › \"Tarif ekle\" › \"Hazır tarif\".",
       "where": "Proje sayfası",
@@ -427,8 +427,8 @@
       "group": "bolumler",
       "emoji": "📱",
       "title": "Canlı ekranlar",
-      "line": "Emülatör ve telefon ekranı Stüdyo'da",
-      "what": "Android emülatörünün ya da telefonun ekranı Stüdyo'nun içinde canlı görünür. Stüdyo gizliyken yakalama durur; hafif modda Unity ya da Blender açıkken pencere yakalama saniyede 3 kareye iner."
+      "line": "Emülatör ve telefon ekranı Atölye'de",
+      "what": "Android emülatörünün ya da telefonun ekranı Atölye'nin içinde canlı görünür. Atölye gizliyken yakalama durur; hafif modda Unity ya da Blender açıkken pencere yakalama saniyede 3 kareye iner."
     },
     {
       "id": "sesle-yazma",
@@ -443,8 +443,8 @@
       "group": "bolumler",
       "emoji": "🧰",
       "title": "Özellikler",
-      "line": "Bu ekran: Stüdyo'da neler var, neler kullanılıyor",
-      "what": "Stüdyo'nun ekranlarını, yapay zekâ ajanlarını, eklentileri, program bağlantılarını, hazır kalıpları ve arka plan yardımcılarını tek yerde anlatır. Her birinin şu an çalışıp çalışmadığını lambayla gösterir.",
+      "line": "Bu ekran: Atölye'de neler var, neler kullanılıyor",
+      "what": "Atölye'nin ekranlarını, yapay zekâ ajanlarını, eklentileri, program bağlantılarını, hazır kalıpları ve arka plan yardımcılarını tek yerde anlatır. Her birinin şu an çalışıp çalışmadığını lambayla gösterir.",
       "how": "Yeni kurulan eklenti, bağlantı ya da kalıp buraya kendiliğinden gelir. Türkçe açıklamasını yazdırmak için bir sohbette \"özellikler listesine ekle\" demen yeterli.",
       "added": "2026-10-13"
     },
@@ -472,7 +472,7 @@
       "emoji": "🟠",
       "title": "Claude Code",
       "line": "Anthropic'in kodlama yardımcısı",
-      "what": "Stüdyo'daki ana yapay zekâ yardımcısı. Kod yazar, dosya düzenler, programları kullanır.",
+      "what": "Atölye'deki ana yapay zekâ yardımcısı. Kod yazar, dosya düzenler, programları kullanır.",
       "check": "agent:claude"
     },
     {

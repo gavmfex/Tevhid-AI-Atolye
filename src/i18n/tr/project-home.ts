@@ -92,7 +92,7 @@ const projectHome: Record<string, string> = {
   'Working files': 'Çalışma dosyaları', 'Game files': 'Oyun dosyaları', 'Every picture, model and sound in the project': 'Projedeki bütün görsel, model ve sesler',
   'This project’s screen mockups': 'Bu projenin ekran maketleri', 'Playable trials': 'Oynanabilir denemeler', 'Pictures taken from the game': 'Oyundan alınan kareler',
   'The pictures, models and pages made for {project}.': '{project} için üretilen görseller, modeller ve sayfalar.', 'Add an asset': 'Varlık ekle',
-  '{project} has no assets yet': '{project} için henüz varlık yok', 'Drop a picture or a 3D model. The Workshop makes its page by itself, no HTML needed.': 'Görsel ya da 3D model bırak. Stüdyo sayfasını kendi kurar; HTML yazmana gerek kalmaz.',
+  '{project} has no assets yet': '{project} için henüz varlık yok', 'Drop a picture or a 3D model. The Workshop makes its page by itself, no HTML needed.': 'Görsel ya da 3D model bırak. Atölye sayfasını kendi kurar; HTML yazmana gerek kalmaz.',
   'A webp or png: a picture asset': 'Bir webp ya da png: görsel varlık', 'A glb: a 3D model that turns': 'Bir glb: döndürülebilir 3D model', 'An agent measures it and fills in triangles, size and colours': 'Ajan ölçüp üçgen, boyut ve renkleri doldurur',
   'Search {example}…': '{example} ara…', 'Search the assets': 'Varlıklarda ara', 'In Unity': "Unity'de", 'Older version': 'Eski sürüm', 'Not moved over': 'Aktarılmadı',
   '{count} results': '{count} sonuç', 'No asset matches this.': 'Bununla eşleşen varlık yok.', 'Clear the filters': 'Süzgeçleri temizle', 'Kinds': 'Türler', 'New kind': 'Yeni tür', 'Characters, sounds…': 'Karakterler, sesler…', 'Recently added': 'Son eklenenler',

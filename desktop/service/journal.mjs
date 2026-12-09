@@ -24,7 +24,7 @@ const PROFILE_EVERY = 3; // journal days with observations before the next profi
 const PROFILE_DAYS = 10; // journal days the profile call reads
 const CHECK_MS = 30 * 60000;
 const FIRST_CHECK_MS = 2 * 60000;
-const PROFILE_START = '# Çalışma şeklim\n\nStüdyo bu dosyayı çalışma günlüğünden öğrendiklerine göre önerir; her değişikliği Öğrenilenler panelinde sen onaylarsın. Elle de düzenleyebilirsin.\n';
+const PROFILE_START = '# Çalışma şeklim\n\nAtölye bu dosyayı çalışma günlüğünden öğrendiklerine göre önerir; her değişikliği Öğrenilenler panelinde sen onaylarsın. Elle de düzenleyebilirsin.\n';
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const AGENTS = { claude: 'Claude', codex: 'Codex', kimi: 'Kimi' };
 
@@ -68,7 +68,7 @@ export class Journal extends EventEmitter {
     const projects = (await this.projects().catch(() => [])).filter(item => item?.path).sort((a, b) => b.path.length - a.path.length);
     const where = cwd => {
       const key = path.resolve(String(cwd || this.repo)).toLowerCase();
-      if (key === path.resolve(this.repo).toLowerCase()) return 'Stüdyo';
+      if (key === path.resolve(this.repo).toLowerCase()) return 'Atölye';
       const project = projects.find(item => key === path.resolve(item.path).toLowerCase() || key.startsWith(path.resolve(item.path).toLowerCase() + path.sep));
       return project?.title || path.basename(key);
     };

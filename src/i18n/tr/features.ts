@@ -1,7 +1,7 @@
-// Özellikler (Stüdyo'nun özellikleri ve kullandığı araçlar): src/desktop/Features.tsx
+// Özellikler (Atölye'nin özellikleri ve kullandığı araçlar): src/desktop/Features.tsx
 const tr: Record<string, string> = {
   'Features': 'Özellikler',
-  'What the Workshop has and what it uses: its screens, the AI agents, Claude plugins, program connections, ready-made work recipes and background helpers. The light shows whether each one works right now; something newly installed appears here by itself.': "Stüdyo'da neler var, neler kullanılıyor: ekranlar, yapay zekâ ajanları, Claude eklentileri, program bağlantıları, hazır iş kalıpları ve arka plan yardımcıları. Lamba her birinin şu an çalışıp çalışmadığını gösterir; yeni kurulan bir şey buraya kendiliğinden gelir.",
+  'What the Workshop has and what it uses: its screens, the AI agents, Claude plugins, program connections, ready-made work recipes and background helpers. The light shows whether each one works right now; something newly installed appears here by itself.': "Atölye'de neler var, neler kullanılıyor: ekranlar, yapay zekâ ajanları, Claude eklentileri, program bağlantıları, hazır iş kalıpları ve arka plan yardımcıları. Lamba her birinin şu an çalışıp çalışmadığını gösterir; yeni kurulan bir şey buraya kendiliğinden gelir.",
   '{count} features': '{count} özellik',
   '{count} items': '{count} öğe',
   'Show the list file': 'Liste dosyasını göster',

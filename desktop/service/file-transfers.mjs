@@ -63,7 +63,7 @@ export async function entryPath(value) {
 
 export async function recyclePath(value, repo) {
   const actual = await entryPath(value);
-  if (within(actual, repo)) throw invalid(say('The workshop repository and its parent folders cannot be deleted here.', "Stüdyo deposu ve üst klasörleri burada silinemez."));
+  if (within(actual, repo)) throw invalid(say('The workshop repository and its parent folders cannot be deleted here.', "Atölye deposu ve üst klasörleri burada silinemez."));
   return actual;
 }
 

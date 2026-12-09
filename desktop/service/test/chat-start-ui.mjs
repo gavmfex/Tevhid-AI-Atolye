@@ -40,7 +40,7 @@ try {
   // The place picker lists no project, the Workshop and the projects; the project's chats wait below.
   await page.locator('.cs-place').click();
   const places = page.getByRole('menu', { name: 'Sohbetin çalışacağı yer' });
-  for (const name of [/Projesiz/, /Stüdyo/, /Kale Oyunu/]) await places.getByRole('menuitemradio', { name }).waitFor();
+  for (const name of [/Projesiz/, /Atölye/, /Kale Oyunu/]) await places.getByRole('menuitemradio', { name }).waitFor();
   await shot(page, 'yer-secici');
   await places.getByRole('menuitemradio', { name: /Kale Oyunu/ }).click();
   await page.locator('.cs-recent').getByRole('button', { name: /Ana menü düğmeleri/ }).waitFor();

@@ -20,7 +20,7 @@ const execute = promisify(execFile);
 const exists = file => stat(file).then(() => true, () => false);
 const readJsonFile = file => readFile(file, 'utf8').then(JSON.parse).catch(() => null);
 const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
-const kinds = { unity: 'Unity', godot: 'Godot', expo: 'Expo', 'react-native': 'React Native', node: 'Node', folder: 'Klasör', workshop: 'Stüdyo' };
+const kinds = { unity: 'Unity', godot: 'Godot', expo: 'Expo', 'react-native': 'React Native', node: 'Node', folder: 'Klasör', workshop: 'Atölye' };
 const skipFolders = /^(?:\.|appdata$|application data$|node_modules$|local settings$|start menu$|templates$|searches$|links$|contacts$|favorites$|saved games$|music$|videos$|pictures$|cookies$|recent$|sendto$|nethood$|printhood$)/i;
 
 export async function detectProject(folder) {
@@ -69,7 +69,7 @@ async function overview(folder, info, title = path.basename(folder)) {
   // Only the project's own repository; a parent repository's history would mislead.
   const git = await exists(path.join(folder, '.git')) && await execute('git', ['-C', folder, 'log', '-1', '--date=short', '--format=%cd · %s'], { windowsHide: true, timeout: 5000 }).then(result => result.stdout.trim(), () => '');
   if (git) lines.push(`- **Son commit:** ${git}`);
-  lines.push('', 'Bu özet Stüdyo tarafından oluşturulur; projedeki dosyalar değiştirilmez. Güncellemek için karttaki **Yenile** düğmesini kullanın.');
+  lines.push('', 'Bu özet Atölye tarafından oluşturulur; projedeki dosyalar değiştirilmez. Güncellemek için karttaki **Yenile** düğmesini kullanın.');
 
   if (info.kind === 'unity') {
     const assets = path.join(folder, 'Assets');
@@ -147,7 +147,7 @@ export class Projects {
     })));
     // The Workshop comes first; the folder scan skips it.
     const workshop = await this.workshopInfo();
-    list.unshift({ path: this.repo, name: 'Stüdyo', ...workshop, label: describe(workshop), modified: null, cardId: included.find(entity => samePath(entity.project.path, this.repo))?.id || null });
+    list.unshift({ path: this.repo, name: 'Atölye', ...workshop, label: describe(workshop), modified: null, cardId: included.find(entity => samePath(entity.project.path, this.repo))?.id || null });
     // Included projects stay listed even when they live somewhere the scan does not reach.
     for (const entity of included) if (!list.some(item => item.cardId === entity.id) && !samePath(entity.project.path, this.repo)) list.push({ path: entity.project.path, name: entity.title, kind: entity.project.kind, version: entity.project.version, label: describe(entity.project), modified: null, cardId: entity.id });
     return [list[0], ...list.slice(1).sort((a, b) => String(b.modified).localeCompare(String(a.modified)))];
@@ -164,7 +164,7 @@ export class Projects {
     const base = workshop ? 'atolye' : slugify(path.basename(folder));
     let slug = base; for (let index = 2; entities.some(item => item.id === `proje-${slug}`); index++) slug = `${base}-${index}`;
     const entity = {
-      id: `proje-${slug}`, title: workshop ? 'Stüdyo' : path.basename(folder), description: describe(info), type: 'standalone', category: 'game',
+      id: `proje-${slug}`, title: workshop ? 'Atölye' : path.basename(folder), description: describe(info), type: 'standalone', category: 'game',
       created: localDay(), updated: localDay(), folder: `projeler/${slug}`, steps: [{ name: 'Proje özeti', path: 'ozet.md' }],
       status: 'active', project: { path: folder, kind: info.kind, version: info.version },
     };
@@ -224,12 +224,12 @@ export class Projects {
   async errors(id) { return collectErrors((await this.card(id)).project.path); }
   async brain(id) {
     const entity = await this.card(id);
-    if (this.isWorkshop(entity)) throw new Error(say("The Workshop's own CLAUDE.md and AGENTS.md are not managed by the Project Brain.", 'Stüdyonun kendi CLAUDE.md ve AGENTS.md dosyaları Proje Beyni ile yönetilmez.'));
+    if (this.isWorkshop(entity)) throw new Error(say("The Workshop's own CLAUDE.md and AGENTS.md are not managed by the Project Brain.", 'Atölyenin kendi CLAUDE.md ve AGENTS.md dosyaları Proje Beyni ile yönetilmez.'));
     return new Brain(entity.project.path, { tools: this.brainTools() });
   }
   async createBrain(id) {
     const entity = await this.card(id);
-    if (this.isWorkshop(entity)) throw new Error(say("The Workshop's own CLAUDE.md and AGENTS.md are not managed by the Project Brain.", 'Stüdyonun kendi CLAUDE.md ve AGENTS.md dosyaları Proje Beyni ile yönetilmez.'));
+    if (this.isWorkshop(entity)) throw new Error(say("The Workshop's own CLAUDE.md and AGENTS.md are not managed by the Project Brain.", 'Atölyenin kendi CLAUDE.md ve AGENTS.md dosyaları Proje Beyni ile yönetilmez.'));
     return new Brain(entity.project.path, { tools: this.brainTools() }).create({ name: entity.title, description: entity.description || describe(entity.project) });
   }
   /** After an agent finishes a turn: copy whichever guide it edited onto the other one. */

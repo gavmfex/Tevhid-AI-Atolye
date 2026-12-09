@@ -83,7 +83,7 @@ test('Stop lets the running issue finish and starts nothing new; a restart marks
   const again = await new IssueQueue(options).init();
   assert.equal(again.list().running, false);
   assert.equal(again.list().items[0].state, 'stuck');
-  assert.match(issues.get(a.id).stuck.reason, /Stüdyo kapandı|Workshop closed/);
+  assert.match(issues.get(a.id).stuck.reason, /Atölye kapandı|Workshop closed/);
   again.clear();
   assert.deepEqual(again.list().items, []);
   again.close(); issues.close();

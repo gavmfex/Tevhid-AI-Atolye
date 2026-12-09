@@ -30,7 +30,7 @@ const dict: Record<string, string> = {
 
   // Rapor açılamazsa (ReportBoundary)
   'This report could not be opened.': 'Bu rapor açılamadı.',
-  'Reload to try again, or return to your Workspace. Your project files have not changed.': 'Yeniden denemek için sayfayı yenile ya da Stüdyoya dön. Proje dosyaların değişmedi.',
+  'Reload to try again, or return to your Workspace. Your project files have not changed.': 'Yeniden denemek için sayfayı yenile ya da Atölyeye dön. Proje dosyaların değişmedi.',
   'Reload page': 'Sayfayı yenile',
   'Error details': 'Hata ayrıntıları',
 
@@ -41,12 +41,12 @@ const dict: Record<string, string> = {
   'No matches for “{query}” — archive included': '“{query}” için sonuç yok — arşiv dahil',
   '{count} match for “{query}” — archive included': '“{query}” için {count} sonuç — arşiv dahil',
   '{count} matches for “{query}” — archive included': '“{query}” için {count} sonuç — arşiv dahil',
-  'Could not load the workspace cards. Check that the app service is running, then refresh.': 'Stüdyo kartları yüklenemedi. Uygulama servisinin çalıştığını kontrol edip sayfayı yenileyin.',
+  'Could not load the workspace cards. Check that the app service is running, then refresh.': 'Atölye kartları yüklenemedi. Uygulama servisinin çalıştığını kontrol edip sayfayı yenileyin.',
   'Nothing here yet. New work will appear as cards.': 'Henüz bir şey yok. Yeni işler burada kart olarak görünecek.',
 
   // Üst çubuk ve kart
   'Breadcrumb': 'Konum',
-  'Workspace': 'Stüdyo',
+  'Workspace': 'Atölye',
   'Open report in a new tab': 'Raporu yeni sekmede aç',
   '{count} step': '{count} adım',
   '{count} steps': '{count} adım',

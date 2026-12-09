@@ -27,10 +27,10 @@ test('the Workshop appears under My projects once, and the Project Brain never t
   };
   try {
     const card = (await registry()).find(item => item.id === 'proje-atolye');
-    assert.equal(card.title, 'Stüdyo'); assert.equal(card.project.kind, 'workshop'); assert.equal(card.project.version, '0.5.1'); assert.equal(card.project.path, repo);
-    assert.match(await readFile(path.join(repo, 'workspace', 'projeler', 'atolye', 'ozet.md'), 'utf8'), /Stüdyo 0\.5\.1 projesi[\s\S]*npm run build/);
+    assert.equal(card.title, 'Atölye'); assert.equal(card.project.kind, 'workshop'); assert.equal(card.project.version, '0.5.1'); assert.equal(card.project.path, repo);
+    assert.match(await readFile(path.join(repo, 'workspace', 'projeler', 'atolye', 'ozet.md'), 'utf8'), /Atölye 0\.5\.1 projesi[\s\S]*npm run build/);
     const candidates = (await call('/projects', null, 'GET')).data;
-    assert.equal(candidates[0].path, repo); assert.equal(candidates[0].cardId, 'proje-atolye'); assert.equal(candidates[0].name, 'Stüdyo');
+    assert.equal(candidates[0].path, repo); assert.equal(candidates[0].cardId, 'proje-atolye'); assert.equal(candidates[0].name, 'Atölye');
     assert.equal(candidates.filter(item => item.path === repo).length, 1);
     assert.equal((await call('/projects', { path: repo })).data.id, 'proje-atolye', 'Adding it again returns the same card.');
 

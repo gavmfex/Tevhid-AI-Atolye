@@ -54,7 +54,7 @@ const tr: Record<string, string> = {
   'Move to project…': 'Projeye taşı…',
   'Create label: "{name}"': 'Yeni etiket: "{name}"',
   'No assignee': 'Atanmamış',
-  'No project (Workshop)': 'Projesiz (Stüdyo)',
+  'No project (Workshop)': 'Projesiz (Atölye)',
   '{key} was sent. The chat has started.': '{key} gönderildi. Sohbet başladı.',
   '{count} issues were sent, each to a new chat.': '{count} iş gönderildi; her biri yeni bir sohbette.',
   'Issue deleted': 'İş silindi',
@@ -109,7 +109,7 @@ const tr: Record<string, string> = {
   'Choose an AI': 'Bir yapay zekâ seçin',
   'A role or Claude Code / Codex': 'Bir rol ya da Claude Code / Codex',
   'Send again (new chat)': 'Yeniden gönder (yeni sohbet)',
-  'the Workshop': 'Stüdyo',
+  'the Workshop': 'Atölye',
   'Created {date}': 'Oluşturuldu: {date}',
   // İlişkiler: üst iş, bekledikleri
   '{done} of {count} sub-issues done': '{count} alt işin {done} tanesi bitti',

@@ -88,7 +88,7 @@ function openConsole(title, lines) {
     // The Workshop may have started before the tool was installed: read PATH afresh.
     "$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')",
     ...lines,
-    `Write-Host ''; Write-Host '${say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Stüdyo\'da Yeniden denetle\'ye bas.')}' -ForegroundColor Green`,
+    `Write-Host ''; Write-Host '${say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Atölye\'de Yeniden denetle\'ye bas.')}' -ForegroundColor Green`,
   ].join('\n');
   const encoded = Buffer.from(script, 'utf16le').toString('base64');
   const child = spawn('cmd.exe', ['/d', '/s', '/c', `"start "Tevhid AI Atölye" powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -EncodedCommand ${encoded}"`], { windowsHide: true, windowsVerbatimArguments: true, stdio: 'ignore' });
@@ -105,7 +105,7 @@ export function terminalScript(title, lines) {
     `printf '\\033]0;%s\\007' ${shell(title)}`,
     'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"',
     ...lines,
-    `echo; echo ${shell(say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Stüdyo\'da Yeniden denetle\'ye bas.'))}`,
+    `echo; echo ${shell(say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Atölye\'de Yeniden denetle\'ye bas.'))}`,
   ].join('\n') + '\n';
 }
 function openTerminal(title, lines) {

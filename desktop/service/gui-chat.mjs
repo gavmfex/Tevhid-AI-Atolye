@@ -868,7 +868,7 @@ export class GuiChats extends EventEmitter {
     const marked = !!chat.leadMarked && !!this.conductor.marked(session);
     const refusal = () => chat.leadMarked && !this.conductor.marked(session) ? say('This chat is no longer the Beyin chat.', 'Bu sohbet artık Beyin sohbeti değil.')
       : chat.process !== child ? say('This Claude Code run has ended.', 'Bu Claude Code çalışması bitti.')
-      : !chat.working ? say('The Workshop tools work only during your turn.', 'Stüdyo araçları yalnızca senin turunda çalışır.') : null;
+      : !chat.working ? say('The Workshop tools work only during your turn.', 'Atölye araçları yalnızca senin turunda çalışır.') : null;
     const answer = await conductorMessage(event.request.message, { refusal, tools: toolsFor(marked), run: (name, args) => this.conductor.run(session, name, args) }).catch(error => ({ jsonrpc: '2.0', id: event.request.message?.id, error: { code: -32603, message: error.message } }));
     respond({ subtype: 'success', request_id: event.request_id, response: { mcp_response: answer || {} } });
   }

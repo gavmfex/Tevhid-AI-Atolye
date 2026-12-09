@@ -81,7 +81,7 @@ export async function gitInit(folder, kind) {
   await run(folder, ['init', '-b', 'main']);
   await run(folder, ['add', '-A'], { timeout: 10 * 60000 });
   const staged = (await run(folder, ['diff', '--cached', '--name-only', '-z'])).split('\0').filter(Boolean).length;
-  try { await run(folder, ['commit', '-q', '-m', 'İlk sürüm (Stüdyo ile başlatıldı)'], { timeout: 10 * 60000 }); }
+  try { await run(folder, ['commit', '-q', '-m', 'İlk sürüm (Atölye ile başlatıldı)'], { timeout: 10 * 60000 }); }
   catch (error) {
     // Without a Git name and e-mail the commit cannot be made; the repository stays ready for it.
     if (/user\.(name|email)|identity/i.test(error.message)) throw new Error(say('Git does not know your name yet. Run: git config --global user.name "Name" and git config --global user.email "e-mail", then commit.', 'Git henüz adınızı bilmiyor. Şunları çalıştırın: git config --global user.name "Ad" ve git config --global user.email "e-posta", sonra commit edin.'));

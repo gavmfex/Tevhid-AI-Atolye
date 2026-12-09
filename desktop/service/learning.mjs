@@ -227,7 +227,7 @@ export class Learning extends EventEmitter {
   async roots() {
     const repoKey = path.resolve(this.repo).toLowerCase();
     const list = (await this.projects()).filter(item => item?.path && path.resolve(item.path).toLowerCase() !== repoKey);
-    return [{ id: 'workshop', title: say('Workshop', 'Stüdyo'), path: this.repo, workshop: true }, ...list.map(item => ({ id: String(item.id), title: String(item.title || path.basename(item.path)), path: item.path, workshop: false }))];
+    return [{ id: 'workshop', title: say('Workshop', 'Atölye'), path: this.repo, workshop: true }, ...list.map(item => ({ id: String(item.id), title: String(item.title || path.basename(item.path)), path: item.path, workshop: false }))];
   }
   async root(id) {
     const root = (await this.roots()).find(item => item.id === id);

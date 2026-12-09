@@ -10,7 +10,7 @@ import { say } from './util.mjs';
 
 export const UNITY_SCRIPT = 'Assets/Editor/AtolyeDerleme.cs';
 const UNITY_OUTPUT = 'Builds/atolye.apk';
-const UNITY_SOURCE = `// Tevhid AI Atölye: "Derle ve çalıştır" için Android derlemesi. Stüdyo bu dosyayı bir kez ekler,
+const UNITY_SOURCE = `// Tevhid AI Atölye: "Derle ve çalıştır" için Android derlemesi. Atölye bu dosyayı bir kez ekler,
 // sonra dokunmaz; istediğin gibi değiştirebilirsin. Build Settings'te açık sahneleri derler.
 using System.IO;
 using System.Linq;
@@ -23,11 +23,11 @@ public static class AtolyeDerleme
     public static void Android()
     {
         var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
-        if (scenes.Length == 0) { Debug.LogError("Stüdyo derlemesi: Build Settings'te açık sahne yok."); EditorApplication.Exit(1); return; }
+        if (scenes.Length == 0) { Debug.LogError("Atölye derlemesi: Build Settings'te açık sahne yok."); EditorApplication.Exit(1); return; }
         Directory.CreateDirectory("Builds");
         EditorUserBuildSettings.buildAppBundle = false;
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = "${UNITY_OUTPUT}", target = BuildTarget.Android, options = BuildOptions.None });
-        if (report.summary.result != BuildResult.Succeeded) { Debug.LogError($"Stüdyo derlemesi başarısız: {report.summary.result}, {report.summary.totalErrors} hata."); EditorApplication.Exit(1); }
+        if (report.summary.result != BuildResult.Succeeded) { Debug.LogError($"Atölye derlemesi başarısız: {report.summary.result}, {report.summary.totalErrors} hata."); EditorApplication.Exit(1); }
     }
 }
 `;

@@ -1,6 +1,6 @@
 # Oyun planları (Plan Ağı)
 
-Her oyunun planı burada durur. Stüdyoda sol çubuktaki **Plan Ağı** ekranı bu
+Her oyunun planı burada durur. Atölyede sol çubuktaki **Plan Ağı** ekranı bu
 klasörü üç sekmede gösterir: **Fikir** (oyunun fikri, konsept çizimlerinin Miro gibi
 dizildiği pano, oyunda neler olacağı ve kurallar), **Yol** (oyunun durak durak yolu) ve
 **Notlar** (yol boyunca düşülen notlar ve kararlar). Binalar, karakterler, avatarlar
@@ -8,7 +8,7 @@ ve ekranlar için detay sayfaları, stil dili, promptlar, skiller, seviyeler ve 
 bu sekmelerden açılır. Sayfa değişiklikleri kendisi kaydeder; dosya elle ya da bir
 ajanla değişince ekran yeniden yüklenir.
 
-Planlar kişiseldir ve Git'e girmez. Bu dosyayı Stüdyo yazar
+Planlar kişiseldir ve Git'e girmez. Bu dosyayı Atölye yazar
 (`desktop/service/plan-format.md`); silinirse ya da biçim değişirse yeniden yazılır.
 
 ## Düzen

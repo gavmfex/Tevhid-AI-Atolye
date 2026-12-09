@@ -178,7 +178,7 @@ fn repo_path(app: &tauri::AppHandle) -> Result<PathBuf, Box<dyn std::error::Erro
             }
         }
         selected = rfd::FileDialog::new().set_title(format!("{DISPLAY_NAME} çalışma klasörünü seçin")).pick_folder();
-        if selected.is_none() { return Err("Stüdyo klasörü seçilmedi".into()); }
+        if selected.is_none() { return Err("Atölye klasörü seçilmedi".into()); }
         if !selected.as_ref().unwrap().join("workspace/workspace.json").is_file() {
             rfd::MessageDialog::new().set_title(format!("{DISPLAY_NAME} çalışma klasörünü seçin")).set_description("İçinde workspace/workspace.json bulunan depo klasörünü seçin.").show();
         }

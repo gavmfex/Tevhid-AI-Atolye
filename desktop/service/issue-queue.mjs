@@ -101,7 +101,7 @@ export class IssueQueue extends EventEmitter {
     const saved = await readJson(this.file, null);
     if (saved && Array.isArray(saved.items)) this.data = { ...this.data, ...saved };
     // The Workshop closed while an issue was running: its chat is gone, so it is stuck and the queue waits.
-    for (const item of this.data.items) if (['working', 'checking'].includes(item.state)) this.mark(item, 'stuck', say('The Workshop closed while this was running.', 'Bu iş çalışırken Stüdyo kapandı.'));
+    for (const item of this.data.items) if (['working', 'checking'].includes(item.state)) this.mark(item, 'stuck', say('The Workshop closed while this was running.', 'Bu iş çalışırken Atölye kapandı.'));
     if (this.data.running) { this.data.running = false; this.data.endedAt = this.now().toISOString(); }
     await this.save();
     return this;

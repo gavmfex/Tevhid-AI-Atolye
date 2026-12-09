@@ -548,7 +548,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const projectNet = async (projectId, folder) => {
     // Without a readable project list (no workspace.json yet) every chat stands in the Workshop's net.
     const project = projectId ? (await projectList().catch(() => [])).find(item => item.id === projectId) : null;
-    return networks.forProject(project?.id || null, { title: project?.title || say('Workshop', 'Stüdyo'), cwd: project?.path || folder || repo });
+    return networks.forProject(project?.id || null, { title: project?.title || say('Workshop', 'Atölye'), cwd: project?.path || folder || repo });
   };
   const netOfFolder = async folder => projectNet(await projectFor(folder || repo).catch(() => ''), folder);
   // Every chat joins its project's net with its first message (a chat started inside the net already
@@ -572,7 +572,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   if (await projectList().then(() => true, () => false)) {
     await networks.migrate({
       chatsOf: netId => [...sessions.items.values()].filter(item => item.netId === netId).map(item => item.id),
-      project: async projectId => { const project = projectId ? (await projectList().catch(() => [])).find(item => item.id === projectId) : null; return { title: project?.title || say('Workshop', 'Stüdyo'), cwd: project?.path || repo }; },
+      project: async projectId => { const project = projectId ? (await projectList().catch(() => [])).find(item => item.id === projectId) : null; return { title: project?.title || say('Workshop', 'Atölye'), cwd: project?.path || repo }; },
       place: async (ids, netId, hidden) => { for (const id of ids) { const session = sessions.items.get(id); if (!session) continue; session.netId = netId; session.netHidden = hidden || !!session.netHidden; sessions.changed(session); } },
     });
     for (const session of sessions.items.values()) {
@@ -688,7 +688,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         case 'work_journal': return journal.read(args.date);
         case 'update_workspace': return workspace.update(args.entityId, args);
         case 'show_workspace': {
-          if (args.entityId && !(await registry()).entities.some(item => item.id === args.entityId)) throw new Error(say('Workspace report does not exist', "Stüdyo raporu bulunamadı"));
+          if (args.entityId && !(await registry()).entities.some(item => item.id === args.entityId)) throw new Error(say('Workspace report does not exist', "Atölye raporu bulunamadı"));
           workspaceRoute = args.entityId ? `#/${encodeURIComponent(args.entityId)}${Number.isInteger(args.step) ? '/' + args.step : ''}` : null;
           settings.workspaceRoute = workspaceRoute; scheduleSettings();
           show('workspace', { route: workspaceRoute }); return { shown: true, route: workspaceRoute };
@@ -852,7 +852,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
       if (!session.nativeId || !session.hasConversation) throw new Error(say('This chat has nothing to hand over yet.', 'Bu sohbette henüz devredilecek bir konuşma yok.'));
       const info = await radar.inspect({ agent: session.agent, nativeId: session.nativeId, cwd: session.cwd });
       if (!info) throw new Error(say('The conversation file of this chat was not found.', 'Bu sohbetin konuşma dosyası bulunamadı.'));
-      return { info: { ...info, title: session.name, appName: 'Stüdyo' }, session };
+      return { info: { ...info, title: session.name, appName: 'Atölye' }, session };
     }
     const [agent, nativeId] = String(source?.key || '').split(':');
     const info = await radar.inspect({ agent, nativeId, cwd: typeof source?.cwd === 'string' ? source.cwd : null });
@@ -878,7 +878,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     const project = info.projectId ? (await projectList()).find(item => item.id === info.projectId) : null;
     const file = await freePath(notePath({ projectRoot: project?.path || null, repo, title: info.title }));
     if (data.mode === 'ai') {
-      if (!session || target.copy) throw new Error(say('Only a Workshop chat can write its own note. Use the quick note here.', 'Notu yalnızca bir Stüdyo sohbeti kendisi yazabilir. Burada hızlı notu kullanın.'));
+      if (!session || target.copy) throw new Error(say('Only a Workshop chat can write its own note. Use the quick note here.', 'Notu yalnızca bir Atölye sohbeti kendisi yazabilir. Burada hızlı notu kullanın.'));
       if (session.activity === 'working') throw new Error(say('Wait until the chat finishes its turn.', 'Sohbet turunu bitirene kadar bekleyin.'));
       if (pendingHandoffs.has(session.id)) throw new Error(say('This chat is already writing a handoff note.', 'Bu sohbet zaten bir devir notu yazıyor.'));
       pendingHandoffs.set(session.id, { target, info, project, file, send: data.send === true, at: Date.now() });
@@ -917,7 +917,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   function authorize(request) {
     if (request.headers.host !== new URL(origin).host) throw Object.assign(new Error('Unexpected host'), { status: 403 });
     if (request.headers.origin && request.headers.origin !== origin) throw Object.assign(new Error('Unexpected origin'), { status: 403 });
-    if (!equalSecret(request.headers.authorization, `Bearer ${token}`)) throw Object.assign(new Error(say('Open the workshop from its desktop launcher', "Stüdyoyu masaüstü kısayolundan açın")), { status: 401 });
+    if (!equalSecret(request.headers.authorization, `Bearer ${token}`)) throw Object.assign(new Error(say('Open the workshop from its desktop launcher', "Atölyeyi masaüstü kısayolundan açın")), { status: 401 });
   }
   const server = http.createServer(async (request, response) => {
     try {
@@ -940,7 +940,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         const data = await body(request), name = String(data.name || '');
         try {
           if (!toolsFor(session.conductor === true).some(item => item.name === name)) throw new Error(say(`${name} is not one of your tools.`, `${name} senin araçlarından biri değil.`));
-          if (!gui.chats.get(session.id)?.working) throw new Error(say('The Workshop tools work only during your turn.', 'Stüdyo araçları yalnızca senin turunda çalışır.'));
+          if (!gui.chats.get(session.id)?.working) throw new Error(say('The Workshop tools work only during your turn.', 'Atölye araçları yalnızca senin turunda çalışır.'));
           return json(response, 200, { result: await conductorRun(session, name, data.arguments && typeof data.arguments === 'object' ? data.arguments : {}) });
         } catch (error) { return json(response, 400, { error: publicError(error) }); }
       }
@@ -1086,7 +1086,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (method === 'GET' && url.pathname === '/api/networks') {
           // Every project in My projects has its net, and the Workshop one more.
           for (const project of await projectList()) await networks.forProject(project.id, { title: project.title, cwd: project.path });
-          await networks.forProject(null, { title: say('Workshop', 'Stüdyo'), cwd: repo });
+          await networks.forProject(null, { title: say('Workshop', 'Atölye'), cwd: repo });
           return json(response, 200, { networks: networks.list(), pools: networks.listPools() });
         }
         // Pools: chats from any project seen together on one screen. Taking a chat out, or removing the pool, deletes nothing.
@@ -1622,7 +1622,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         // The Chats window asks the Workshop to open a screen (e.g. a chat's work net).
         if (method === 'POST' && url.pathname === '/api/workspace/show') {
           const route = typeof data.route === 'string' ? data.route.slice(0, 500) : '';
-          if (!route.startsWith('#/')) throw new Error(say('Unknown Workshop screen', 'Bilinmeyen Stüdyo ekranı'));
+          if (!route.startsWith('#/')) throw new Error(say('Unknown Workshop screen', 'Bilinmeyen Atölye ekranı'));
           show('workspace', { route }); return json(response, 200, { shown: true, route });
         }
         if (method === 'POST' && url.pathname === '/api/phone-screenshot') return json(response, 200, await phone.take({ serial: typeof data.serial === 'string' ? data.serial.slice(0, 120) : undefined }));
@@ -1656,7 +1656,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           return json(response, 200, { released: true });
         }
         if (method === 'POST' && url.pathname === '/api/live/session') {
-          if (voiceOwner && voiceOwner.clientId !== data.clientId) throw new Error(say(`Voice is already active in the ${voiceOwner.surface} window`, `Ses zaten ${voiceOwner.surface === 'chats' ? 'Sohbetler' : 'Stüdyo'} penceresinde etkin`));
+          if (voiceOwner && voiceOwner.clientId !== data.clientId) throw new Error(say(`Voice is already active in the ${voiceOwner.surface} window`, `Ses zaten ${voiceOwner.surface === 'chats' ? 'Sohbetler' : 'Atölye'} penceresinde etkin`));
           if (typeof data.sdp !== 'string' || !data.sdp.trim() || typeof data.clientId !== 'string') throw new Error(say('A microphone connection is required', "Mikrofon bağlantısı gerekli"));
           const keys = parseEnv(await readFile(path.join(repo, '.env'), 'utf8').catch(() => ''));
           const key = keys.OPENAI_API_KEY || keys.OPENAI_KEY || process.env.OPENAI_API_KEY;

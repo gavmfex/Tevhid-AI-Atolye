@@ -43,9 +43,9 @@ export class Updates {
 
   /** Ends the service; the desktop shell sees it stop and starts the whole Workshop again (src-tauri/src/main.rs). */
   async restart() {
-    if (!this.developerFile || !await readJson(this.developerFile, null)) throw Object.assign(new Error(say('Only a developer\'s Workshop restarts this way.', 'Yalnızca geliştirici Stüdyosu bu yolla yeniden başlar.')), { status: 409 });
+    if (!this.developerFile || !await readJson(this.developerFile, null)) throw Object.assign(new Error(say('Only a developer\'s Workshop restarts this way.', 'Yalnızca geliştirici Atölyesi bu yolla yeniden başlar.')), { status: 409 });
     // The shell treats a service that stops within its first minute as broken and does not start it again.
-    if (this.now() - this.started < 65000) throw Object.assign(new Error(say('The Workshop has just opened; try again in a minute.', 'Stüdyo yeni açıldı; bir dakika sonra tekrar dene.')), { status: 409 });
+    if (this.now() - this.started < 65000) throw Object.assign(new Error(say('The Workshop has just opened; try again in a minute.', 'Atölye yeni açıldı; bir dakika sonra tekrar dene.')), { status: 409 });
     setTimeout(() => this.quit(), 300);
     return { ok: true };
   }
@@ -66,7 +66,7 @@ export class Updates {
       result = { enabled: true, current: own.version, latest, available: !!asset && newer(latest, own.version), tag: release.tag_name, notes: String(release.body || '').slice(0, 500), error: null };
     } catch (error) {
       // No sign-in, no access to the repository or no network: said quietly, asked again later.
-      result = { enabled: true, current: own.version, latest: null, available: false, error: say('GitHub did not answer about updates: sign in to GitHub on Connections, and ask for access to the Workshop repository.', 'GitHub güncellemeler hakkında cevap vermedi: Bağlantılar\'dan GitHub\'a giriş yap ve Stüdyo deposuna erişim iste.') };
+      result = { enabled: true, current: own.version, latest: null, available: false, error: say('GitHub did not answer about updates: sign in to GitHub on Connections, and ask for access to the Workshop repository.', 'GitHub güncellemeler hakkında cevap vermedi: Bağlantılar\'dan GitHub\'a giriş yap ve Atölye deposuna erişim iste.') };
       result.detail = String(error.message || '').slice(0, 200);
     }
     this.last = { at: this.now(), result };

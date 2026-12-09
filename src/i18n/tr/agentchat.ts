@@ -101,7 +101,7 @@ const dict: Record<string, string> = {
   'Describe a task or ask a question': 'Bir görev anlat ya da soru sor',
   'Add files or photos': 'Dosya veya fotoğraf ekle',
   'Capture a screen area': 'Ekrandan alan yakala',
-  'Capture a screen area into this chat · Click moves the Studio aside; Shift-click or Ctrl+Shift+S keeps it visible': 'Ekrandan bir alan seç, bu sohbete eklensin · Tıklarsan Stüdyo kenara çekilir; Shift ile tıklarsan ya da Ctrl+Shift+S ile Stüdyo açık kalır',
+  'Capture a screen area into this chat · Click moves the Studio aside; Shift-click or Ctrl+Shift+S keeps it visible': 'Ekrandan bir alan seç, bu sohbete eklensin · Tıklarsan Atölye kenara çekilir; Shift ile tıklarsan ya da Ctrl+Shift+S ile Atölye açık kalır',
   'Take a screenshot from the phone': 'Telefondan ekran görüntüsü al',
   'Which phone?': 'Hangi telefon?',
   'Codex works in one folder.': 'Codex tek klasörde çalışır.',

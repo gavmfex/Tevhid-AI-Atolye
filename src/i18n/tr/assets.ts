@@ -361,7 +361,7 @@ const dict: Record<string, string> = {
   'Add to the version chain': 'Sürüm zincirine ekle',
   // Blender → Unity (BlenderBridge.tsx)
   'Blender → Unity': 'Blender → Unity',
-  'Export from Blender into one folder; the Workshop measures each model against your limits and copies the ones you choose into the game.': 'Blender\'dan tek bir klasöre dışa aktar; Stüdyo her modeli senin sınırlarınla ölçer ve seçtiklerini oyuna kopyalar.',
+  'Export from Blender into one folder; the Workshop measures each model against your limits and copies the ones you choose into the game.': 'Blender\'dan tek bir klasöre dışa aktar; Atölye her modeli senin sınırlarınla ölçer ve seçtiklerini oyuna kopyalar.',
   'Change the export folder': 'Dışa aktarım klasörünü değiştir',
   'Choose the Blender export folder': 'Blender dışa aktarım klasörünü seç',
   'In Blender, export FBX with Apply Scalings "FBX All" and Apply Transform on: the model then arrives in Unity upright, at its size, with rotation 0 and scale 1.': 'Blender\'da FBX\'i Apply Scalings "FBX All" ve Apply Transform açık olarak dışa aktar: model Unity\'ye dik, kendi boyutunda, dönüşü 0 ve ölçeği 1 olarak gelir.',
@@ -409,7 +409,7 @@ const dict: Record<string, string> = {
   'Choose the page’s HTML file.': 'Sayfanın HTML dosyasını seçin.',
   'Remove “{name}”?': '“{name}” kaldırılsın mı?',
   'The page leaves the Assets screen. Its files stay where they are unless you choose otherwise below.': 'Sayfa Varlıklar ekranından çıkar. Aşağıda seçmezseniz dosyaları yerinde kalır.',
-  'Delete its folder too ({folder}/). It goes to the Workshop’s bin and can be brought back from there.': 'Klasörünü de sil ({folder}/). Stüdyo’nun çöp klasörüne taşınır, oradan geri getirilebilir.',
+  'Delete its folder too ({folder}/). It goes to the Workshop’s bin and can be brought back from there.': 'Klasörünü de sil ({folder}/). Atölye’nin çöp klasörüne taşınır, oradan geri getirilebilir.',
   'Remove and delete folder': 'Kaldır ve klasörü sil',
 }
 export default dict

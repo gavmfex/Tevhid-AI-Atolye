@@ -63,7 +63,7 @@ try {
   await folder(other, 'Boş grup').getByRole('button', { name: 'Boş grup grubunu düzenle', exact: true }).click();
   await editor.locator('input[required]').fill('Sesler');
   await editor.getByRole('button', { name: 'Değişiklikleri kaydet', exact: true }).click();
-  await other.getByText('Sohbet grupları kaydedilemedi. Bağlantı düzelene kadar Stüdyo’yu açık tut.', { exact: true }).waitFor();
+  await other.getByText('Sohbet grupları kaydedilemedi. Bağlantı düzelene kadar Atölye’yi açık tut.', { exact: true }).waitFor();
   await expect.poll(async () => (await disk()).folders.some(item => item.title === 'Sesler'), { timeout: 10000 }).toBe(true);
   await folder(page, 'Sesler').waitFor();
 

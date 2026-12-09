@@ -64,7 +64,7 @@ export class Assets {
     const input = clean(value, 1000);
     if (!input) throw fail('Give the file path.', 'Dosya yolunu verin.');
     const full = path.resolve(root, input);
-    if (!within(path.resolve(root), full) && !within(path.resolve(this.repo), full)) throw fail('Choose a file inside the project or the Workshop.', 'Proje ya da Stüdyo içinde bir dosya seçin.');
+    if (!within(path.resolve(root), full) && !within(path.resolve(this.repo), full)) throw fail('Choose a file inside the project or the Workshop.', 'Proje ya da Atölye içinde bir dosya seçin.');
     const info = await stat(full).catch(() => null);
     if (!info?.isFile()) throw fail(`File not found: ${input}`, `Dosya bulunamadı: ${input}`, 404);
     return { full, stored: within(path.resolve(root), full) ? path.relative(root, full).replaceAll('\\', '/') : full, info };

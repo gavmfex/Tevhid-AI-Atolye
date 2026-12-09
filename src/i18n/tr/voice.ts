@@ -65,7 +65,7 @@ const dict: Record<string, string> = {
   'Enable speaker audio': 'Hoparlör sesini aç',
   'Voice is active in {window}. Use that window to stop it.': 'Ses şu anda {window} penceresinde açık. Durdurmak için o pencereyi kullanın.',
   'Chats': 'Sohbetler',
-  'Workspace': 'Stüdyo',
+  'Workspace': 'Atölye',
   'Or type here…': 'Ya da buraya yazın…',
   'Stop voice conversation': 'Sesli sohbeti durdur',
   'Stop voice': 'Sesi durdur',

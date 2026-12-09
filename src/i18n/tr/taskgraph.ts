@@ -61,7 +61,7 @@ const dict: Record<string, string> = {
   'No files yet. Related files of the task and pictures, sounds and models the parts make appear here.': 'Henüz dosya yok. Görevin ilgili dosyaları ve parçaların ürettiği görsel, ses ve modeller burada görünür.',
   'Start a chat for this task with a role; it becomes a part of this graph.': 'Bu görev için bir rolle sohbet başlatın; grafikte bir parça olur.',
   'Parts changed after this build started. Build again to try them in the game.': 'Bu derleme başladıktan sonra parçalar değişti. Oyunda denemek için yeniden derleyin.',
-  'This task works in the Workshop, not in a project, so it has no build.': 'Bu görev bir projede değil, Stüdyo\'da çalışıyor; bu yüzden derlemesi yok.',
+  'This task works in the Workshop, not in a project, so it has no build.': 'Bu görev bir projede değil, Atölye\'de çalışıyor; bu yüzden derlemesi yok.',
   'Build now': 'Derle',
   'Rebuild': 'Yeniden derle',
   'Open the build panel': 'Derleme panelini aç',

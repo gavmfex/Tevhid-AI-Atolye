@@ -34,7 +34,7 @@ test('every project has one net: its chats join it, branch on request, close to 
   try {
     // Each project in My projects has its net, and the Workshop one more.
     const listed = (await call('/networks')).body.networks;
-    assert.deepEqual(listed.map(item => [item.kind, item.projectId, item.title]).sort(), [['project', null, 'Stüdyo'], ['project', 'proje-oyun', 'Oyun']].sort());
+    assert.deepEqual(listed.map(item => [item.kind, item.projectId, item.title]).sort(), [['project', null, 'Atölye'], ['project', 'proje-oyun', 'Oyun']].sort());
     const net = listed.find(item => item.projectId === 'proje-oyun');
     assert.equal(net.cwd, game);
 

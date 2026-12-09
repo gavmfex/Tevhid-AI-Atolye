@@ -2,7 +2,7 @@
   "name": "tevhid-oyun-atolyesi",
   "private": true,
   "license": "MIT",
-  "version": "0.5.13",
+  "version": "0.5.14",
   "type": "module",
   "scripts": {
     "predev": "node scripts/ensure-workspace-link.mjs",

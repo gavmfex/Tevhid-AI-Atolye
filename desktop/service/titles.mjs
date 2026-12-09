@@ -55,7 +55,7 @@ export function taskTitle(value) {
   // Turkish lower-casing maps İ to i, so "YENİ SOHBET" is recognised as generic too.
   if (!title || !/[a-zçğıöşü]/i.test(title) || generic(title) || generic(title.toLocaleLowerCase('tr'))) {
     throw new Error(say('Choose a descriptive task title before opening the chat, such as "Platformer Combat" or "Workspace Files". Generic titles like "Conversation 1" are not allowed for coordinator-created chats.',
-      'Sohbeti açmadan önce açıklayıcı bir görev başlığı seçin; örneğin "Platform Oyunu Dövüş" veya "Stüdyo Dosyaları". "Sohbet 1" gibi genel başlıklara koordinatörün açtığı sohbetlerde izin verilmez.'));
+      'Sohbeti açmadan önce açıklayıcı bir görev başlığı seçin; örneğin "Platform Oyunu Dövüş" veya "Atölye Dosyaları". "Sohbet 1" gibi genel başlıklara koordinatörün açtığı sohbetlerde izin verilmez.'));
   }
   return title;
 }

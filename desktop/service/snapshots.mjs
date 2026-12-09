@@ -38,7 +38,7 @@ const MAX_DIFF_BYTES = 300 * 1024;
 const MAX_PREVIEW_BYTES = 20 * 1024 * 1024;
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
 export const isImage = file => IMAGE_TYPES[path.extname(file).slice(1).toLowerCase()] || null;
-const notInProject = () => failure(say('This chat is not in a Workshop project.', 'Bu sohbet bir Stüdyo projesinde değil.'));
+const notInProject = () => failure(say('This chat is not in a Workshop project.', 'Bu sohbet bir Atölye projesinde değil.'));
 const pickPaths = paths => [...new Set(Array.isArray(paths) ? paths.filter(file => typeof file === 'string') : [])];
 
 /** Per file: the state before the first of these turns touched it and after the last one. */
@@ -364,7 +364,7 @@ export class Snapshots extends EventEmitter {
 
   async entry(session, entryId) {
     const { project, store } = await this.storeFor(session);
-    if (!store) throw failure(say('This chat is not in a Workshop project.', 'Bu sohbet bir Stüdyo projesinde değil.'));
+    if (!store) throw failure(say('This chat is not in a Workshop project.', 'Bu sohbet bir Atölye projesinde değil.'));
     await store.init();
     const entry = store.data.entries.find(item => item.id === entryId && item.sessionId === session.id);
     if (!entry) throw failure(say('That checkpoint is no longer kept.', 'Bu kontrol noktası artık saklanmıyor.'), 404);

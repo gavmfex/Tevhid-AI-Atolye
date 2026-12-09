@@ -64,7 +64,7 @@ export class Networks extends EventEmitter {
       return found;
     }
     const now = new Date().toISOString();
-    const item = { id: randomUUID().slice(0, 8), kind: 'project', projectId, title: line(title, 80) || (projectId ? projectId : say('Workshop', 'Stüdyo')), goal: '', images: [], cwd: cwd || null, createdAt: now, updatedAt: now, closedAt: null };
+    const item = { id: randomUUID().slice(0, 8), kind: 'project', projectId, title: line(title, 80) || (projectId ? projectId : say('Workshop', 'Atölye')), goal: '', images: [], cwd: cwd || null, createdAt: now, updatedAt: now, closedAt: null };
     this.items.push(item);
     await this.save();
     return item;

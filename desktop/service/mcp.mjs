@@ -202,7 +202,7 @@ export class McpInventory {
     return { name: entry.data.name, target, restartChats: true };
   }
   async check(id) {
-    if (this.closed) throw new Error(say('The workshop is closing.', "Stüdyo kapanıyor."));
+    if (this.closed) throw new Error(say('The workshop is closing.', "Atölye kapanıyor."));
     if (this.pending.has(id)) return this.pending.get(id).promise;
     if (this.pending.size >= 2) throw new Error(say('Two connection checks are running. Wait for one to finish.', "İki bağlantı denetimi sürüyor. Birinin bitmesini bekleyin."));
     const entry = (await this.scan()).raw.get(id);

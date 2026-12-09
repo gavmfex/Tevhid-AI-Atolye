@@ -18,7 +18,7 @@ const tr: Record<string, string> = {
   'Extra labels off': 'Ek etiketler kapalı',
   'Only the status and mark icons stay in the title.': 'Başlıkta yalnız durum ve işaret ikonları kalır.',
   'Every extra label in its own coloured box. Status icons stay beside the name.': 'Her etiket ayrı renkli kutuda; durum ikonları sohbet adının yanında.',
-  'The label setting was not saved. Reopen the Workshop to load the update.': 'Etiket ayarı kaydedilmedi. Güncellemenin yüklenmesi için Stüdyo’yu yeniden aç.',
+  'The label setting was not saved. Reopen the Workshop to load the update.': 'Etiket ayarı kaydedilmedi. Güncellemenin yüklenmesi için Atölye’yi yeniden aç.',
   'Groups shown in the chat list': 'Listede gösterilecek gruplar',
   'Extra labels are hidden in the list. Choose Second line or Label boxes to select which groups appear.': 'Listede ek etiketler kapalı. Grup seçmek için Alt satır veya Etiket kutuları görünümünü seç.',
   'New label icon and colour': 'Yeni etiketin simgesi ve rengi',

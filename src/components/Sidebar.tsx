@@ -62,7 +62,7 @@ export default function Sidebar({
         <BrandLogo size={54} />
         <div className="brand-text">
           <BrandText height={18} />
-          <span className="brand-sub">Oyun Geliştirme Stüdyosu</span>
+          <span className="brand-sub">Oyun Geliştirme Atölyesi</span>
         </div>
         <button
           className="sidebar-collapse"

@@ -90,7 +90,7 @@ export class AssetPages {
     const kept = await readJsonStrict(path.join(folder, LIST_FILE), null);
     await saveJson(path.join(folder, LIST_FILE), {
       ...(kept && typeof kept === 'object' && !Array.isArray(kept) ? kept : {}),
-      note: say('Asset pages of this project, shown on the Workshop Assets screen. Edit them there.', 'Bu projenin varlık sayfaları; Stüdyo\'nun Varlıklar ekranında görünür. Oradan düzenleyin.'),
+      note: say('Asset pages of this project, shown on the Workshop Assets screen. Edit them there.', 'Bu projenin varlık sayfaları; Atölye\'nin Varlıklar ekranında görünür. Oradan düzenleyin.'),
       pages: value.pages.map(({ id, title, description, icon, category, page, cover }) => ({ id, title, description, icon, category, page, cover: cover || null })),
       hidden: [...new Set(value.hidden)],
     });

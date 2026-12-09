@@ -127,7 +127,7 @@ try {
   await page.unroute('**/api/settings'); await page.reload(); await page.locator('.desktop-root').waitFor(); await choose(codex.name); await openSettings();
   await page.route('**/api/settings',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...current,codexChatTheme:false})}));
   await settingsScreen.getByRole('switch',{name:'Codex sohbet teması kullan'}).click();
-  await settingsScreen.getByText('Sohbet teması kaydedilemedi. Çalışan Stüdyo sürümünün yenilenmesi gerekebilir.',{exact:true}).waitFor();
+  await settingsScreen.getByText('Sohbet teması kaydedilemedi. Çalışan Atölye sürümünün yenilenmesi gerekebilir.',{exact:true}).waitFor();
   assert.equal(await settingsScreen.getByText('Kaydedildi',{exact:true}).count(),0);
   assert.equal(await settingsScreen.getByRole('switch',{name:'Codex sohbet teması kullan'}).isChecked(),false);
   await page.unroute('**/api/settings');

@@ -1,7 +1,7 @@
 // files ekranlarının Türkçe metinleri. Anahtar = koddaki İngilizce metin.
 const dict: Record<string, string> = {
   'Show in Explorer': "Gezgin'de göster",
-  'Back to Workspace': 'Stüdyoya dön',
+  'Back to Workspace': 'Atölyeye dön',
   'Close file preview': 'Dosya önizlemesini kapat',
   'Open {name} in Explorer': "{name} klasörünü Gezgin'de aç",
   'Loading folder…': 'Klasör yükleniyor…',
@@ -50,11 +50,11 @@ const dict: Record<string, string> = {
   'Folder tree': 'Klasör ağacı',
   'Transferring files…': 'Dosyalar aktarılıyor…',
   'Drag to move · Delete to Recycle Bin': "Taşımak için sürükleyin · Delete ile Geri Dönüşüm Kutusu'na",
-  'Workshop': 'Stüdyo',
-  'Workshop root': 'Stüdyo kök klasörü',
+  'Workshop': 'Atölye',
+  'Workshop root': 'Atölye kök klasörü',
   'Toggle {name}': '{name} panelini aç/kapat',
-  'Workspace help': 'Stüdyo yardımı',
-  'Open Workspace help': 'Stüdyo yardımını aç',
+  'Workspace help': 'Atölye yardımı',
+  'Open Workspace help': 'Atölye yardımını aç',
   'Show Chats': 'Sohbetleri göster',
 }
 export default dict

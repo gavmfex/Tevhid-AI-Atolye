@@ -121,7 +121,7 @@ export function issuePrompt(issue, labels = [], { unattended = false } = {}) {
   // The user decides what is filed: an agent asks first, unless nobody is there to answer (the queue).
   const leftover = unattended ? 'gorev-ekle ile' : 'önce bana sor; onay verirsem gorev-ekle ile';
   const tail = [`Bitiremediğin ya da sonraya kalan iş olursa ${leftover} ${key} işinin alt işi olarak öneri şeklinde ekle ("requested" yazma).`];
-  if (unattended) tail.push('Kullanıcı bilgisayar başında değil, bu iş Yapılacaklar sırasından geldi. Soru sorma, onay ya da plan onayı bekleme: belirsiz yerde en makul seçimi yap ve notunda söyle. İş bitince son kontrolleri kendin yap (ilgili testleri çalıştır, değişikliği dene, gerekiyorsa ekran görüntüsü al). Commit etme ve uygulamayı yeniden başlatma; değişikliklerini Stüdyo yönetir.');
+  if (unattended) tail.push('Kullanıcı bilgisayar başında değil, bu iş Yapılacaklar sırasından geldi. Soru sorma, onay ya da plan onayı bekleme: belirsiz yerde en makul seçimi yap ve notunda söyle. İş bitince son kontrolleri kendin yap (ilgili testleri çalıştır, değişikliği dene, gerekiyorsa ekran görüntüsü al). Commit etme ve uygulamayı yeniden başlatma; değişikliklerini Atölye yönetir.');
   if (issue.keep?.note || unattended) tail.push(`İş bitince cevabını "${NOTE_MARK}" ile başlayan 2-3 cümlelik sade bir notla bitir: ne yapıldı, ne kaldı, neye bakılmalı.`);
   const head = [`# ${key}: ${issue.title}`, ...(names.length ? [`Etiketler: ${names.join(', ')}`] : []), '', issue.description || ''].join('\n').trim();
   return [head, '---', ...tail].join('\n\n');

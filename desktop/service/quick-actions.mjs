@@ -72,8 +72,8 @@ export class QuickActions {
       const titles = result.cards.slice(0, 12).map(item => `• ${item.title}`).join('\n');
       const more = result.cards.length > 12 ? say('\nMore cards are available.', '\nDaha fazla kart var.') : '';
       return result.cards.length
-        ? say(`Found ${result.cards.length} cards for ${date} in Workspace dates and Git history:\n${titles}${more}`, `${date} için Stüdyo tarihlerinde ve Git geçmişinde ${result.cards.length} kart bulundu:\n${titles}${more}`)
-        : say(`No Workspace or Git history entries were found for ${date}. Unsaved work is not included.`, `${date} için Stüdyoda veya Git geçmişinde kayıt bulunamadı. Kaydedilmemiş işler dahil değildir.`);
+        ? say(`Found ${result.cards.length} cards for ${date} in Workspace dates and Git history:\n${titles}${more}`, `${date} için Atölye tarihlerinde ve Git geçmişinde ${result.cards.length} kart bulundu:\n${titles}${more}`)
+        : say(`No Workspace or Git history entries were found for ${date}. Unsaved work is not included.`, `${date} için Atölyede veya Git geçmişinde kayıt bulunamadı. Kaydedilmemiş işler dahil değildir.`);
     };
     const cards = await this.workspace.list();
     const currentId = decodeURIComponent(/^#\/([^/]+)/.exec(state.route || '')?.[1] || '');

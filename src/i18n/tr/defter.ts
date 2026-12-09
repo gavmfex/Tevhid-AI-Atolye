@@ -13,7 +13,7 @@ const dict: Record<string, string> = {
   '{n} new': '{n} yeni',
   'Everything is committed.': 'Her şey commit edilmiş.',
   'This folder is inside another Git repository: {path}': 'Bu klasör başka bir Git deposunun içinde: {path}',
-  'No version control. Agent changes are kept only in Workshop checkpoints (14 days).': 'Sürüm takibi yok. Ajanların değişiklikleri yalnızca Stüdyo kontrol noktalarında (14 gün) tutuluyor.',
+  'No version control. Agent changes are kept only in Workshop checkpoints (14 days).': 'Sürüm takibi yok. Ajanların değişiklikleri yalnızca Atölye kontrol noktalarında (14 gün) tutuluyor.',
   'This writes a .gitignore that fits the project (generated folders such as Library and Builds stay out), starts Git with branch main and makes a first commit on this computer. Nothing is uploaded.': 'Projeye uygun bir .gitignore yazılır (Library, Builds gibi üretilen klasörler dışarıda kalır), Git main dalıyla başlatılır ve bu bilgisayarda ilk commit yapılır. Hiçbir yere yüklenmez.',
   'Start version control': 'Sürüm takibini başlat',
   'Start version control…': 'Sürüm takibini başlat…',

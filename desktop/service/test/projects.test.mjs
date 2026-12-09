@@ -37,7 +37,7 @@ test('chosen game projects become cards with a generated summary and can be remo
   };
   try {
     const { data: found } = await call('/projects');
-    assert.equal(found[0].name, 'Stüdyo', 'The Workshop is listed first.'); assert.equal(found[0].kind, 'workshop');
+    assert.equal(found[0].name, 'Atölye', 'The Workshop is listed first.'); assert.equal(found[0].kind, 'workshop');
     assert.deepEqual(found.slice(1).map(item => item.name).sort(), ['UnityExample', 'Örnek Oyun', 'session-demo'].sort());
     assert.equal(found.find(item => item.name === 'UnityExample').buildTarget, 'Android');
     assert.equal(found.find(item => item.name === 'session-demo').label, 'Expo 54.0.0 projesi');

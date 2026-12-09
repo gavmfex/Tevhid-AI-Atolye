@@ -73,7 +73,7 @@ export class Builds extends EventEmitter {
     this.active = new Map();
     this.loaded = readFile(this.file, 'utf8').then(text => {
       // A run that was in progress when the service stopped did not finish.
-      this.runs = JSON.parse(text).map(run => FINAL.includes(run.state) ? run : { ...run, state: 'failed', error: say('The Workshop closed during this run.', 'Bu çalıştırma sırasında Stüdyo kapandı.'), endedAt: run.endedAt || run.startedAt });
+      this.runs = JSON.parse(text).map(run => FINAL.includes(run.state) ? run : { ...run, state: 'failed', error: say('The Workshop closed during this run.', 'Bu çalıştırma sırasında Atölye kapandı.'), endedAt: run.endedAt || run.startedAt });
     }).catch(() => {});
   }
   save() { return mkdir(this.folder, { recursive: true }).then(() => saveJson(this.file, this.runs.slice(-KEEP))).catch(() => {}); }
@@ -128,7 +128,7 @@ export class Builds extends EventEmitter {
           run.device = { serial: target.serial, model: target.model, emulator: !!target.emulator };
         }
         if (recipe.build.command && unityBatch(recipe.build.command) && await stat(path.join(root, 'Temp', 'UnityLockfile')).then(() => true, () => false))
-          throw fail('Unity Editor has this project open. A batch build would need it closed; the Workshop does not close it. Build from the editor, or close it yourself and retry.', 'Unity Editor bu projeyi açık tutuyor. Toplu derleme için editörün kapanması gerekir; Stüdyo editörü kapatmaz. Editörden derleyin ya da editörü kendiniz kapatıp yeniden deneyin.');
+          throw fail('Unity Editor has this project open. A batch build would need it closed; the Workshop does not close it. Build from the editor, or close it yourself and retry.', 'Unity Editor bu projeyi açık tutuyor. Toplu derleme için editörün kapanması gerekir; Atölye editörü kapatmaz. Editörden derleyin ya da editörü kendiniz kapatıp yeniden deneyin.');
         const output = recipe.build.output ? path.join(root, recipe.build.output) : null;
         const before = output ? await stat(output).catch(() => null) : null;
         if (recipe.build.command) {

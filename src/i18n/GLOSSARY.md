@@ -5,7 +5,7 @@ Tutarlılık için bu karşılıkları kullanın. Cümle düzeni Türkçe, sade 
 
 | İngilizce | Türkçe |
 | --- | --- |
-| Workspace (pencere/ürün) | Stüdyo |
+| Workspace (pencere/ürün) | Atölye |
 | Chats / Chat | Sohbetler / sohbet |
 | Agent | ajan |
 | Assistant / voice assistant (eski "Mr. Mak") | Asistan / sesli asistan |

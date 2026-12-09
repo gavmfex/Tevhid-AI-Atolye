@@ -31,7 +31,7 @@ export async function writeIndex(project) {
   const text = [
     '---', `proje: ${JSON.stringify(project.title)}`, `klasor: ${JSON.stringify(project.path)}`, 'tur: proje-defteri', '---', '',
     `# ${project.title} · Proje Defteri`, '',
-    'Stüdyo bu sayfayı kendiliğinden günceller. Ayrıntı dosyaları, kapsamlı kurallar, devir notları ve proje ağaçları buradan açılır; Obsidian\'da da okunur.', '',
+    'Atölye bu sayfayı kendiliğinden günceller. Ayrıntı dosyaları, kapsamlı kurallar, devir notları ve proje ağaçları buradan açılır; Obsidian\'da da okunur.', '',
     ...await section('bilgi', 'Proje bilgisi'),
     ...await section('kurallar', 'Kapsamlı kurallar'),
     ...await section('devir', 'Devir notları (en yeniler)', { newest: true, max: 30 }),

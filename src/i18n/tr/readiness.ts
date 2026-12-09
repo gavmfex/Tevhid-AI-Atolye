@@ -31,7 +31,7 @@ const tr: Record<string, string> = {
   'Everything is ready.': 'Her şey hazır.',
   // Yapay zeka bağlantıları (AiConnections.tsx)
   'AI services': 'Yapay zeka hizmetleri',
-  'Paste a service’s key and the Workshop connects it for Claude and Codex. The key stays in this computer’s .env file and is never shown again.': 'Bir hizmetin anahtarını yapıştırın, Stüdyo onu Claude ve Codex için bağlasın. Anahtar yalnızca bu bilgisayardaki .env dosyasında durur ve bir daha gösterilmez.',
+  'Paste a service’s key and the Workshop connects it for Claude and Codex. The key stays in this computer’s .env file and is never shown again.': 'Bir hizmetin anahtarını yapıştırın, Atölye onu Claude ve Codex için bağlasın. Anahtar yalnızca bu bilgisayardaki .env dosyasında durur ve bir daha gösterilmez.',
   'Not connected': 'Bağlı değil',
   'Connect': 'Bağlan',
   'Connect {name}': '{name} bağlantısını kur',

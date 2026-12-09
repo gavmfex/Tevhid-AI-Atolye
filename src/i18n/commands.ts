@@ -24,7 +24,7 @@ const tr: Record<string, [title: string, description: string]> = {
   'plan': ['Plan çıkar', 'Geniş bir isteği somut çıktıları ve kabul kontrolleri olan küçük bir plana böler.'],
   'video-watch': ['Video izle', 'Bir videoyu seçilmiş kareler ve zaman damgalarıyla inceler, görsel rapor çıkarır.'],
   'voice-dictation-setup': ['Sesle yazma kurulumu', 'Yerel Whisper ile sesle yazmayı (dil, kısayol, CPU/GPU) kurmaya yardım eder.'],
-  'workspace-authoring': ['Stüdyo kartı ve rapor', 'Stüdyo kartları, rapor sekmeleri ve Markdown çıktıları hazırlar ya da günceller.'],
+  'workspace-authoring': ['Atölye kartı ve rapor', 'Atölye kartları, rapor sekmeleri ve Markdown çıktıları hazırlar ya da günceller.'],
   'pixel-art': ['Piksel sanat (Aseprite)', 'Aseprite ile piksel karakter, animasyon ve efekt üretir, Unity’ye aktarır.'],
 
   // ── Claude ve eklenti yetenekleri ──

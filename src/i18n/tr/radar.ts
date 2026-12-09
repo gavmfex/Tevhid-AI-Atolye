@@ -13,7 +13,7 @@ const dict: Record<string, string> = {
   'From the conversation file · 0 tokens': 'Konuşma dosyasından · 0 token',
   'The agent writes it': 'Ajan yazsın',
   'Fuller: goals, decisions, next step · ≈1–2K tokens': 'Daha dolu: amaç, kararlar, sıradaki adım · ≈1–2K token',
-  'Only a Workshop chat can write its own note.': 'Notu yalnızca bir Stüdyo sohbeti kendisi yazabilir.',
+  'Only a Workshop chat can write its own note.': 'Notu yalnızca bir Atölye sohbeti kendisi yazabilir.',
   'Send the first message right away': 'İlk mesajı hemen gönder',
   'Write the note and copy': 'Notu yaz ve kopyala',
   'The chat is writing its handoff note. The new chat opens when it finishes.': 'Sohbet devir notunu yazıyor. Bitince yeni sohbet açılacak.',

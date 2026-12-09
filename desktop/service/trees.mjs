@@ -185,7 +185,7 @@ export class Trees {
       if (await readFile(target, 'utf8').catch(() => null) !== text) await writeFile(target, text);
       files.push(name);
     };
-    const note = 'Stüdyo bu dosyayı projeden otomatik üretir; elle düzenleme, bir sonraki güncellemede silinir.';
+    const note = 'Atölye bu dosyayı projeden otomatik üretir; elle düzenleme, bir sonraki güncellemede silinir.';
     if (this.kind === 'unity') {
       for (const scene of (await unityScenes(this.root)).filter(item => item.inBuild)) {
         const tree = await this.scene(scene.path).catch(() => null);
