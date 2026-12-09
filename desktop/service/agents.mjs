@@ -16,6 +16,8 @@ export const AGENTS = [
 export function commandPath(name, env = process.env) {
   if (path.isAbsolute(name) && existsSync(name)) return name;
   const extra = [path.join(env.APPDATA || '', 'npm'), path.join(os.homedir(), '.kimi-code', 'bin'), path.join(os.homedir(), '.local', 'bin')];
+  // Opened from Finder a Mac app gets a short PATH without Homebrew's folders.
+  if (process.platform === 'darwin') extra.push('/opt/homebrew/bin', '/usr/local/bin');
   const extensions = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', '.ps1', ''] : [''];
   for (const folder of [...String(env.PATH || env.Path || '').split(path.delimiter), ...extra]) {
     for (const ext of extensions) {

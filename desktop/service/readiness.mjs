@@ -1,6 +1,8 @@
 import { execFile, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, writeFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { claudeBinary, codexBinary, commandPath } from './agents.mjs';
 import { unityChecks } from './gitinfo.mjs';
@@ -17,7 +19,7 @@ import { readJson, saveJson, say } from './util.mjs';
 
 // Where Blender's installer, a per-user install and Steam put it.
 const BLENDER = ['C:\\Program Files\\Blender Foundation', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Blender Foundation'), 'C:\\Program Files (x86)\\Steam\\steamapps\\common'];
-const UNITY_HUB = ['C:\\Program Files\\Unity Hub\\Unity Hub.exe', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Unity Hub', 'Unity Hub.exe')];
+const UNITY_HUB = ['C:\\Program Files\\Unity Hub\\Unity Hub.exe', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Unity Hub', 'Unity Hub.exe'), '/Applications/Unity Hub.app'];
 const run = (file, args, { cwd, timeout = 20000 } = {}) => new Promise((resolve, reject) => {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', NO_COLOR: '1' };
   execFile(file, args, { cwd, env, windowsHide: true, timeout, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => error ? reject(new Error(String(stderr || error.message).trim())) : resolve(String(stdout)));
@@ -32,9 +34,36 @@ const SIGN_IN = {
   claude: 'claude auth login',
   codex: 'codex login',
 };
-/** The PowerShell lines behind an Install or Sign in button; null for anything else. */
-export function consoleScript(action) {
+// On a Mac the same buttons open Terminal. Claude Code and Codex come from their makers' own installers,
+// which put them in ~/.local/bin (where commandPath looks); Install then goes straight on to the sign-in in
+// the browser, so one click connects the account. The rest use Homebrew when it is there, else their page.
+const shell = text => `'${String(text).replaceAll("'", "'\\''")}'`;
+const brewOr = (formula, page) => `if command -v brew >/dev/null 2>&1; then brew install ${formula}; else echo ${shell(say('Homebrew was not found: the download page opens.', 'Homebrew bulunamadı: indirme sayfası açılıyor.'))}; open ${page}; fi`;
+const MAC_INSTALL = {
+  claude: () => 'curl -fsSL https://claude.ai/install.sh | bash',
+  codex: () => 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
+  git: () => 'xcode-select --install',
+  gh: () => brewOr('gh', 'https://cli.github.com'),
+  'unity-hub': () => brewOr('--cask unity-hub', 'https://unity.com/download'),
+  blender: () => brewOr('--cask blender', 'https://www.blender.org/download/'),
+};
+const MAC_SIGN_IN = { ...SIGN_IN, gh: 'gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key && gh auth setup-git' };
+const macSignIn = tool => [`echo; echo ${shell(`${NAMES[tool]}: ${say('sign in with your own account in the browser that opens.', 'açılan tarayıcıda kendi hesabınla giriş yap.')}`)}`, MAC_SIGN_IN[tool]];
+function macScript(verb, tool) {
+  if (verb === 'install' && Object.hasOwn(MAC_INSTALL, tool)) {
+    const lines = [`echo ${shell(`${NAMES[tool]} ${say('is being installed.', 'kuruluyor.')}`)}`, MAC_INSTALL[tool]()];
+    // Signed in only once the install has put the command in place.
+    if (tool === 'claude' || tool === 'codex') lines.push(`if command -v ${tool} >/dev/null 2>&1; then`, ...macSignIn(tool), 'fi');
+    return lines;
+  }
+  if (verb === 'login' && Object.hasOwn(MAC_SIGN_IN, tool)) return macSignIn(tool);
+  return null;
+}
+
+/** The lines behind an Install or Sign in button (PowerShell on Windows, a shell on a Mac); null for anything else. */
+export function consoleScript(action, platform = process.platform) {
   const [verb, tool] = [action.slice(0, action.indexOf('-')), action.slice(action.indexOf('-') + 1)];
+  if (platform === 'darwin') return macScript(verb, tool);
   if (verb === 'install' && PACKAGES[tool]) {
     const lines = [
       `Write-Host '${NAMES[tool]} ${say('is being installed. Windows may ask for permission.', 'kuruluyor. Windows izin isteyebilir.')}' -ForegroundColor Cyan`,
@@ -48,10 +77,11 @@ export function consoleScript(action) {
   return null;
 }
 /**
- * Opens a PowerShell window the person can watch and answer. `start` gives it a console of its own: the
- * service runs without one, and a detached child would get none.
+ * Opens a PowerShell window (Terminal on a Mac) the person can watch and answer. `start` gives it a console
+ * of its own: the service runs without one, and a detached child would get none.
  */
 function openConsole(title, lines) {
+  if (process.platform === 'darwin') return openTerminal(title, lines);
   const script = [
     "[Console]::InputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()",
     `$Host.UI.RawUI.WindowTitle = '${title.replaceAll("'", "''")}'`,
@@ -62,6 +92,26 @@ function openConsole(title, lines) {
   ].join('\n');
   const encoded = Buffer.from(script, 'utf16le').toString('base64');
   const child = spawn('cmd.exe', ['/d', '/s', '/c', `"start "Tevhid AI Atölye" powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -NoExit -EncodedCommand ${encoded}"`], { windowsHide: true, windowsVerbatimArguments: true, stdio: 'ignore' });
+  child.on('error', () => {});
+}
+/**
+ * A Mac's Terminal window: the lines go in a .command file, which Terminal runs and then removes. Opened
+ * from Finder the Workshop has a short PATH, so the script names where the installers and Homebrew put things.
+ */
+export function terminalScript(title, lines) {
+  return [
+    '#!/bin/zsh',
+    'rm -f "$0"',
+    `printf '\\033]0;%s\\007' ${shell(title)}`,
+    'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"',
+    ...lines,
+    `echo; echo ${shell(say('Done. Close this window and press Check again in the Workshop.', 'Bitti. Bu pencereyi kapatıp Stüdyo\'da Yeniden denetle\'ye bas.'))}`,
+  ].join('\n') + '\n';
+}
+function openTerminal(title, lines) {
+  const file = path.join(os.tmpdir(), `tevhid-atolye-${randomUUID()}.command`);
+  writeFileSync(file, terminalScript(title, lines), { mode: 0o700 });
+  const child = spawn('/usr/bin/open', ['-a', 'Terminal', file], { stdio: 'ignore' });
   child.on('error', () => {});
 }
 /** A tool installed after the Workshop started is on the registry's PATH, not yet on this process's. */
@@ -88,11 +138,11 @@ export async function findBlender(roots = BLENDER) {
 export class Readiness {
   /**
    * github: GitHub (the person's own `gh` sign-in); projects: Projects; mcp: McpInventory. `exec`, `find`,
-   * `binary` (an agent's executable), `unityHub`, `open` (a console window) and `refreshPath` are swapped in tests.
+   * `binary` (an agent's executable), `unityHub`, `open` (a console window), `refreshPath` and `platform` are swapped in tests.
    * `stateDir` keeps whether the screen was seen: until then the Workshop opens on it.
    */
-  constructor({ github, projects, mcp, stateDir = null, exec = run, find = commandPath, blender = findBlender, binary = agentBinary, unityHub = async () => UNITY_HUB.find(file => existsSync(file)) || null, open = openConsole, refreshPath = () => freshPath(exec) }) {
-    Object.assign(this, { github, projects, mcp, exec, find, blender, binary, unityHub, open, refreshPath });
+  constructor({ github, projects, mcp, stateDir = null, exec = run, find = commandPath, blender = findBlender, binary = agentBinary, unityHub = async () => UNITY_HUB.find(file => existsSync(file)) || null, open = openConsole, refreshPath = () => freshPath(exec), platform = process.platform }) {
+    Object.assign(this, { github, projects, mcp, exec, find, blender, binary, unityHub, open, refreshPath, platform });
     this.seenFile = stateDir ? path.join(stateDir, 'connections-seen.json') : null;
   }
 
@@ -199,7 +249,7 @@ export class Readiness {
    * and Sign in buttons open a window instead (`opened: true`); the person finishes there and checks again.
    */
   async fix(id) {
-    const lines = consoleScript(id);
+    const lines = consoleScript(id, this.platform);
     if (lines) { this.open(`Tevhid AI Atölye · ${NAMES[id.slice(id.indexOf('-') + 1)]}`, lines); return { ok: true, opened: true }; }
     if (id === 'lfs') { await this.exec('git', ['lfs', 'install'], { timeout: 60000 }); return { ok: true }; }
     if (id === 'git-name') {
