@@ -61,15 +61,25 @@ class CaptureHelper {
       });
       let errors = '';
       child.stderr.on('data', chunk => { errors = (errors + chunk).slice(-2000); });
-      child.on('exit', () => {
-        reject(new Error(`Ekran yakalama başlatılamadı. ${errors}`.trim()));
+      // Without PowerShell (spawn fails) 'error' arrives instead of 'exit'; unhandled, it stops the whole service.
+      const ended = error => {
+        if (this.process !== child) return;
+        reject(error || new Error(`Ekran yakalama başlatılamadı. ${errors}`.trim()));
         for (const waiter of this.pending.values()) waiter.reject(new Error('Ekran yakalama süreci kapandı.'));
         this.pending.clear(); this.process = null; this.ready = null;
-      });
+      };
+      child.stdin.on('error', () => {});
+      child.on('error', error => ended(new Error(`Ekran yakalama başlatılamadı. ${error.message}`)));
+      child.on('exit', () => ended());
     });
     return this.ready;
   }
   async request(command) {
+    // The capture helper is a Windows PowerShell script: elsewhere there are simply no windows to list.
+    if (process.platform !== 'win32') {
+      if (command.cmd === 'list') return { windows: [] };
+      throw fail('Pencere yakalama yalnızca Windows\'ta kullanılabilir.', 501);
+    }
     await this.start();
     const id = ++this.next;
     return new Promise((resolve, reject) => {
