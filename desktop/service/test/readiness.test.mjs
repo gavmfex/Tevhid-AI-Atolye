@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { consoleScript, Readiness } from '../readiness.mjs';
+import { consoleScript, Readiness, terminalScript } from '../readiness.mjs';
 
 /** A computer as the checks see it: which commands answer, and what. */
 function machine({ git = true, lfs = true, lfsOn = true, name = 'Ali', email = 'ali@example.com', login = 'ali', ghInstalled = true, agents = ['claude'], signedIn = agents, servers = [], hub = null } = {}) {
@@ -79,17 +79,49 @@ test('accounts: signed out tools offer Sign in, and one signed-in agent makes th
 
 test('Install and Sign in open a window with winget or the sign-in, nothing else', async () => {
   const pc = machine();
-  const ready = new Readiness({ ...pc, projects: { included: async () => [] } });
+  const ready = new Readiness({ ...pc, projects: { included: async () => [] }, platform: 'win32' });
   assert.deepEqual(await ready.fix('install-codex'), { ok: true, opened: true });
   assert.deepEqual(await ready.fix('login-gh'), { ok: true, opened: true });
   assert.ok(pc.opened[0].lines.some(line => line.includes('winget install --id OpenAI.Codex --exact')));
   assert.ok(pc.opened[1].lines.some(line => line.startsWith('gh auth login') && line.includes('gh auth setup-git')));
-  assert.equal(consoleScript('install-git').at(-1), 'git lfs install');
-  assert.equal(consoleScript('login-claude').at(-1), 'claude auth login');
-  assert.equal(consoleScript('login-codex').at(-1), 'codex login');
-  assert.equal(consoleScript('install-anything'), null);
-  assert.equal(consoleScript('lfs'), null);
+  assert.equal(consoleScript('install-git', 'win32').at(-1), 'git lfs install');
+  assert.equal(consoleScript('login-claude', 'win32').at(-1), 'claude auth login');
+  assert.equal(consoleScript('login-codex', 'win32').at(-1), 'codex login');
+  assert.equal(consoleScript('install-anything', 'win32'), null);
+  assert.equal(consoleScript('lfs', 'win32'), null);
   assert.equal(pc.calls.length, 0, 'opening a window runs nothing in the Workshop itself');
+});
+
+test('on a Mac, Install runs the maker\'s installer and goes on to the sign-in; no winget or PowerShell', async () => {
+  const pc = machine({ agents: [] });
+  const ready = new Readiness({ ...pc, projects: { included: async () => [] }, platform: 'darwin' });
+  assert.deepEqual(await ready.fix('install-claude'), { ok: true, opened: true });
+  assert.deepEqual(await ready.fix('install-codex'), { ok: true, opened: true });
+  const [claude, codex] = pc.opened.map(item => item.lines);
+  assert.ok(claude.includes('curl -fsSL https://claude.ai/install.sh | bash'));
+  assert.ok(codex.includes('curl -fsSL https://chatgpt.com/codex/install.sh | sh'));
+  // The sign-in follows only once the installer has put the command in place.
+  assert.ok(claude.indexOf('claude auth login') > claude.indexOf('if command -v claude >/dev/null 2>&1; then'));
+  assert.ok(codex.indexOf('codex login') > codex.indexOf('if command -v codex >/dev/null 2>&1; then'));
+  assert.equal(consoleScript('login-claude', 'darwin').at(-1), 'claude auth login');
+  assert.equal(consoleScript('login-codex', 'darwin').at(-1), 'codex login');
+  assert.equal(consoleScript('login-gh', 'darwin').at(-1), 'gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key && gh auth setup-git');
+  assert.ok(consoleScript('install-unity-hub', 'darwin').some(line => line.includes('brew install --cask unity-hub') && line.includes('open https://unity.com/download')));
+  assert.equal(consoleScript('install-anything', 'darwin'), null);
+  assert.equal(consoleScript('install-constructor', 'darwin'), null);
+  assert.equal(consoleScript('login-toString', 'darwin'), null);
+  for (const lines of pc.opened.map(item => item.lines)) assert.ok(!lines.some(line => /winget|Write-Host|\$LASTEXITCODE/.test(line)));
+  assert.equal(pc.calls.length, 0, 'opening a window runs nothing in the Workshop itself');
+});
+
+test('the Terminal script removes itself, finds the installed commands and quotes what it prints', () => {
+  const script = terminalScript("Tevhid AI Stüdyo · Ali'nin", ['echo hi']);
+  const lines = script.split('\n');
+  assert.equal(lines[0], '#!/bin/zsh');
+  assert.equal(lines[1], 'rm -f "$0"');
+  assert.ok(lines.includes(`printf '\\033]0;%s\\007' 'Tevhid AI Stüdyo · Ali'\\''nin'`));
+  assert.ok(lines.some(line => line.startsWith('export PATH="$HOME/.local/bin:/opt/homebrew/bin:')));
+  assert.ok(lines.indexOf('echo hi') > lines.findIndex(line => line.startsWith('export PATH=')));
 });
 
 test('the game: its Unity version and settings, and no team checks', async () => {
