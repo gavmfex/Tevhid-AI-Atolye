@@ -9,7 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
-import { commandPath } from './agents.mjs';
+import { childEnvironment, claudeBinary, commandPath } from './agents.mjs';
 import { say } from './util.mjs';
 import { addClaudeUserServer, addCodexServer, setClaudeProjectServer, setClaudeUserServer, setCodexServer, translateServer } from './mcp-toggle.mjs';
 
@@ -31,9 +31,26 @@ const expand = (text, env, missing) => String(text).replace(/\$\{([A-Za-z_][A-Za
 });
 const transform = (value, env, missing) => typeof value === 'string' ? expand(value, env, missing) : Array.isArray(value) ? value.map(item => transform(item, env, missing)) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, transform(v, env, missing)])) : value;
 
+// Claude Code's own MCP sign-in (2026-12-10): `claude mcp login <name>` runs a server's OAuth in the browser,
+// `claude mcp logout <name>` forgets it, `claude mcp add --web <name> <url>` finishes adding a connector on claude.ai.
+const AUTH_TIMEOUT_MS = { login: 5 * 60000, logout: 30000, web: 3 * 60000 };
+const MCP_NAME = /^[\w.-]{1,64}$/;
+/** Runs the Claude Code CLI with these arguments; resolves { code, output } (stdout and stderr together). */
+export function runClaudeCli(args, { cwd, timeout }) {
+  return new Promise(resolve => {
+    let command;
+    try { command = claudeBinary(); } catch (error) { resolve({ code: -1, output: error.message }); return; }
+    execFile(command.file, [...command.args, ...args], { cwd, timeout, windowsHide: true, env: childEnvironment(cwd), maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+      resolve({ code: error ? (typeof error.code === 'number' ? error.code : -1) : 0, output: `${stdout || ''}\n${stderr || ''}`, timedOut: !!error?.killed });
+    }).stdin?.end();
+  });
+}
+// The CLI's answer for the panel: plain lines, no escape codes, and no address or token beyond the host.
+const cliText = value => String(value || '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/(https?:\/\/[^\s/]+)[^\s]*/g, '$1/…').replace(/\s*\n\s*/g, '\n').trim().slice(0, 600);
+
 export class McpInventory {
-  constructor(repo, { home = os.homedir(), env = process.env, probe = probeServer } = {}) {
-    Object.assign(this, { repo, home, env, probe }); this.checks = new Map(); this.pending = new Map(); this.closed = false;
+  constructor(repo, { home = os.homedir(), env = process.env, probe = probeServer, cli = runClaudeCli } = {}) {
+    Object.assign(this, { repo, home, env, probe, cli }); this.checks = new Map(); this.pending = new Map(); this.closed = false; this.signing = null;
   }
   async scan() {
     const problems = [], sources = [], entries = [];
@@ -159,6 +176,8 @@ export class McpInventory {
         copyTo: !hostManaged && !winner.plugin && !winner.restricted && ['claude', 'codex'].includes(winner.client) && !(winner.client === 'claude' && transport === 'sse') ? (winner.client === 'claude' ? 'codex' : 'claude') : null,
         canToggle: !hostManaged && !winner.plugin && !winner.restricted && (winner.client === 'claude' || (winner.client === 'codex' && ['global', 'project'].includes(winner.scope))),
         canCheck: !disabled && !hostManaged && !missing.size && (transport !== 'stdio' || !!executable) && !config.http_headers_helper,
+        // A remote Claude server signs in with Claude Code's own OAuth (claude mcp login / logout).
+        canLogin: winner.client === 'claude' && transport !== 'stdio' && !winner.plugin && !winner.restricted && MCP_NAME.test(winner.name),
       };
       servers.push(data);
       const childEnv = { ...getDefaultEnvironment(), ...object(expanded.env) };
@@ -217,6 +236,37 @@ export class McpInventory {
       this.checks.set(id, { fingerprint: entry.fingerprint, result: checked }); return checked;
     }).finally(() => { clearTimeout(timer); this.pending.delete(id); });
     this.pending.set(id, { promise, controller }); return promise;
+  }
+  /** Signs a Claude MCP server in (`login`, the browser opens) or out (`logout`); one at a time. */
+  async auth(id, action) {
+    if (!['login', 'logout'].includes(action)) throw new Error(say('Choose login or logout.', 'Giriş ya da çıkış seçin.'));
+    if (this.closed) throw new Error(say('The workshop is closing.', 'Atölye kapanıyor.'));
+    const entry = (await this.scan()).raw.get(id);
+    if (!entry) throw new Error(say('MCP configuration was not found. Refresh the list.', 'MCP yapılandırması bulunamadı. Listeyi yenileyin.'));
+    if (!entry.data.canLogin) throw new Error(say('Only remote Claude servers sign in here.', 'Buradan yalnız uzak Claude sunucularına giriş yapılır.'));
+    return this.runCli(action, ['mcp', action, entry.data.name], entry.data.name);
+  }
+  /** `claude mcp add --web <name> <url>`: the connector is finished on claude.ai, in the browser. */
+  async addWeb(name, url) {
+    const label = String(name || '').trim();
+    if (!MCP_NAME.test(label)) throw new Error(say('Use letters, digits, dots, dashes or underscores for the name.', 'Ad için harf, rakam, nokta, tire ya da alt çizgi kullanın.'));
+    let address;
+    try { address = new URL(String(url || '').trim()); } catch { throw new Error(say('Enter the server address (https://…).', 'Sunucu adresini girin (https://…).')); }
+    if (address.protocol !== 'https:') throw new Error(say('The address must start with https://.', 'Adres https:// ile başlamalı.'));
+    // Older Claude Code has no --web (it came with v2.1.330, and later on some plans): its help says so first.
+    const help = await this.cli(['mcp', 'add', '--help'], { cwd: this.repo, timeout: 20000 });
+    if (!/--web\b/.test(help.output || '')) return { ok: false, name: label, output: say('This Claude Code has no claude mcp add --web yet. Update Claude Code, or add the connector on claude.ai.', 'Bu Claude Code sürümünde claude mcp add --web yok. Claude Code’u güncelleyin ya da bağlayıcıyı claude.ai üzerinden ekleyin.') };
+    const result = await this.runCli('web', ['mcp', 'add', '--web', label, address.href], label);
+    return { ...result, name: label };
+  }
+  async runCli(kind, args, name) {
+    if (this.signing) throw new Error(say(`Signing in to ${this.signing} is still running. Finish it in the browser first.`, `${this.signing} için giriş sürüyor. Önce tarayıcıda bitirin.`));
+    this.signing = name;
+    try {
+      const { code, output, timedOut } = await this.cli(args, { cwd: this.repo, timeout: AUTH_TIMEOUT_MS[kind] });
+      if (timedOut) return { ok: false, output: say('No answer in time. Try again and finish the steps in the browser.', 'Zamanında yanıt gelmedi. Yeniden deneyin ve tarayıcıdaki adımları bitirin.') };
+      return { ok: code === 0, output: cliText(output) };
+    } finally { this.signing = null; }
   }
   close() { this.closed = true; for (const item of this.pending.values()) item.controller.abort(); }
 }

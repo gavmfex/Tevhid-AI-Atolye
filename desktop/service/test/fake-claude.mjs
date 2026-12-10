@@ -124,6 +124,26 @@ async function reply(text) {
   if (text.startsWith('[Atölye bildirimi]')) { stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: '[sessiz]' }]); finish(); return; }
   if (text.startsWith('beyin:')) { const answer = await toolCall(text.slice(6)); stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: `Araç: ${answer?.result?.isError ? 'hata ' : ''}${answer?.result?.content?.[0]?.text ?? JSON.stringify(answer)}` }]); finish(); return; }
   if (text.startsWith('beyin-late:')) { stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: 'Bitti.' }]); finish(); setTimeout(() => void toolCall(text.slice(11)), 200); return; }
+  // `/goal <condition>` as Claude Code runs it in stream-json: one turn, a synthetic "Stop hook feedback" per check that
+  // says "not yet" (`goal-loops:<n>` of them, else until Stop), each followed by more work; `/goal clear` answers at once.
+  if (text.startsWith('/goal')) {
+    const rest = text.slice(5).trim();
+    if (/^(clear|stop|off|reset|none|cancel)$/i.test(rest)) { stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: `Goal cleared: ${rest}` }]); finish(); return; }
+    stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: `Goal set: ${rest}` }]);
+    let stopped = false;
+    waiting.set('interrupt', () => { stopped = true; });
+    const loops = Number(/goal-loops:(\d+)/.exec(rest)?.[1] ?? 1000);
+    for (let index = 0; index < loops && !stopped; index++) {
+      await new Promise(resolve => setTimeout(resolve, 30));
+      if (stopped) break;
+      out({ type: 'user', isSynthetic: true, message: { role: 'user', content: [{ type: 'text', text: `Stop hook feedback:\n[${rest}]: Henüz değil ${index + 1}` }] } });
+      out({ type: 'stream_event', event: { type: 'message_start', message: { id: `msg-goal-${turn}-${index}` } } });
+      stream(0, { type: 'tool_use', id: `goal-tool-${turn}-${index}`, name: 'Bash', input: {} }, [{ type: 'input_json_delta', partial_json: JSON.stringify({ command: 'npm test', description: `Testler ${index + 1}` }) }]);
+    }
+    waiting.delete('interrupt');
+    if (stopped) { busy = false; out({ type: 'result', subtype: 'error_during_execution', uuid: `r-${turn}` }); return; }
+    finish(); return;
+  }
   if (text === 'what-history') { stream(0, { type: 'text', text: '' }, [{ type: 'text_delta', text: `Geçmiş: ${history.map(item => item.text).join(' | ')}` }]); finish(); return; }
   if (text.includes('ask-question') || text.includes('ask-preview') || text.includes('ask-twice') || text.includes('plan-me')) return askTool(text);
   if (text.includes('self-turn')) return selfTurn();

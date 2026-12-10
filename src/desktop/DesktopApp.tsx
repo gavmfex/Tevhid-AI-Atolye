@@ -20,6 +20,7 @@ import { upgradeOldRoute } from './workNetRoute'
 import { READY_ID } from './routes'
 import { ChatLabelPickerHost } from './ChatLabels'
 import { listenDocumentLinks } from './documentLinks'
+import Onboarding from './Onboarding'
 
 // The Workshop opens on its Home page (an empty address); old Work net addresses lead to Chats. Until Connections and
 // setup was seen once (the first run after the installer) it opens there, where each person connects their
@@ -63,5 +64,6 @@ export default function DesktopApp() {
     <ChatLeftoversDialog />
     {!state.connected && <div className="desktop-offline">{t('Reconnecting to the local service…')}</div>}
     {!soloChat && <VoiceDock />}
+    {surface === 'workspace' && !soloChat && <Onboarding />}
   </div>
 }

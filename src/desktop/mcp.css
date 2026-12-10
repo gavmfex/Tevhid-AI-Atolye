@@ -20,3 +20,10 @@
 .mcp-switch input:checked+i:after{transform:translateX(13px);background:var(--accent)}
 .mcp-switch input:focus-visible+i{box-shadow:var(--focus-ring)}
 .mcp-switch input:disabled+i{opacity:.5}
+/* Claude Code'un kendi MCP girişi (claude mcp login/logout) ve claude.ai üzerinden bağlayıcı ekleme (2026-12-10) */
+.mcp-login{display:flex;align-items:center;gap:6px;margin-top:7px}.mcp-login small{font-size:10px;color:var(--ink-3)}
+.mcp-login button,.mcp-web button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--inset);color:var(--ink-2);padding:5px 9px;font-size:10px;cursor:pointer}
+.mcp-login button:hover,.mcp-web button:hover{background:var(--hover)}.mcp-login button:disabled,.mcp-web button:disabled{opacity:.4;cursor:default}
+.mcp-web{flex-shrink:0;padding:8px 16px 0}.mcp-web form{display:flex;flex-wrap:wrap;gap:6px}
+.mcp-web input{flex:1 1 120px;min-width:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--inset);color:var(--ink);padding:5px 8px;font-size:11px}
+.mcp-note.mcp-fail{color:var(--red)}

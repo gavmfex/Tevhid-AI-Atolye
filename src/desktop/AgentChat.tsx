@@ -2,7 +2,7 @@ import { createContext, useContext, memo, useCallback, useEffect, useLayoutEffec
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { api, onServiceEvent, queueDraft, reportError, selectChat, useDesktop } from './client'
-import type { ChatSession, MadeMockup } from './types'
+import type { ChatGoal, ChatSession, MadeMockup } from './types'
 import { AgentLogo, Icon } from './Icons'
 import { MessageQueue, PlanCard, QuestionCard, type Answer, type QueueAction, type QueueItem } from './ChatFlow'
 import { beyinShown, isNotice, noticeTurnRunning } from './beyinNotice'
@@ -49,7 +49,7 @@ const quickIcons: Record<string, string> = { 'devam-et': 'play', 'durum-ozeti': 
 type Block = { type: 'text'; text: string } | { type: 'thinking'; text: string } | { type: 'image'; path: string } | { type: 'tool'; id: string; name: string; input: Record<string, unknown> | null; result?: string; isError?: boolean; done?: boolean; patch?: Patch; images?: string[] }
 type Permission = { requestId: string; toolName: string; input: Record<string, unknown>; description: string; status: 'pending' | 'allowed' | 'always' | 'denied' | 'expired' | 'answered' | 'revise'; canRemember: boolean; answers?: Record<string, string[]>; feedback?: string; answeredBy?: string }
 type Message = { id: string; at: string; role: 'user' | 'assistant' | 'permission' | 'error'; text?: string; blocks?: Block[]; seconds?: number | null; permission?: Permission; steered?: boolean; uuid?: string; notice?: boolean; startsTurn?: boolean }
-type Status = { working: boolean; turnStarted: number | null; modelName: string | null; settings: ComposerSettings; context: { used: number; window: number } | null; mcp: McpServer[] | null; activeMode: string | null; queue: QueueItem[]; paused: boolean; canSteer: boolean; suggestions?: string[]; takeBack?: boolean; tasks?: ChatTask[]; limit?: { until: number } | null }
+type Status = { working: boolean; turnStarted: number | null; modelName: string | null; settings: ComposerSettings; context: { used: number; window: number } | null; mcp: McpServer[] | null; activeMode: string | null; queue: QueueItem[]; paused: boolean; canSteer: boolean; suggestions?: string[]; takeBack?: boolean; tasks?: ChatTask[]; limit?: { until: number } | null; goal?: ChatGoal | null }
 type State = Status & { agent?: string; messages: Message[]; limits: Limits; commands: SlashCommand[] }
 
 // Claude Code's panes beside the chat: what a turn (or the chat) changed, or a file the chat named.
@@ -301,7 +301,7 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
           return { ...current, messages }
         })
       }
-      if (value.type === 'gui-state') setState(current => current && { ...current, working: !!value.working, turnStarted: 'turnStarted' in value ? value.turnStarted ?? null : current.turnStarted, modelName: value.modelName ?? current.modelName, settings: value.settings || current.settings, context: value.context ?? current.context, mcp: value.mcp ?? current.mcp, activeMode: value.activeMode ?? current.activeMode, queue: value.queue ?? current.queue, paused: !!value.paused, canSteer: !!value.canSteer, suggestions: value.suggestions || [], takeBack: !!value.takeBack, tasks: value.tasks ?? current.tasks, limit: 'limit' in value ? value.limit : current.limit })
+      if (value.type === 'gui-state') setState(current => current && { ...current, working: !!value.working, turnStarted: 'turnStarted' in value ? value.turnStarted ?? null : current.turnStarted, modelName: value.modelName ?? current.modelName, settings: value.settings || current.settings, context: value.context ?? current.context, mcp: value.mcp ?? current.mcp, activeMode: value.activeMode ?? current.activeMode, queue: value.queue ?? current.queue, paused: !!value.paused, canSteer: !!value.canSteer, suggestions: value.suggestions || [], takeBack: !!value.takeBack, tasks: value.tasks ?? current.tasks, limit: 'limit' in value ? value.limit : current.limit, goal: 'goal' in value ? value.goal : current.goal })
       // The chat went back to a message: it and everything after it leave.
       if (value.type === 'gui-rewound') setState(current => { const at = current ? current.messages.findIndex(item => item.id === value.from) : -1; return current && at >= 0 ? { ...current, messages: current.messages.slice(0, at) } : current })
     })
@@ -542,7 +542,7 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
     <AgentComposer key={id} session={session} settings={settings} modelName={state?.modelName || null} models={models} working={working} waiting={waiting}
       context={state?.context || null} limits={state?.limits || null} commands={state?.commands || []} mcp={state?.mcp || null} activeMode={state?.activeMode || null}
       configure={configure} send={send} suggestion={working || waiting ? null : state?.suggestions?.[0] || null} stop={() => { api(`/gui/${id}/interrupt`, {}).catch(reportError) }} inputRef={input}
-      takeBack={state?.takeBack && !working ? () => { api(`/gui/${id}/rewind`, {}).catch(reportError) } : null} history={sent} spinOff={spinOff} />
+      takeBack={state?.takeBack && !working ? () => { api(`/gui/${id}/rewind`, {}).catch(reportError) } : null} history={sent} spinOff={spinOff} goal={state?.goal || null} />
     </div>
     {side && <aside className={"agent-side" + (side.kind === "browser" ? " browser-side" : "")} style={{ width: sideWidth }}>
       <div className="agent-side-grip" onPointerDown={resize} title={t('Drag to resize')} />

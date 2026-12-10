@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { chatPhase } from './chatActivity'
+import { chatPhase, stopLabel } from './chatActivity'
 import { api, desktopState, onServiceEvent, reportError, saveWorkspaceSettings, sendEvent, useDesktop } from './client'
 import { ultraFromHash } from './ultraRoute'
 import { ago, helperModel, linesOf } from './workNetLook'
@@ -27,10 +27,11 @@ export const finishedAt = (chat: ChatSession) => [chat.lastOutputAt, chat.update
 /** One short line on where a chat stands: working for how long, waiting, or how long ago it finished. */
 export function chatStatusLine(chat: ChatSession) {
   const state = ultraState(chat)
-  if (state === 'working') return t('Working · {time}', { time: ago(chat.lastInputAt || chat.createdAt) })
+  if (state === 'working') return chat.doing ? t('Working · {time} · {doing}', { time: ago(chat.lastInputAt || chat.createdAt), doing: chat.doing }) : t('Working · {time}', { time: ago(chat.lastInputAt || chat.createdAt) })
   if (state === 'waiting') return t('Waits for you')
   if (!chat.hasConversation && !chat.firstPrompt) return t('Not started yet')
   const time = ago(finishedAt(chat)), now = time === t('now')
+  if (chat.stopInfo && state !== 'stopped') return `${stopLabel(chat.stopInfo)} · ${now ? t('just now') : t('{time} ago', { time })}`
   if (state === 'final') return now ? t('New result · just now') : t('New result · {time} ago', { time })
   if (state === 'stopped') return t('Closed · {time} ago', { time })
   return now ? t('Just finished') : t('Finished {time} ago', { time })

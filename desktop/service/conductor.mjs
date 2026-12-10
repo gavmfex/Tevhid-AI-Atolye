@@ -6,6 +6,7 @@ import { ISSUE_STATES } from './issues.mjs';
 import { linkedToBeyin, openedByBeyin } from './beyin-notify.mjs';
 import { chatFolderOf, chatPlaceKey } from './chat-layout.mjs';
 import { DEFAULT_CODEX_HELPER_MODEL, MAX_CROSS, codexHelperModel } from './cross-helpers.mjs';
+import { RELAY_TEXT_LIMIT, RelayLimiter, relayRefusal, relayText } from './chat-relay.mjs';
 
 // Beyin: the one visual Claude or Codex chat the user marks in the chat menu gets a few chat tools, so it can open worker
 // chats, give them their first message, read and stop them and add them to Ultra Takip. The tools reach Claude
@@ -33,6 +34,9 @@ import { DEFAULT_CODEX_HELPER_MODEL, MAX_CROSS, codexHelperModel } from './cross
 // Sub-chats opened before this (openedBy, beyin: false) still show beside their opener.
 // Every chat can leave the user a question without waiting (post_question, 2026-12-09, the user: "sen cevabı beklemeden sohbet
 // akmaya devam etsin, soru yalnız orada listelensin"): pending-questions.mjs keeps it; the answer comes back as a message.
+// Every visual chat can pass a finding to another chat with its own send_to_chat (2026-12-10, chat-relay.mjs): the
+// message names the sender, an agent sends only a few per ten minutes and never the same one twice; it cannot open,
+// stop, archive or delete chats. Beyin's send_to_chat is unchanged.
 
 export const CONDUCTOR_SERVER = 'atolye';
 /** The --mcp-config value of the marked chat: only the server's name, nothing secret. */
@@ -110,9 +114,11 @@ export const helperTools = [
   }, ['agent', 'task']),
   tool('helper_result', 'Wait again (up to about 10 minutes) for a helper run_helper started, and get its answer: result text, and for Codex the images it made (full paths).', { id: str('The helper id run_helper returned') }, ['id']),
 ];
+// A worker's send_to_chat: the same name as Beyin's, for passing findings on, not for handing out work.
+const workerSendTool = tool('send_to_chat', 'Send a short finding, result or request to another Workshop chat (find its ID with list_chats). The message arrives with your chat\'s name and ID so it can answer you the same way. Use it only when that chat needs what you found; a few messages per ten minutes at most, never the same text twice. It does not start new work: only Beyin hands out work.', { id: str('Exact chat ID'), text: str('Message in the user language, self-contained') }, ['id', 'text']);
 /** The tools every visual chat gets; the others are only the Beyin chat's. */
-export const WORKER_TOOL_NAMES = ['list_chats', 'read_chat', 'post_question', 'run_helper', 'helper_result'];
-export const workerTools = [...conductorTools.filter(item => WORKER_TOOL_NAMES.includes(item.name)), ...helperTools];
+export const WORKER_TOOL_NAMES = ['list_chats', 'read_chat', 'post_question', 'send_to_chat', 'run_helper', 'helper_result'];
+export const workerTools = [...conductorTools.filter(item => WORKER_TOOL_NAMES.includes(item.name) && item.name !== 'send_to_chat'), workerSendTool, ...helperTools];
 const knownTools = [...conductorTools, ...helperTools, ...browserTools];
 /** The tool list of a chat: all of them for the Beyin chat, the worker set for every other. */
 export const toolsFor = (lead, browser = false) => {
@@ -154,7 +160,7 @@ export async function conductorMessage(message, { refusal, run, tools = conducto
  * The tools' work for the marked chat `self`, on the service's own operations (server.mjs passes them).
  * Every chat it opens records who opened it (openedBy), so the lists can show "Beyin açtı".
  */
-export function conductorRunner({ sessions, createChat, briefChat, follow, taskTitle, issues = null, projectList = async () => [], questions = () => [], answerQuestion = null, deleteChat = null, layouts = null, layoutChanged = () => {}, scratch = '', helpers = null, postQuestion = null }) {
+export function conductorRunner({ sessions, createChat, briefChat, follow, taskTitle, issues = null, projectList = async () => [], questions = () => [], answerQuestion = null, deleteChat = null, layouts = null, layoutChanged = () => {}, scratch = '', helpers = null, postQuestion = null, relays = new RelayLimiter() }) {
   const short = text => { const value = String(text || '').replace(/\s+/g, ' ').trim(); return value.length > 200 ? `${value.slice(0, 199)}…` : value; };
   const brief = (issue, prefix, titles) => ({
     key: `${prefix}-${issue.number}`, title: issue.title, status: issue.status, project: issue.projectId ? (titles.get(issue.projectId) || issue.projectId) : '',
@@ -234,6 +240,18 @@ export function conductorRunner({ sessions, createChat, briefChat, follow, taskT
         return name === 'run_helper' ? helpers.run(live, args) : helpers.result(live, args);
       }
       case 'send_to_chat': {
+        if (!lead) {
+          // A worker passes a finding on (chat-relay.mjs): limited, and it says who sent it.
+          let target = null;
+          try { target = sessions.get(String(args.id || '')); } catch { /* reported below */ }
+          const refused = relayRefusal(self, target);
+          if (refused) throw new Error(refused);
+          const body = typeof args.text === 'string' ? args.text.trim() : '';
+          if (!body) throw new Error(say('Write a message first.', 'Önce bir mesaj yazın.'));
+          if (body.length > RELAY_TEXT_LIMIT) throw new Error(say('Message is too large', 'Mesaj çok büyük'));
+          relays.take(self.id, target.id, body);
+          return delivery(target, await sessions.input(target.id, relayText({ from: self, text: body, by: 'agent' }), { coordinator: true, submit: true }));
+        }
         const chat = other(self, args.id);
         if (chat.agent === 'shell') throw new Error(say('Send work to agent chats only.', 'İşi yalnız ajan sohbetlerine gönderin.'));
         if (typeof args.text !== 'string' || !args.text.trim()) throw new Error(say('Write a message first.', 'Önce bir mesaj yazın.'));
@@ -245,7 +263,7 @@ export function conductorRunner({ sessions, createChat, briefChat, follow, taskT
         await follow(chat.id);
         return { following: true, id: chat.id };
       }
-      case 'interrupt_chat': { const chat = other(self, args.id); await sessions.input(chat.id, '\x03'); return { delivered: 'stop', sessionId: chat.id }; }
+      case 'interrupt_chat': { const chat = other(self, args.id); await sessions.input(chat.id, '\x03', { stopBy: { kind: 'beyin', id: self.id, name: self.name } }); return { delivered: 'stop', sessionId: chat.id }; }
       case 'archive_chat': {
         const chat = other(self, args.id);
         if (args.archive != null && typeof args.archive !== 'boolean') throw new Error(say('archive is true or false.', 'archive true ya da false olmalı.'));

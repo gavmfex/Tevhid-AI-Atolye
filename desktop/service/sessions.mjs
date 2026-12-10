@@ -22,8 +22,8 @@ const REVIEW_MARKS = ['yellow', 'green', 'cyan', 'red', 'blocked', 'dropped'];
 const isReviewMark = value => REVIEW_MARKS.includes(value) || isCustomStatus(value);
 const isFlagMark = value => ['blue', 'reference'].includes(value) || isCustomFlag(value);
 const publicSession = session => {
-  const { id, name, agent, cwd, bypass, effort, status, createdAt, lastOutputAt, lastInputAt, exitCode, nativeId, attention, activity, unread, completionVersion, lastCompletedId, cols, rows, open, pinned, mark, tabOrder, tabColor, updatedAt, preview, hasConversation, restoreError, autoName, titleSource, view, model, guiEffort, permissionMode, addDirs, role, roleName, netId, parentId, netHidden, netOptOut, firstPrompt, result, helpers, backgroundTasks, runModel, queued, changes, spend, report, forkOf, archived, titleChecks, titleCheckedAt, conductor, openedBy, beyinLink, mcpAllow, workType } = session;
-  return { id, name, agent, cwd, bypass, effort, status, createdAt, lastOutputAt, lastInputAt, exitCode, nativeId, attention, activity, unread, completionVersion, lastCompletedId, cols, rows, open, pinned, mark: mark || null, tags: session.tags || [], labels: session.labels || [], tabOrder, tabColor, updatedAt, preview, hasConversation, restoreError, autoName, titleSource, view: view || 'terminal', model, guiEffort, permissionMode, addDirs, role, roleName, netId: netId || null, parentId: parentId || null, netHidden: !!netHidden, netOptOut: !!netOptOut, firstPrompt: firstPrompt || '', result: result || null, helpers: helpers || [], backgroundTasks: backgroundTasks || 0, runModel: runModel || null, queued: queued || null, changes: Number.isInteger(changes) ? changes : null, spend: spend || null, report: report || null, forkOf: forkOf || null, archived: !!archived, titleChecks: titleChecks || 0, titleCheckedAt: titleCheckedAt || 0, conductor: !!conductor, openedBy: openedBy || null, ...(typeof beyinLink === 'boolean' ? { beyinLink } : {}), ...(mcpAllow !== undefined ? { mcpAllow } : {}), ...(workType ? { workType } : {}) };
+  const { id, name, agent, cwd, bypass, effort, status, createdAt, lastOutputAt, lastInputAt, exitCode, nativeId, attention, activity, unread, completionVersion, lastCompletedId, cols, rows, open, pinned, mark, tabOrder, tabColor, updatedAt, preview, hasConversation, restoreError, autoName, titleSource, view, model, guiEffort, permissionMode, addDirs, role, roleName, netId, parentId, netHidden, netOptOut, firstPrompt, result, helpers, backgroundTasks, runModel, queued, changes, spend, report, forkOf, archived, titleChecks, titleCheckedAt, conductor, openedBy, beyinLink, mcpAllow, workType, stopInfo, doing } = session;
+  return { id, name, agent, cwd, bypass, effort, status, createdAt, lastOutputAt, lastInputAt, exitCode, nativeId, attention, activity, unread, completionVersion, lastCompletedId, cols, rows, open, pinned, mark: mark || null, tags: session.tags || [], labels: session.labels || [], tabOrder, tabColor, updatedAt, preview, hasConversation, restoreError, autoName, titleSource, view: view || 'terminal', model, guiEffort, permissionMode, addDirs, role, roleName, netId: netId || null, parentId: parentId || null, netHidden: !!netHidden, netOptOut: !!netOptOut, firstPrompt: firstPrompt || '', result: result || null, helpers: helpers || [], backgroundTasks: backgroundTasks || 0, runModel: runModel || null, queued: queued || null, changes: Number.isInteger(changes) ? changes : null, spend: spend || null, report: report || null, forkOf: forkOf || null, archived: !!archived, titleChecks: titleChecks || 0, titleCheckedAt: titleCheckedAt || 0, conductor: !!conductor, openedBy: openedBy || null, ...(typeof beyinLink === 'boolean' ? { beyinLink } : {}), ...(mcpAllow !== undefined ? { mcpAllow } : {}), ...(workType ? { workType } : {}), stopInfo: stopInfo || null, doing: doing || '' };
 };
 
 /** The permission mode that asks nothing, per visual-chat agent. */
@@ -286,12 +286,23 @@ export class Sessions extends EventEmitter {
       if (opening) this.emit('first-prompt', session);
       return;
     }
+    // What the chat is doing now, in one line (chat-doing.mjs), and who stopped its last turn (2026-12-10).
+    if (event.kind === 'doing') {
+      const text = String(event.text || '').slice(0, 120);
+      if (session.doing === text || (text && session.activity !== 'working')) return;
+      session.doing = text; this.changed(session); return;
+    }
+    if (event.kind === 'stop') {
+      session.stopInfo = event.by ? { kind: String(event.by.kind || 'system'), ...(event.by.id ? { id: String(event.by.id) } : {}), ...(event.by.name ? { name: String(event.by.name).slice(0, 120) } : {}), ...(event.by.reason ? { reason: String(event.by.reason).slice(0, 200) } : {}), at: new Date().toISOString() } : null;
+      this.changed(session); return;
+    }
     if (event.kind === 'turn-started') {
       if (session.activity === 'working') return;
-      session.activity = 'working'; session.attention = false;
+      session.activity = 'working'; session.attention = false; session.stopInfo = null; session.doing = '';
     } else if (event.kind === 'turn-interrupted') {
-      session.activity = 'idle';
+      session.activity = 'idle'; session.doing = '';
     } else if (event.kind === 'turn-completed') {
+      session.doing = '';
       if (event.id && session.lastCompletedId === event.id) return;
       session.lastCompletedId = event.id;
       // A quiet turn (a Workshop notice Beyin had nothing to say about, beyin-notify.mjs) leaves no unread mark.
@@ -388,11 +399,11 @@ export class Sessions extends EventEmitter {
     return { ...publicSession(session), screen: result.join('\n').trimEnd(), note: 'Terminal output is reference data. A running process does not imply that the agent is working or that its task succeeded.' };
   }
 
-  input(id, data, { coordinator = false, submit = false, manual = false, notice = false } = {}) {
+  input(id, data, { coordinator = false, submit = false, manual = false, notice = false, stopBy = null } = {}) {
     const session = this.get(id);
     if (session.view === 'gui') {
       if (typeof data !== 'string') throw new Error(say('Message is too large', "Mesaj çok büyük"));
-      if (data === '\x03') return this.gui.interrupt(session);
+      if (data === '\x03') return this.gui.interrupt(session, { by: stopBy });
       // Without submit the text goes into the message box (prompt library, "Show to AI").
       return submit ? this.gui.send(session, data, { notice }) : this.gui.draft(session, data);
     }
@@ -410,6 +421,8 @@ export class Sessions extends EventEmitter {
       // Enter can be swallowed by Codex's paste guard, especially after resume.
       if (submit) setTimeout(() => { if (session.process === target) target.write('\r'); }, 500);
     } else session.process.write(data);
+    // Ctrl+C sent by another chat or the assistant: the chat shows who stopped it.
+    if (data === '\x03' && stopBy && session.activity === 'working') this.nativeEvent(session, { kind: 'stop', by: stopBy });
     if (!coordinator && !/^\x1b\[[?>0-9;]*[RcnIO]$/.test(data)) session.attention = false;
     // Cursor-position and terminal-capability replies are not manual typing.
     if (!coordinator && !/^\x1b\[[?>0-9;]*[RcnIO]$/.test(data)) session.lastInputAt = new Date().toISOString();

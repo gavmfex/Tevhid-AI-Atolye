@@ -14,6 +14,7 @@ import { BrowserSiteSettings } from './ChatBrowser'
 import { ChatResultSettings } from './ChatResultSettings'
 import { CHAT_LABELS_ID } from './chatLabelsRoute'
 import { openRoute } from './routes'
+import { showOnboarding } from './onboardingEvent'
 
 /** Settings › Phone belongs to the owner's own install: the open copy leaves MobileSettings.tsx out
  * (desktop/acik-yayin.json), and then the section is not shown. */
@@ -113,10 +114,11 @@ export default function WorkspaceSettings({ onClose }: { onClose: () => void }) 
   const pick = (patch: Partial<Settings>) => void change(patch)
   const views = <><option value="gui">{t('Chat (messages)')}</option><option value="terminal">{t('Terminal')}</option></>
   const groups = <>
-    <Group id="general" title="General" hint="Colours, language and how heavy the screen is." words={['Appearance', 'Theme', 'Palettes', 'Layout', 'Language', 'Light mode', 'Terminal', 'Neon', 'Mercan', 'Gece', 'Gündüz', 'Kart', 'Akış', 'Renk']} active={active}>
+    <Group id="general" title="General" hint="Colours, language and how heavy the screen is." words={['Appearance', 'Theme', 'Palettes', 'Layout', 'Language', 'Light mode', 'Terminal', 'Neon', 'Mercan', 'Gece', 'Gündüz', 'Kart', 'Akış', 'Renk', 'Welcome tour', 'Show the welcome tour again']} active={active}>
       <Row label="Language"><select disabled={busy} value={settings.language || lang} onChange={event => pick({ language: event.target.value as Settings['language'] })}><option value="tr">Türkçe</option><option value="en">English</option></select></Row>
       <Toggle label="Light mode" hint="For weak graphics cards: no blur or glow, a calmer 3D viewer and slower live screens." checked={!!settings.lightMode} disabled={busy} onChange={on => { applyLightMode(on); pick({ lightMode: on }) }} />
-      <Block words={['Appearance', 'Theme', 'Palettes', 'Layout', 'Terminal', 'Neon', 'Mercan', 'Gece', 'Gündüz', 'Kart', 'Akış', 'Renk']}><div className="settings-block"><h4>{t('Appearance')}</h4><ThemeSettings settings={settings} change={change} /></div></Block></Group>
+      <Block words={['Appearance', 'Theme', 'Palettes', 'Layout', 'Terminal', 'Neon', 'Mercan', 'Gece', 'Gündüz', 'Kart', 'Akış', 'Renk']}><div className="settings-block"><h4>{t('Appearance')}</h4><ThemeSettings settings={settings} change={change} /></div></Block>
+      <Block words={['Welcome tour', 'Show the welcome tour again']}><div className="settings-block"><h4>{t('Welcome tour')}</h4><p>{t('The short first-run tour: connecting the agents, the main screens and a first project.')}</p><button type="button" className="ct-text" data-onboarding-again onClick={() => { onClose(); showOnboarding() }}>{t('Show the welcome tour again')}</button></div></Block></Group>
     <Group id="chats" title="Chats" hint="Where chats open and how new ones start." words={['Chats inside the Workshop window', 'Default agent', 'Claude chats open as', 'Codex chats open as', 'Tell Beyin when its chats finish', 'Resume interrupted chats', 'Bypass CLI permissions', 'Chat signatures', 'Use Claude chat theme', 'Use Codex chat theme', 'Use Kimi chat theme', 'Result theme', 'Result spacing', 'Result appearance']} active={active}>
       <Toggle label="Chats inside the Workshop window" hint="Turn off to keep all chats together in one separate window. To work in a single chat on its own, drag it out of the window (Ctrl+Shift+D)." checked={settings.chatsDocked !== false} disabled={busy} onChange={on => pick({ chatsDocked: on })} />
       <Row label="Default agent"><select disabled={busy} value={settings.defaultAgent} onChange={event => pick({ defaultAgent: event.target.value as Settings['defaultAgent'] })}><option value="codex">Codex</option><option value="claude">Claude</option><option value="kimi">Kimi</option><option value="shell">PowerShell</option></select></Row>

@@ -9,7 +9,7 @@ type Check = { status: 'available' | 'agent-auth' | 'timeout' | 'unavailable'; t
 type Server = {
   id: string; name: string; client: 'codex' | 'claude' | 'kimi' | 'cursor'; scope: string; enabled: boolean
   readiness: string; transport: string; endpoint: string; executable: string | null; plugin: string | null
-  sources: { scope: string; path: string; effective: boolean }[]; missingEnv: string[]; credentialNames: string[]; canCheck: boolean; canToggle?: boolean; copyTo?: 'claude' | 'codex' | null; connection: Check | null
+  sources: { scope: string; path: string; effective: boolean }[]; missingEnv: string[]; credentialNames: string[]; canCheck: boolean; canToggle?: boolean; canLogin?: boolean; copyTo?: 'claude' | 'codex' | null; connection: Check | null
 }
 type Inventory = { scannedAt: string; servers: Server[]; sources: { client: string; scope: string; path: string }[]; problems: { path: string; message: string }[] }
 const clients = { codex: 'Codex', claude: 'Claude', kimi: 'Kimi', cursor: 'Cursor' }
@@ -51,6 +51,24 @@ export default function McpPanel({ onClose }: { onClose: () => void }) {
     catch (error) { setError(error instanceof Error ? error.message : String(error)) }
     finally { setBusy(value => { const next = new Set(value); next.delete(server.id); return next }) }
   }
+  // Claude Code's own MCP sign-in (desktop/service/mcp.mjs auth, addWeb): the browser opens, the answer shows here.
+  const [signed, setSigned] = useState<{ id: string; ok: boolean; output: string } | null>(null)
+  const signIn = async (server: Server, action: 'login' | 'logout') => {
+    setBusy(value => new Set([...value, server.id])); setError(''); setSigned(null)
+    try { const result = await api<{ ok: boolean; output: string }>('/mcp/auth', { id: server.id, action }); setSigned({ id: server.id, ...result }); await refresh() }
+    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    finally { setBusy(value => { const next = new Set(value); next.delete(server.id); return next }) }
+  }
+  const [webForm, setWebForm] = useState(false)
+  const [web, setWeb] = useState({ name: '', url: '' })
+  const [webResult, setWebResult] = useState<{ ok: boolean; output: string } | null>(null)
+  const [webBusy, setWebBusy] = useState(false)
+  const addWeb = async () => {
+    setWebBusy(true); setError(''); setWebResult(null)
+    try { const result = await api<{ ok: boolean; output: string }>('/mcp/add-web', web); setWebResult(result); if (result.ok) { setWeb({ name: '', url: '' }); await refresh() } }
+    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    finally { setWebBusy(false) }
+  }
   const copyTarget = (server: Server) => server.copyTo && !(inventory?.servers || []).some(item => item.client === server.copyTo && item.name.toLowerCase() === server.name.toLowerCase()) ? server.copyTo : null
   const check = async (server: Server) => {
     setBusy(value => new Set([...value, server.id])); setError('')
@@ -84,12 +102,28 @@ export default function McpPanel({ onClose }: { onClose: () => void }) {
           {copyTarget(server) && <button onClick={() => void copy(server)} disabled={busy.has(server.id)} title={t('Write the same server into the {agent} settings', { agent: clients[copyTarget(server)!] })}>{t('Add to {agent}', { agent: clients[copyTarget(server)!] })}</button>}
           {server.canCheck && <button onClick={() => void check(server)} disabled={busy.has(server.id) || busy.size >= 2} aria-label={t('Check {name} for {agent}', { name: server.name, agent: clients[server.client] })}>{t('Check')}</button>}
         </div>
+        {server.canLogin && <div className="mcp-login">
+          <button onClick={() => void signIn(server, 'login')} disabled={busy.has(server.id)} title={t('claude mcp login: sign in to this server in the browser')}>{t('Sign in')}</button>
+          <button onClick={() => void signIn(server, 'logout')} disabled={busy.has(server.id)} title={t('claude mcp logout: forget this server’s sign-in')}>{t('Sign out')}</button>
+          {busy.has(server.id) && <small>{t('Finish the steps in the browser…')}</small>}
+        </div>}
+        {signed?.id === server.id && <p className={`mcp-note${signed.ok ? '' : ' mcp-fail'}`}>{signed.output || (signed.ok ? t('Done.') : t('It did not work.'))}</p>}
         {server.connection && <p className="mcp-check-time">{t('Checked {time}', { time: new Date(server.connection.checkedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })}</p>}
         {server.connection?.status === 'agent-auth' && <p className="mcp-note">{t('This check cannot reuse the agent’s private login. Use /mcp in that agent to see its authenticated connection.')}</p>}
         {server.connection?.status === 'unavailable' && <p className="mcp-note">{t('The server did not complete the MCP handshake. A local companion app may need to be running.')}</p>}
         <details className="mcp-sources"><summary>{t('Configuration')}{server.sources.length > 1 ? ` · ${t('{count} locations', { count: server.sources.length })}` : ''}</summary>{server.sources.map(source => <div key={source.path}><span>{t(scopes[source.scope] || source.scope)}{source.effective ? ` · ${t('effective source')}` : ` · ${t('lower priority')}`}</span><code>{source.path}</code><button onClick={() => api('/reveal', { path: source.path }).catch(error => setError(String(error.message || error)))}>{t('Show in Explorer')} <Icon name="external" size={12} /></button></div>)}{server.credentialNames.length > 0 && <p>{t('Credentials are hidden.')}</p>}</details>
       </article>)}
       {inventory && !visible.length && <p className="mcp-empty">{t('No MCP servers match these filters.')}</p>}
+    </div>
+    <div className="mcp-web">
+      {!webForm ? <button onClick={() => setWebForm(true)} title={t('claude mcp add --web: finish adding a connector on claude.ai')}><Icon name="plus" size={13} />{t('Add a connector through claude.ai')}</button>
+        : <form onSubmit={event => { event.preventDefault(); void addWeb() }}>
+          <input aria-label={t('Connector name')} placeholder={t('Name (e.g. notion)')} value={web.name} onChange={event => setWeb({ ...web, name: event.target.value })} />
+          <input aria-label={t('Server address')} placeholder="https://…" value={web.url} onChange={event => setWeb({ ...web, url: event.target.value })} />
+          <button type="submit" disabled={webBusy || !web.name.trim() || !web.url.trim()}>{webBusy ? t('Waiting for the browser…') : t('Add')}</button>
+          <button type="button" onClick={() => { setWebForm(false); setWebResult(null) }}>{t('Cancel')}</button>
+        </form>}
+      {webResult && <p className={`mcp-note${webResult.ok ? '' : ' mcp-fail'}`}>{webResult.output || (webResult.ok ? t('Done.') : t('It did not work.'))}</p>}
     </div>
     <footer className="mcp-footer"><p>{t('Enabled means configured. A check opens its own temporary connection; each chat keeps its own MCP session. Desktop app connectors are managed by their host.')}</p><button onClick={() => { navigator.clipboard.writeText('/mcp').then(() => setCopied(true)).catch(error => setError(String(error.message || error))) }}>{copied ? t('Copied /mcp') : t('Copy /mcp for chat status')}</button></footer>
   </div>

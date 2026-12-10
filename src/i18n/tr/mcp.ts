@@ -69,5 +69,19 @@ const dict: Record<string, string> = {
   '{name} on or off': '{name} açık/kapalı',
   'Add to {agent}': '{agent} için de ekle',
   'Write the same server into the {agent} settings': 'Aynı sunucuyu {agent} ayarlarına da yaz',
+  // 2026-12-10: hedef kipi, sohbet durumu ve durduranı, sohbetten sohbete mesaj, MCP girişi
+  'claude mcp login: sign in to this server in the browser': 'claude mcp login: bu sunucuya tarayıcıda giriş yap',
+  'claude mcp logout: forget this server’s sign-in': 'claude mcp logout: bu sunucunun girişini unut',
+  'Sign in': 'Giriş yap',
+  'Sign out': 'Çıkış yap',
+  'Finish the steps in the browser…': 'Tarayıcıdaki adımları bitir…',
+  'Done.': 'Tamam.',
+  'It did not work.': 'Olmadı.',
+  'claude mcp add --web: finish adding a connector on claude.ai': 'claude mcp add --web: bağlayıcıyı claude.ai üzerinde eklemeyi bitir',
+  'Add a connector through claude.ai': 'claude.ai üzerinden bağlayıcı ekle',
+  'Connector name': 'Bağlayıcı adı',
+  'Name (e.g. notion)': 'Ad (ör. notion)',
+  'Server address': 'Sunucu adresi',
+  'Waiting for the browser…': 'Tarayıcı bekleniyor…',
 }
 export default dict

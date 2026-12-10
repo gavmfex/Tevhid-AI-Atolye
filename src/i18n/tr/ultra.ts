@@ -141,5 +141,7 @@ const tr: Record<string, string> = {
   'Jobs': 'İşler',
   'Jobs by project': 'Projelere göre işler',
   'Pick another filter or clear the search.': 'Başka bir süzgeç seç ya da aramayı temizle.',
+  // 2026-12-10: hedef kipi, sohbet durumu ve durduranı, sohbetten sohbete mesaj, MCP girişi
+  'Working · {time} · {doing}': 'Çalışıyor · {time} · {doing}',
 }
 export default tr

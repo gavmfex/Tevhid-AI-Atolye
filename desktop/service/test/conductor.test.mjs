@@ -160,7 +160,13 @@ test('the Beyin chat gets all the chat tools, every other chat the worker set, o
     assert.ok((await entries()).filter(Array.isArray).at(-1).includes(CONDUCTOR_MCP), 'A chat Beyin opened gets the worker tools.');
     assert.match(await ask(brain.id, `beyin:read_chat {"id":"${worker.id}"}`), /Kapı hazır/);
     // A worker opens no visible chat (2026-11-24, "kendisi yönetsin, altında görünsün"): open, send and follow are gone.
-    for (const name of ['open_chat', 'send_to_chat', 'follow_chat']) assert.match(await ask(worker.id, `beyin:${name} {"agent":"codex","name":"Kapı konsepti","id":"${brain.id}","text":"x"}`), /^Araç: hata.*Beyin/, `${name} stays with Beyin.`);
+    // A worker passes a finding to another chat (2026-12-10, chat-relay.mjs): it says who sent it, never twice, never to itself.
+    const relayed = result(await ask(worker.id, `beyin:send_to_chat {"id":"${codexWorker.id}","text":"Kapı ölçüsü 2 m"}`));
+    assert.equal(relayed.id, codexWorker.id);
+    await until(async () => (await call(`/gui/${codexWorker.id}`)).data.messages.some(message => message.role === 'user' && message.text.includes(`[${worker.name} sohbetinden gelen mesaj`) && message.text.includes('Kapı ölçüsü 2 m')));
+    assert.match(await ask(worker.id, `beyin:send_to_chat {"id":"${codexWorker.id}","text":"Kapı ölçüsü 2 m"}`), /^Araç: hata.*zaten/);
+    assert.match(await ask(worker.id, `beyin:send_to_chat {"id":"${worker.id}","text":"kendime"}`), /^Araç: hata.*kendi/);
+    for (const name of ['open_chat', 'follow_chat']) assert.match(await ask(worker.id, `beyin:${name} {"agent":"codex","name":"Kapı konsepti","id":"${brain.id}","text":"x"}`), /^Araç: hata.*Beyin/, `${name} stays with Beyin.`);
     assert.ok(!service.sessions.active().some(item => item.openedBy?.id === worker.id), 'No sub-chat was opened.');
     // run_helper: the other agent works as the worker's own helper, on its helper cards, and its answer comes back.
     const helped = result(await ask(worker.id, `beyin:run_helper ${JSON.stringify({ agent: 'codex', name: 'Kapı konsepti', task: 'Kapı için konsept çiz' })}`));

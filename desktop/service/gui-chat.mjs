@@ -15,6 +15,8 @@ import { beyinShown, isNoticeMessage, lastNoticeTurn, noticeLines } from './beyi
 import { forgetToolImages, messageContent, saveToolImages } from './chat-images.mjs';
 import { suggestionsFrom } from './ai-title.mjs';
 import { CONDUCTOR_MCP, CONDUCTOR_SERVER, conductorMessage, toolsFor } from './conductor.mjs';
+import { GOAL_CONDITION_LIMIT, endGoal, goalCommand, goalFeedback, goalMessage, goalTurns, newGoal } from './chat-goal.mjs';
+import { doingLine } from './chat-doing.mjs';
 
 // Visual chats: Claude Code runs headless (`-p --input-format/--output-format stream-json`) with
 // the user's own CLI login, and this module turns its event stream into chat messages:
@@ -108,7 +110,7 @@ export class GuiChats extends EventEmitter {
 
   chat(session) {
     let chat = this.chats.get(session.id);
-    if (!chat) { chat = { messages: [], loaded: null, process: null, working: false, pending: new Map(), tools: new Map(), controls: new Map(), current: null, saveTimer: null, emitTimers: new Map(), modelName: null, context: null, mcp: null, activeMode: null, queue: [], paused: false, sendNow: null, canSteer: false, steerStall: null, delivering: false, stopRequested: false, stopped: null, tasks: new Map() }; this.chats.set(session.id, chat); }
+    if (!chat) { chat = { messages: [], loaded: null, process: null, working: false, pending: new Map(), tools: new Map(), controls: new Map(), current: null, saveTimer: null, emitTimers: new Map(), modelName: null, context: null, mcp: null, activeMode: null, queue: [], paused: false, sendNow: null, canSteer: false, steerStall: null, delivering: false, stopRequested: false, stopped: null, tasks: new Map(), goal: null }; this.chats.set(session.id, chat); }
     return chat;
   }
   async load(session) {
@@ -119,6 +121,8 @@ export class GuiChats extends EventEmitter {
       // Requests from a previous run cannot be answered any more.
       chat.messages = (saved.messages || []).map(message => message.role === 'permission' && message.permission?.status === 'pending' ? { ...message, permission: { ...message.permission, status: 'expired' } } : message);
       chat.modelName = saved.modelName || null;
+      // Goal mode (chat-goal.mjs): Claude Code brings an active goal back on resume, so it stays active here too.
+      chat.goal = saved.goal && typeof saved.goal.condition === 'string' ? saved.goal : null;
       chat.costSeen = saved.costSeen;
       // Older runs could save a whole turn's total here; a value above the window is not real.
       chat.context = saved.context && saved.context.used <= saved.context.window ? saved.context : null;
@@ -140,7 +144,7 @@ export class GuiChats extends EventEmitter {
   }
   /** Everything the composer shows besides the messages. */
   status(session, chat) {
-    return { working: chat.working, turnStarted: chat.working ? chat.turnStarted ?? null : null, modelName: chat.modelName, settings: this.settings(session), context: chat.context, mcp: chat.mcp, activeMode: chat.activeMode, queue: chat.queue, paused: chat.paused && chat.queue.length > 0, canSteer: this.canSteer(session, chat), suggestions: chat.working ? [] : chat.suggestions || [], takeBack: !chat.working && !!chat.stopped, tasks: [...chat.tasks.values()], limit: chat.limit || null };
+    return { working: chat.working, turnStarted: chat.working ? chat.turnStarted ?? null : null, modelName: chat.modelName, settings: this.settings(session), context: chat.context, mcp: chat.mcp, activeMode: chat.activeMode, queue: chat.queue, paused: chat.paused && chat.queue.length > 0, canSteer: this.canSteer(session, chat), suggestions: chat.working ? [] : chat.suggestions || [], takeBack: !chat.working && !!chat.stopped, tasks: [...chat.tasks.values()], limit: chat.limit || null, goal: chat.goal || null };
   }
   /** Whether a message can join the running turn: Claude Code that reports message lifecycles, or Codex in a turn. */
   canSteer(session, chat) {
@@ -246,6 +250,8 @@ export class GuiChats extends EventEmitter {
     if (chat.working) {
       chat.working = false; chat.current = null; chat.prompt = null;
       if (message && !this.closed) this.push(session, chat, { role: 'error', text: message });
+      if (!chat.stopRequested && !this.closed) this.sessions.nativeEvent(session, { kind: 'stop', by: { kind: 'system', reason: message ? 'error' : 'exit' } });
+      if (chat.goal?.state === 'active') chat.goal = endGoal(chat.goal, 'stopped');
       this.sessions.nativeEvent(session, { kind: 'turn-interrupted' });
       // Stopped by an error, not by the user: the one thing that must not stay unnoticed.
       if (message && !this.closed && !chat.stopRequested) this.sessions.nativeEvent(session, { kind: 'attention', ask: 'error', text: say('The chat stopped with an error.', 'Sohbet hatayla durdu.') });
@@ -298,6 +304,7 @@ export class GuiChats extends EventEmitter {
   async deliver(session, chat, message, { notice = false, resumeInterrupted = false } = {}) {
     chat.paused = false; chat.suggestions = []; chat.suggestTurn = null; chat.stopRequested = false; chat.stopped = null; chat.selfStarted = false; chat.startsTurn = false;
     if (session.agent === 'codex') return this.sendCodex(session, chat, message, { notice, resumeInterrupted });
+    if (!notice) this.goalSent(session, chat, message);
     chat.delivering = true;
     let content;
     try { await this.ensureProcess(session, chat); content = await messageContent(message); } finally { chat.delivering = false; }
@@ -519,6 +526,7 @@ export class GuiChats extends EventEmitter {
     if (event.parent_tool_use_id) return void this.taskSteps(session, chat, event); // A sub-agent's own steps; its result arrives on the Task tool.
     if (event.type === 'stream_event') return this.streamEvent(session, chat, event.event);
     if (event.type === 'assistant') return this.assistantEvent(session, chat, event.message, event.uuid);
+    if (event.type === 'user' && event.isSynthetic && chat.goal?.state === 'active') { const reason = goalFeedback(event.message); if (reason !== null) return this.goalTurn(session, chat, reason); }
     if (event.type === 'user') return this.toolResults(session, chat, event.message, event.tool_use_result ?? event.toolUseResult);
     if (event.type === 'result') return this.finished(session, chat, event);
   }
@@ -552,6 +560,7 @@ export class GuiChats extends EventEmitter {
     } else if (event.type === 'content_block_stop') {
       const block = message.blocks[current.indexes.get(event.index)];
       if (block?.type === 'tool' && block.input === null) { try { block.input = JSON.parse(block.partial || '{}'); } catch { block.input = {}; } }
+      if (block?.type === 'tool') this.doing(session, block.name, block.input);
       if (block) delete block.partial;
     } else return;
     this.emitMessage(session, chat, message, event.type === 'content_block_delta');
@@ -567,7 +576,7 @@ export class GuiChats extends EventEmitter {
       if (item.type === 'tool_use') {
         const known = chat.tools.get(item.id);
         if (known) { known.message.blocks[known.index].input = item.input; delete known.message.blocks[known.index].partial; }
-        else { message.blocks.push({ type: 'tool', id: item.id, name: item.name, input: item.input, done: false }); chat.tools.set(item.id, { message, index: message.blocks.length - 1 }); }
+        else { message.blocks.push({ type: 'tool', id: item.id, name: item.name, input: item.input, done: false }); chat.tools.set(item.id, { message, index: message.blocks.length - 1 }); this.doing(session, item.name, item.input); }
       } else if (item.type === 'text' && !message.blocks.some(block => block.type === 'text' && block.text)) message.blocks.push({ type: 'text', text: item.text });
     }
     this.emitMessage(session, chat, message);
@@ -782,6 +791,7 @@ export class GuiChats extends EventEmitter {
     if (session.agent === 'codex') chat.tokensCounted = chat.tokensTotal || 0;
     this.sessions.addSpend?.(session.id, { ms: chat.turnStarted ? Date.now() - chat.turnStarted : 0, usd: this.turnCost(session, chat, event.total_cost_usd), tokens });
     const stop = this.stoppedTurn(session, chat);
+    this.goalEnded(session, chat);
     // A prompt stopped before any answer goes back to the message box instead (afterStop).
     if (event.subtype && event.subtype !== 'success' && stop?.answered !== false) this.push(session, chat, { role: 'error', text: event.subtype === 'error_during_execution' ? say('The turn was stopped.', 'Tur durduruldu.') : say(`Claude Code ended the turn: ${event.subtype}`, `Claude Code turu bitirdi: ${{ error_max_turns: 'adım sınırına ulaştı', error_max_budget_usd: 'bütçe sınırına ulaştı', error_max_structured_output_retries: 'yanıt biçimi tutturulamadı' }[event.subtype] || event.subtype}`) });
     const last = [...chat.messages].reverse().find(message => message.role === 'assistant');
@@ -969,13 +979,66 @@ export class GuiChats extends EventEmitter {
     this.emitMessage(session, chat, message);
   }
 
-  async interrupt(session) {
+  /** `by`: who stops the turn ({ kind: 'user' | 'beyin' | 'chat' | 'assistant' | 'system', id?, name?, reason? }); the user without one. */
+  async interrupt(session, { by = null } = {}) {
     const chat = await this.load(session);
     if (!chat.working || !chat.process) return { stopped: false };
+    this.sessions.nativeEvent(session, { kind: 'stop', by: by || { kind: 'user' } });
+    // A stopped goal is cleared once the turn ends (goalEnded): Claude Code would otherwise carry it on with the next message.
+    if (chat.goal?.state === 'active') chat.goalStop = by?.reason === 'goal-limit' ? 'limit' : 'stopped';
     // Stop holds the queue: nothing waiting starts by itself until the user sends again.
     chat.paused = true; chat.sendNow = null; chat.stopRequested = true;
     this.emitState(session, chat);
     return this.stopTurn(session, chat);
+  }
+  // ── Goal mode (chat-goal.mjs) ──
+  /** Starts a goal from the Workshop's form: the /goal message with its turn clause, and the hard limit kept here. */
+  async setGoal(session, { condition, maxTurns } = {}) {
+    if (session.agent !== 'claude') throw new Error(say('Goals work in Claude Code chats.', 'Hedef Claude Code sohbetlerinde çalışır.'));
+    const text = String(condition || '').trim();
+    if (!text) throw new Error(say('Write the condition first.', 'Önce bitti sayılma koşulunu yazın.'));
+    if (text.length > GOAL_CONDITION_LIMIT - 60) throw new Error(say('The condition is too long.', 'Koşul çok uzun.'));
+    const chat = await this.load(session);
+    chat.nextGoalTurns = goalTurns(maxTurns);
+    return this.send(session, goalMessage(text, chat.nextGoalTurns));
+  }
+  /** Ends the goal: a running goal turn is stopped (and the goal cleared after it), otherwise `/goal clear` is sent. */
+  async clearGoal(session) {
+    const chat = await this.load(session);
+    if (chat.goal?.state !== 'active') { chat.goal = null; this.save(session, chat); this.emitState(session, chat); return { cleared: true }; }
+    if (chat.working) return this.interrupt(session, { by: { kind: 'user', reason: 'goal-clear' } });
+    return this.send(session, '/goal clear');
+  }
+  /** A message the chat sends: `/goal <condition>` starts a goal here too, `/goal clear` ends it. */
+  goalSent(session, chat, message) {
+    const command = session.agent === 'claude' ? goalCommand(message) : null;
+    if (!command) return;
+    if (command.action === 'set') { chat.goal = newGoal(command.condition, goalTurns(chat.nextGoalTurns)); chat.goalStop = null; }
+    else if (command.action === 'clear' && chat.goal?.state === 'active') chat.goal = endGoal(chat.goal, 'cleared');
+    chat.nextGoalTurns = null;
+    this.save(session, chat);
+  }
+  /** The goal's check said "not yet": one more turn, stopped once the limit is passed. */
+  goalTurn(session, chat, reason) {
+    chat.goal = { ...chat.goal, turns: chat.goal.turns + 1, reason };
+    this.save(session, chat);
+    this.emitState(session, chat);
+    if (chat.goal.turns >= chat.goal.maxTurns && !chat.goalStop) void this.interrupt(session, { by: { kind: 'system', reason: 'goal-limit' } });
+  }
+  /** The goal's turn ended: by itself (done) or stopped; a stopped goal is cleared in Claude Code as well. */
+  goalEnded(session, chat) {
+    if (chat.goal?.state !== 'active') { chat.goalStop = null; return; }
+    const stop = chat.goalStop; chat.goalStop = null;
+    chat.goal = endGoal(chat.goal, stop || 'done');
+    this.save(session, chat);
+    if (!stop) return;
+    const paused = chat.paused;
+    setImmediate(() => this.deliver(session, chat, '/goal clear').then(() => { chat.paused = paused; this.emitState(session, chat); }).catch(() => {}));
+  }
+  /** What the chat does now, from a tool call (chat-doing.mjs). */
+  doing(session, name, input) {
+    const line = doingLine(name, input);
+    if (line) this.sessions.nativeEvent(session, { kind: 'doing', text: line });
   }
   async stopTurn(session, chat) {
     if (!chat.working || !chat.process) return { stopped: false };
@@ -1211,7 +1274,7 @@ export class GuiChats extends EventEmitter {
     if (!chat?.loaded) return;
     clearTimeout(chat.saveTimer); chat.saveTimer = null;
     await mkdir(this.folder, { recursive: true });
-    await saveJson(path.join(this.folder, `${id}.json`), { messages: chat.messages, modelName: chat.modelName, context: chat.context, costSeen: chat.costSeen, queue: chat.queue.map(({ id, text, at, notice }) => ({ id, text, at, ...(notice ? { notice: true } : {}) })), tasks: [...chat.tasks.values()], limit: chat.limit || null });
+    await saveJson(path.join(this.folder, `${id}.json`), { messages: chat.messages, modelName: chat.modelName, context: chat.context, costSeen: chat.costSeen, queue: chat.queue.map(({ id, text, at, notice }) => ({ id, text, at, ...(notice ? { notice: true } : {}) })), tasks: [...chat.tasks.values()], limit: chat.limit || null, goal: chat.goal || null });
   }
   async close() {
     this.closed = true;

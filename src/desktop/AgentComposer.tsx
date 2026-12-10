@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, captureRegion, keepUnsent, onServiceEvent, phoneScreenshot, pickFiles, pickFolder, reportError, type PhoneDevice, surface, takeDraft, unsentText, uploadAttachment, uploadImage, windowAction } from './client'
+import { api, captureRegion, keepUnsent, onServiceEvent, useDesktop, phoneScreenshot, pickFiles, pickFolder, reportError, type PhoneDevice, surface, takeDraft, unsentText, uploadAttachment, uploadImage, windowAction } from './client'
 import type { ChatSession } from './types'
 import { BrandMark, Icon } from './Icons'
 import { fileUrl } from './fileUrl'
@@ -12,6 +12,12 @@ import { claudeModes, codexModes, effortLabels } from './chatChoices'
 import './agent-composer.css'
 import { draggedPaths, draggingOwn, dragFiles, takeDragged } from './sendToChat'
 import { revisionBlock, visibleNotes, withRevisions } from './revisionText'
+import GoalBar from './GoalBar'
+import type { ChatGoal } from './types'
+
+/** A chat's @ handle (desktop/service/chat-relay.mjs chatHandle): its name with dashes for spaces. */
+export const chatHandle = (name: string) => name.trim().replace(/\s+/g, '-')
+const fold = (value: string) => value.toLocaleLowerCase('tr')
 
 // The message box of a visual chat, laid out like Claude Code's: folder chips above, the text
 // box with attachments, and a bar below with +, voice, permission mode, model, effort and usage.
@@ -72,7 +78,7 @@ function Ring({ fraction }: { fraction: number | null }) {
   </svg>
 }
 
-export default function AgentComposer({ session, settings, modelName, models, working, waiting, context, limits, commands, mcp, activeMode, configure, send, suggestion, stop, inputRef, takeBack, history = [], spinOff }: {
+export default function AgentComposer({ session, settings, modelName, models, working, waiting, context, limits, commands, mcp, activeMode, configure, send, suggestion, stop, inputRef, takeBack, history = [], spinOff, goal = null }: {
   session: ChatSession; settings: ComposerSettings; modelName: string | null; models: ModelOption[]; working: boolean; waiting: boolean
   context: { used: number; window: number } | null; limits: Limits; commands: SlashCommand[]; mcp: McpServer[] | null; activeMode: string | null
   configure: (patch: Partial<ComposerSettings>) => void; send: (text: string) => Promise<boolean>; suggestion: string | null; stop: () => void
@@ -83,6 +89,8 @@ export default function AgentComposer({ session, settings, modelName, models, wo
   history?: string[]
   /** Alt+Enter: the message starts a new chat in the same folder instead (work outside this chat's task). */
   spinOff?: (text: string) => Promise<boolean>
+  /** Goal mode (desktop/service/chat-goal.mjs): the chat's goal, shown above the box with its turns and an end button. */
+  goal?: ChatGoal | null
 }) {
   // A handoff can open this chat with its first message waiting here; else what the user typed and did not send.
   const [draft, setDraft] = useState(() => takeDraft(session.id) || unsentText(session.id))
@@ -237,11 +245,25 @@ export default function AgentComposer({ session, settings, modelName, models, wo
     }, 120)
     return () => { live = false; clearTimeout(timer) }
   }, [mentionQuery, session.id])
-  const mentionMatches = mentionQuery !== null && mentionFound.query === mentionQuery ? mentionFound.items : []
+  // "@sohbet-adı …" at the start of the message sends it to that chat instead (chat-relay.mjs): open agent chats come first.
+  const { sessions: allChats } = useDesktop()
+  const relayChats = useMemo(() => allChats.filter(item => item.id !== session.id && item.agent !== 'shell' && !item.archived && item.open), [allChats, session.id])
+  const leadingMention = !!mention && caret - mention[0].length === 0
+  const chatMatches = leadingMention && mentionQuery !== null ? relayChats.filter(item => fold(chatHandle(item.name)).includes(fold(mentionQuery))).slice(0, 5) : []
+  const fileMatches = mentionQuery !== null && mentionFound.query === mentionQuery ? mentionFound.items : []
+  const mentionMatches: { path: string; folder: boolean; chat?: ChatSession }[] = [...chatMatches.map(chat => ({ path: chatHandle(chat.name), folder: false, chat })), ...fileMatches]
   const mentionOpen = mentionMatches.length > 0 && mentionClosed !== mentionKey && !slashOpen && !menu
-  const pickMention = (item: { path: string; folder: boolean }) => {
+  const pickMention = (item: { path: string; folder: boolean; chat?: ChatSession }) => {
     if (!mention) return
     const start = caret - mention[0].length + mention[1].length
+    if (item.chat) {
+      const reference = `@${item.path} `
+      const next = `${draft.slice(0, start)}${reference}${draft.slice(caret)}`
+      const at = start + reference.length
+      setDraft(next); setCaret(at); setMentionIndex(0)
+      window.requestAnimationFrame(() => { const element = inputRef.current; if (element && element.value === next) { element.focus(); element.setSelectionRange(at, at) } })
+      return
+    }
     // A folder ends with / so its files are offered next.
     const name = item.folder ? `${item.path}/` : item.path
     const reference = /\s/.test(name) ? `@"${name}"` : `@${name}`
@@ -296,7 +318,22 @@ export default function AgentComposer({ session, settings, modelName, models, wo
   const addFolder = () => { setMenu(null); pickFolder(session.cwd).then(folder => { if (folder) configure({ addDirs: [...(settings.addDirs || []), folder] }) }).catch(reportError) }
   const removeFolder = (folder: string) => configure({ addDirs: (settings.addDirs || []).filter(item => item !== folder) })
 
+  const [relayed, setRelayed] = useState<string | null>(null)
+  const [goalForm, setGoalForm] = useState(false)
+  useEffect(() => { if (!relayed) return; const timer = window.setTimeout(() => setRelayed(null), 5000); return () => clearTimeout(timer) }, [relayed])
+  /** "@sohbet-adı metin": the chat it names and the text without the mention, or null for a message of this chat. */
+  const relayOf = (message: string) => {
+    const match = /^@(\S+)\s+([\s\S]+)$/.exec(message)
+    const chat = match && relayChats.find(item => fold(chatHandle(item.name)) === fold(match[1]))
+    return chat && match ? { chat, text: match[2].trim() } : null
+  }
+  const relay = (chat: ChatSession) => async (text: string) => {
+    try { await api(`/sessions/${session.id}/relay`, { to: chat.id, text }); setRelayed(chat.name); return true }
+    catch (error) { reportError(error); return false }
+  }
   const submit = async (target = send) => {
+    const leading = target === send ? relayOf(draft.trim()) : null
+    if (leading && !attachments.length) { const previous = draft; setDraft(''); if (!await relay(leading.chat)(leading.text)) setDraft(previous); return }
     const text = draft.trim()
     // While the agent works the message goes to the chat's queue (ChatFlow.tsx) and waits for its turn.
     if (!text && !attachments.length) return
@@ -417,6 +454,8 @@ export default function AgentComposer({ session, settings, modelName, models, wo
       <span className="ac-mascot" title={working ? t('{agent} is working', { agent: name }) : undefined}><BrandMark size={20} /></span>
     </div>
 
+    {!codex && <GoalBar chatId={session.id} goal={goal} formOpen={goalForm} closeForm={() => { setGoalForm(false); inputRef.current?.focus() }} />}
+    {relayed && <p className="ac-relayed" role="status">{t('Sent to the {name} chat.', { name: relayed })}</p>}
     <div className={`ac-box${dragging ? ' dragging' : ''}`} onDragOver={event => { if (draggingOwn(event) || Array.from(event.dataTransfer.items).some(item => item.kind === 'file')) { event.preventDefault(); setDragging(true) } }} onDragLeave={() => setDragging(false)} onDrop={event => void drop(event)}>
       {slashOpen && <div className="ac-slash" role="listbox" aria-label={t('Slash commands')}>
         {slashMatches.map((command, index) => <button key={command.name} role="option" aria-selected={index === slashIndex} className={index === slashIndex ? 'active' : ''} onMouseEnter={() => setSlashIndex(index)} onMouseDown={event => { event.preventDefault(); pickCommand(command) }}>
@@ -424,7 +463,10 @@ export default function AgentComposer({ session, settings, modelName, models, wo
         </button>)}
       </div>}
       {mentionOpen && <div className="ac-slash ac-mention" role="listbox" aria-label={t('Files and folders')}>
-        {mentionMatches.map((item, index) => { const at = item.path.lastIndexOf('/'); return <button key={item.path} role="option" aria-selected={index === mentionIndex} className={index === mentionIndex ? 'active' : ''} title={item.path} onMouseEnter={() => setMentionIndex(index)} onMouseDown={event => { event.preventDefault(); pickMention(item) }}>
+        {mentionMatches.map((item, index) => { if (item.chat) return <button key={`chat:${item.chat.id}`} role="option" aria-selected={index === mentionIndex} className={`ac-mention-chat${index === mentionIndex ? ' active' : ''}`} title={t('Send the message to the {name} chat', { name: item.chat.name })} onMouseEnter={() => setMentionIndex(index)} onMouseDown={event => { event.preventDefault(); pickMention(item) }}>
+          <Icon name="chats" size={13} /><strong>{item.chat.name}</strong><span>{t('Chat · the message goes there')}</span>
+        </button>
+        const at = item.path.lastIndexOf('/'); return <button key={item.path} role="option" aria-selected={index === mentionIndex} className={index === mentionIndex ? 'active' : ''} title={item.path} onMouseEnter={() => setMentionIndex(index)} onMouseDown={event => { event.preventDefault(); pickMention(item) }}>
           <Icon name={item.folder ? 'folder' : 'files'} size={13} /><strong>{item.path.slice(at + 1)}{item.folder ? '/' : ''}</strong><span>{at > 0 ? item.path.slice(0, at) : ''}</span>
         </button> })}
       </div>}
@@ -460,6 +502,13 @@ export default function AgentComposer({ session, settings, modelName, models, wo
             setDraft(next); setCaret(next.length); setMentionClosed('')
             window.requestAnimationFrame(() => { const element = inputRef.current; if (element) { element.focus(); element.setSelectionRange(next.length, next.length) } })
           }}><Icon name="files" size={14} /><span>{t('Mention a file')}</span><kbd>@</kbd></button>
+          <button className="ac-item" onClick={() => {
+            setMenu(null)
+            const next = draft.startsWith('@') ? draft : `@${draft ? ` ${draft}` : ''}`
+            setDraft(next); setCaret(1); setMentionClosed('')
+            window.requestAnimationFrame(() => { const element = inputRef.current; if (element) { element.focus(); element.setSelectionRange(1, 1) } })
+          }} disabled={!relayChats.length} title={t('Write @ and the chat name at the start: the message goes to that chat')}><Icon name="chats" size={14} /><span>{t('Send to another chat')}</span><kbd>@</kbd></button>
+          {!codex && <button className="ac-item" onClick={() => { setMenu(null); setGoalForm(true) }} title={t('Claude Code /goal: the chat keeps working until the condition holds')}><Icon name="flag" size={14} /><span>{t('Set a goal')}</span><kbd>/goal</kbd></button>}
           {spinOff && <button className="ac-item" onClick={() => { setMenu(null); void submit(spinOff) }} disabled={!draft.trim() && !attachments.length} title={t('For work outside this chat: the message starts a new chat in the same folder')}><Icon name="compose" size={14} /><span>{t('Send in a new chat')}</span><kbd>Alt+Enter</kbd></button>}
           <div className="ac-sep" />
           <button className="ac-item" onClick={() => setMenu('connectors')}><Glyph name="plug" /><span>{t('Connectors')}</span><Glyph name="chevronRight" size={13} /></button>

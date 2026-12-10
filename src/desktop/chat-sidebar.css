@@ -56,6 +56,9 @@
 .side-chat.selected.faded .side-chat-open{color:var(--ink-3)!important}
 .side-chat.selected.faded:hover{background:var(--hover)}
 .side-chat-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* What a working chat does now, one muted line beside its name (2026-12-10, desktop/service/chat-doing.mjs). */
+.side-chat-doing{flex:0 1 auto;max-width:48%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--ink-3)}
+.chat-sidebar.compact .side-chat-doing{display:none}
 .side-chat-out{flex:none;display:inline-flex;color:var(--ink-3)}.chat-sidebar.compact .side-chat-out{display:none}
 .side-chat-more{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:3px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--ink-3)!important;opacity:0;flex-shrink:0}
 .side-chat:hover .side-chat-more,.side-chat.menu-open .side-chat-more,.side-chat-more:focus-visible{opacity:1}

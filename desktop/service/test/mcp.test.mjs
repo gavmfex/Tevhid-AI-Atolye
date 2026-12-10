@@ -108,3 +108,26 @@ test('agent environment forwards only explicitly scoped MCP values from the proj
   assert.equal(env.ATOLYE_MCP_FIXTURE_VALUE,'mcp-value');
   assert.notEqual(env.OPENAI_KEY,'private-voice-key'); assert.notEqual(env.UNRELATED_FIXTURE_KEY,'private-value');
 });
+
+test('Claude MCP sign-in runs claude mcp login, logout and add --web for remote Claude servers only', async () => {
+  const calls = [];
+  const cli = async (args, options) => { if (args.includes('--help')) return { code: 0, output: '  --web  Finish adding on claude.ai' }; calls.push({ args, timeout: options.timeout }); return { code: 0, output: '\u001b[32mAuthenticated\u001b[0m with https://auth.example/callback?code=secret-code' }; };
+  const { repo, home, json, inventory } = await fixture({ cli });
+  await json(path.join(home, '.claude.json'), { mcpServers: { sentry: { type: 'http', url: 'https://mcp.sentry.example/mcp' }, local: { command: process.execPath } } });
+  await writeFile(path.join(home, '.codex/config.toml'), '[mcp_servers.remote]\nurl="https://remote.example/mcp"\n');
+  const { servers } = await inventory.list();
+  const sentry = servers.find(item => item.name === 'sentry'), local = servers.find(item => item.name === 'local'), codex = servers.find(item => item.client === 'codex');
+  assert.equal(sentry.canLogin, true); assert.equal(local.canLogin, false); assert.equal(codex.canLogin, false);
+  const signed = await inventory.auth(sentry.id, 'login');
+  assert.deepEqual(calls.at(-1).args, ['mcp', 'login', 'sentry']); assert.equal(signed.ok, true);
+  assert.equal(signed.output, 'Authenticated with https://auth.example/…', 'No escape codes, nothing of the address beyond its host.');
+  await inventory.auth(sentry.id, 'logout');
+  assert.deepEqual(calls.at(-1).args, ['mcp', 'logout', 'sentry']);
+  await assert.rejects(inventory.auth(local.id, 'login'), /uzak|remote/i);
+  await assert.rejects(inventory.auth(sentry.id, 'delete'), /login|giriş/i);
+  const added = await inventory.addWeb('notion', 'https://mcp.notion.example/mcp');
+  assert.deepEqual(calls.at(-1).args, ['mcp', 'add', '--web', 'notion', 'https://mcp.notion.example/mcp']); assert.equal(added.name, 'notion');
+  await assert.rejects(inventory.addWeb('bad name', 'https://x.example'), /name|Ad/);
+  await assert.rejects(inventory.addWeb('ok', 'http://x.example'), /https/);
+  assert.ok(repo);
+});

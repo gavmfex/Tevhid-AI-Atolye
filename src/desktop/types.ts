@@ -38,7 +38,14 @@ export interface ChatSession {
   conductor?: boolean; openedBy?: { id: string; name: string; beyin?: boolean } | null
   /** The link to Beyin (desktop/service/beyin-notify.mjs linkedToBeyin): false cut, true set; absent: the default. */
   beyinLink?: boolean
+  /** Who stopped the last turn (2026-12-10): the user, Beyin, another chat, the assistant or the system (an error, the goal's turn limit). */
+  stopInfo?: StopInfo | null
+  /** What the chat does now, in one line (desktop/service/chat-doing.mjs); empty when it is not working. */
+  doing?: string
 }
+export interface StopInfo { kind: 'user' | 'beyin' | 'chat' | 'assistant' | 'system'; id?: string; name?: string; reason?: string; at: string }
+/** Goal mode (desktop/service/chat-goal.mjs): Claude Code's /goal with the Workshop's turn limit. */
+export interface ChatGoal { condition: string; maxTurns: number; turns: number; reason: string; state: 'active' | 'done' | 'limit' | 'stopped' | 'cleared'; startedAt: string; endedAt: string | null }
 /** What chats closed together did (desktop/service/closing-report.mjs): each chat's ask and result, the files
  *  they changed (the first 40 of fileCount), their working time and cost, and the time since the first one started. */
 export interface ClosingReport {

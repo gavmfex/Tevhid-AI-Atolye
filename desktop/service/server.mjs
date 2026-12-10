@@ -64,6 +64,7 @@ import { QuickActions } from './quick-actions.mjs';
 import { defaultVoiceStyle, voiceSession } from './voice-profile.mjs';
 import { NativeSettings } from './native-settings.mjs';
 import { McpInventory } from './mcp.mjs';
+import { RELAY_TEXT_LIMIT, relayRefusal, relayText } from './chat-relay.mjs';
 import { Features } from './features.mjs';
 import { Radar } from './radar.mjs';
 import { Defter } from './defter.mjs';
@@ -685,7 +686,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         case 'attach_files': return attach(args.id, args.paths, true);
         case 'focus_chat': return focus(args.id);
         case 'rename_chat': return briefChat(sessions.rename(args.id, args.name));
-        case 'interrupt_chat': sessions.input(args.id, '\x03'); return { delivered: 'Ctrl+C', sessionId: args.id };
+        case 'interrupt_chat': sessions.input(args.id, '\x03', { stopBy: { kind: 'assistant' } }); return { delivered: 'Ctrl+C', sessionId: args.id };
         case 'list_workspace': return workspace.list(args);
         case 'read_workspace': return workspace.read(args.entityId, args.step);
         case 'workspace_activity': return workspace.activity(args.date);
@@ -796,6 +797,16 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const followInUltra = async id => {
     if (!(settings.ultra?.chats || []).includes(id)) { settings.ultra = applyUltra(settings.ultra, { follow: [id] }); await saveSettings(); broadcast('settings', { settings }); }
     return { following: true, id };
+  };
+  const relayFromUser = async (id, data) => {
+    const from = sessions.get(id), to = sessions.items.get(String(data.to || ''));
+    const refused = relayRefusal(from, to);
+    if (refused) throw new Error(refused);
+    const text = typeof data.text === 'string' ? data.text.trim() : '';
+    if (!text) throw new Error(say('Write a message first.', 'Önce bir mesaj yazın.'));
+    if (text.length > RELAY_TEXT_LIMIT) throw new Error(say('Message is too large', 'Mesaj çok büyük'));
+    const result = await sessions.input(to.id, relayText({ from, text, by: 'user' }), { coordinator: true, submit: true, manual: true });
+    return { id: to.id, name: to.name, ...(result && typeof result === 'object' ? result : {}) };
   };
   const conductorRun = conductorRunner({ sessions, createChat, briefChat, follow: followInUltra, taskTitle, issues, projectList, layouts: chatLayouts, layoutChanged: () => broadcast('chat-layout-changed', {}), scratch: scratchDir, helpers: crossHelpers,
     deleteChat, questions: session => session.view === 'gui' ? gui.waitingQuestions(session) : [], answerQuestion: (session, requestId, answers) => gui.answer(session, requestId, 'answer', { answers, by: 'beyin' }),
@@ -1352,6 +1363,9 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (method === 'GET' && url.pathname === '/api/readiness') return json(response, 200, await readiness.check(url.searchParams.get('project') || null));
         if (method === 'POST' && url.pathname === '/api/readiness/fix') return json(response, 200, await readiness.fix(String(data.id || '')));
         if (method === 'GET' && url.pathname === '/api/readiness/seen') return json(response, 200, await readiness.seen());
+        if (method === 'GET' && url.pathname === '/api/readiness/agents') return json(response, 200, await readiness.agents());
+        if (method === 'GET' && url.pathname === '/api/readiness/tour') return json(response, 200, await readiness.tourSeen());
+        if (method === 'POST' && url.pathname === '/api/readiness/tour') return json(response, 200, await readiness.markTourSeen());
         if (method === 'GET' && url.pathname === '/api/update') return json(response, 200, await updates.check({ fresh: url.searchParams.has('fresh') }));
         if (method === 'POST' && url.pathname === '/api/update/install') return json(response, 200, await updates.install());
         if (method === 'POST' && url.pathname === '/api/update/restart') return json(response, 200, await updates.restart());
@@ -1398,6 +1412,9 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           return json(response, 200, await mcp.setEnabled(data.id, data.enabled, { folders, backupDir: path.join(stateDir, 'mcp-yedek') }));
         }
         if (method === 'POST' && url.pathname === '/api/mcp/copy') return json(response, 200, await mcp.copyTo(data.id, { backupDir: path.join(stateDir, 'mcp-yedek') }));
+        // Claude Code's own MCP sign-in and claude.ai connectors (mcp.mjs auth, addWeb).
+        if (method === 'POST' && url.pathname === '/api/mcp/auth') return json(response, 200, await mcp.auth(String(data.id || ''), String(data.action || '')));
+        if (method === 'POST' && url.pathname === '/api/mcp/add-web') return json(response, 200, await mcp.addWeb(data.name, data.url));
         // Yapay zeka bağlantıları: the key goes to .env and the MCP entries to both agents; a list never holds a key.
         if (method === 'GET' && url.pathname === '/api/mcp/apps') return json(response, 200, await screens.apps());
         if (method === 'POST' && url.pathname === '/api/native/settings') return json(response, 200, await nativeSettings.set(data.winKey));
@@ -1534,7 +1551,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           const agent = url.searchParams.get('agent') === 'codex' ? 'codex' : 'claude';
           return json(response, 200, await gui.models({ agent, cwd: path.resolve(url.searchParams.get('cwd') || repo) }));
         }
-        const guiRoute = /^\/api\/gui\/([\w-]+)(?:\/(send|permission|interrupt|rewind|settings|models|queue|task|side|fork|limit|recap))?$/.exec(url.pathname);
+        const guiRoute = /^\/api\/gui\/([\w-]+)(?:\/(send|permission|interrupt|rewind|settings|models|queue|task|side|fork|limit|recap|goal))?$/.exec(url.pathname);
         if (guiRoute) {
           const session = sessions.get(guiRoute[1]);
           if (session.view !== 'gui') throw new Error(say('This chat is a terminal chat.', 'Bu bir terminal sohbeti.'));
@@ -1542,7 +1559,9 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           if (method === 'POST' && guiRoute[2] === 'send') return json(response, 200, await gui.send(session, data.text));
           if (method === 'POST' && guiRoute[2] === 'permission') return json(response, 200, await gui.answer(session, data.requestId, data.decision, data));
           if (method === 'POST' && guiRoute[2] === 'queue') return json(response, 200, await gui.queueAction(session, data));
-          if (method === 'POST' && guiRoute[2] === 'interrupt') return json(response, 200, await gui.interrupt(session));
+          if (method === 'POST' && guiRoute[2] === 'interrupt') return json(response, 200, await gui.interrupt(session, { by: { kind: 'user' } }));
+          // Goal mode: Claude Code's /goal with the Workshop's turn limit (chat-goal.mjs); clear ends it.
+          if (method === 'POST' && guiRoute[2] === 'goal') return json(response, 200, data.clear === true ? await gui.clearGoal(session) : await gui.setGoal(session, data));
           // `files`: Restore code (and the conversation with `conversation`); otherwise the conversation only.
           if (method === 'POST' && guiRoute[2] === 'rewind') return json(response, 200, data.files === true ? await gui.rewindFiles(session, { messageId: data.messageId, dryRun: data.dryRun === true, conversation: data.conversation === true }) : await gui.rewind(session, data));
           if (method === 'POST' && guiRoute[2] === 'settings') return json(response, 200, await gui.configure(session, data));
@@ -1627,6 +1646,8 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           // Paths in the agent's answers that exist become links (open, attach, show in Explorer).
           if (method === 'POST' && action === 'paths') { const session = sessions.get(id); return json(response, 200, { found: await resolvePaths([session.cwd, ...(session.addDirs || [])], data.paths) }); }
           if (method === 'POST' && action === 'focus') return json(response, 200, focus(id));
+          // "@sohbet-adı …" in a chat's message box: the user's text goes to that chat, saying where it came from (chat-relay.mjs).
+          if (method === 'POST' && action === 'relay') return json(response, 200, await relayFromUser(id, data));
           if (method === 'POST' && action === 'stop') return json(response, 200, await sessions.stop(id));
           if (method === 'GET' && action === 'live') return json(response, 200, await liveShot(id));
           if (method === 'POST' && action === 'unstick') return json(response, 200, await unstick(id, data.resume === true));

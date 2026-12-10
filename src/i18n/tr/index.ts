@@ -39,6 +39,7 @@ import home from './home'
 import ultra from './ultra'
 import workReport from './work-report'
 import pendingQuestions from './pending-questions'
+import onboarding from './onboarding'
 
 const tr: Record<string, string> = { ...home, ...common, ...chats, ...voice, ...files, ...mcp, ...settings, ...workspace, ...screens, ...projects, ...agentchat, ...checkpoints, ...radar, ...defter, ...tasks, ...builds, ...assets, ...production, ...chatflow, ...perf, ...learning, ...taskgraph, ...engine, ...issues, ...prototypes, ...mockups, ...screenshots, ...layout, ...worknet }
 Object.assign(tr, emojis) // Emojiler
@@ -52,6 +53,7 @@ Object.assign(tr, projectHome) // Projenin kendi ekranları
 Object.assign(tr, ultra) // Ultra Takip
 Object.assign(tr, workReport) // İş raporu
 Object.assign(tr, pendingQuestions) // Bekleyen sorular
+Object.assign(tr, onboarding) // İlk açılış tanıtımı
 // Dictionaries of parts that only the owner's own install has (desktop/acik-yayin.json): the Eğitim haritası and the
 // phone settings. The open copy leaves their files out, so they are picked up only where they exist.
 for (const dict of Object.values(import.meta.glob<Record<string, string>>(['./training.ts', './mobile.ts'], { eager: true, import: 'default' }))) Object.assign(tr, dict)

@@ -144,10 +144,40 @@ export class Readiness {
   constructor({ github, projects, mcp, stateDir = null, exec = run, find = commandPath, blender = findBlender, binary = agentBinary, unityHub = async () => UNITY_HUB.find(file => existsSync(file)) || null, open = openConsole, refreshPath = () => freshPath(exec), platform = process.platform }) {
     Object.assign(this, { github, projects, mcp, exec, find, blender, binary, unityHub, open, refreshPath, platform });
     this.seenFile = stateDir ? path.join(stateDir, 'connections-seen.json') : null;
+    // İlk açılış tanıtımı (2026-12-10): shown once. A computer that had already set up before the tour
+    // existed counts as having seen it; Settings can still show it again.
+    this.tourFile = stateDir ? path.join(stateDir, 'onboarding-seen.json') : null;
+    this.setUpBefore = !!this.seenFile && existsSync(this.seenFile);
   }
 
   async seen() { return { seen: !this.seenFile || !!(await readJson(this.seenFile, null)) }; }
   async markSeen() { if (this.seenFile) await saveJson(this.seenFile, { at: new Date().toISOString() }); return { ok: true }; }
+  async tourSeen() { return { seen: !this.tourFile || this.setUpBefore || !!(await readJson(this.tourFile, null)) }; }
+  async markTourSeen() { if (this.tourFile) await saveJson(this.tourFile, { at: new Date().toISOString() }); return { ok: true }; }
+
+  /** Claude Code and Codex only: installed, signed in, and the commands that install and sign in by hand. */
+  async agents() {
+    await this.refreshPath();
+    const mac = this.platform === 'darwin';
+    return { agents: (await this.agentStates()).map(agent => ({
+      ...agent,
+      title: agent.name === 'claude' ? 'Claude Code' : 'Codex',
+      install: mac ? MAC_INSTALL[agent.name]() : `winget install --id ${PACKAGES[agent.name]} --exact`,
+      login: SIGN_IN[agent.name],
+      fix: agent.signedIn ? null : `${agent.installed ? 'login' : 'install'}-${agent.name}`,
+    })) };
+  }
+
+  async agentStates() {
+    return Promise.all(['claude', 'codex'].map(async name => {
+      const binary = this.find(name) ? this.binary(name) : null;
+      // `claude auth status` answers JSON; `codex login status` answers with its exit code.
+      const signedIn = !binary ? false : name === 'claude'
+        ? await this.exec(binary.file, [...binary.args, 'auth', 'status']).then(out => JSON.parse(out).loggedIn === true, () => false)
+        : await this.exec(binary.file, [...binary.args, 'login', 'status']).then(() => true, () => false);
+      return { name, installed: !!binary, signedIn };
+    }));
+  }
 
   /** Every check for this computer and, with a project, for that game. */
   async check(projectId = null) {
@@ -186,14 +216,7 @@ export class Readiness {
     list.push(check('accounts', 'gh', say('GitHub (optional)', 'GitHub (isteğe bağlı)'), account.login ? 'ok' : 'info',
       account.login ? say(`Signed in as ${account.login}.`, `${account.login} olarak giriş yapıldı.`) : account.installed ? say('Not signed in. Only needed to keep your own games on GitHub.', 'Giriş yapılmamış. Yalnızca oyunlarını kendi GitHub hesabında tutmak için gerekir.') : say('Not installed. Only needed to keep your own games on GitHub.', 'Kurulu değil. Yalnızca oyunlarını kendi GitHub hesabında tutmak için gerekir.'),
       account.login ? {} : { fix: account.installed ? 'login-gh' : 'install-gh', optional: true }));
-    const agents = await Promise.all(['claude', 'codex'].map(async name => {
-      const binary = this.find(name) ? this.binary(name) : null;
-      // `claude auth status` answers JSON; `codex login status` answers with its exit code.
-      const signedIn = !binary ? false : name === 'claude'
-        ? await this.exec(binary.file, [...binary.args, 'auth', 'status']).then(out => JSON.parse(out).loggedIn === true, () => false)
-        : await this.exec(binary.file, [...binary.args, 'login', 'status']).then(() => true, () => false);
-      return { name, installed: !!binary, signedIn };
-    }));
+    const agents = await this.agentStates();
     const anyReady = agents.some(agent => agent.signedIn);
     const TITLE = { claude: say('Claude Code (Claude account)', 'Claude Code (Claude hesabı)'), codex: say('Codex (ChatGPT account)', 'Codex (ChatGPT hesabı)') };
     for (const agent of agents) {
