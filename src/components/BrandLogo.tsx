@@ -1,52 +1,49 @@
 import { useId } from 'react'
 
-/** Tevhid AI Atölye işareti: altıgen atölyede parlayan merkeze bağlı ajan ağı. Tema renklerini izler. */
+/** Tevhid AI Atölye işareti: yumuşak köşeli altıgen atölyede ışıklı merkeze bağlı ajan ağı. Tema renklerini izler. */
 export default function BrandLogo({ size = 64 }: { size?: number; animated?: boolean }) {
   const id = useId()
   return <svg className="brand-logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
     <defs>
-      <linearGradient id={`${id}-frame`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" style={{ stopColor: 'var(--accent-bright)' }} />
-        <stop offset=".45" style={{ stopColor: 'var(--accent)' }} />
-        <stop offset="1" style={{ stopColor: 'var(--accent2)' }} />
+        <stop offset="1" style={{ stopColor: 'var(--accent)' }} />
       </linearGradient>
-      <radialGradient id={`${id}-node`} cx=".38" cy=".32" r=".75">
+      <linearGradient id={`${id}-node`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" style={{ stopColor: 'var(--accent-bright)' }} />
         <stop offset="1" style={{ stopColor: 'var(--accent)' }} />
-      </radialGradient>
-      <radialGradient id={`${id}-orb`} cx=".42" cy=".38" r=".7">
-        <stop offset="0" stopColor="#fffbe6" />
-        <stop offset=".35" style={{ stopColor: 'var(--accent-bright)' }} />
-        <stop offset="1" style={{ stopColor: 'var(--accent)' }} />
+      </linearGradient>
+      <radialGradient id={`${id}-orb`} cx=".45" cy=".4" r=".65">
+        <stop offset="0" stopColor="#ffc42e" />
+        <stop offset="1" style={{ stopColor: 'var(--accent-bright)' }} />
       </radialGradient>
       <radialGradient id={`${id}-glow`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: 'var(--accent-bright)', stopOpacity: .7 }} />
+        <stop offset="0" style={{ stopColor: 'var(--accent)', stopOpacity: .55 }} />
         <stop offset="1" style={{ stopColor: 'var(--accent)', stopOpacity: 0 }} />
       </radialGradient>
     </defs>
-    <polygon points="63.25,32.00 47.62,59.06 16.38,59.06 0.75,32.00 16.37,4.94 47.62,4.94" fill={`url(#${id}-frame)`} strokeLinejoin="round" />
-    <polygon points="58.25,32.00 45.12,54.73 18.88,54.73 5.75,32.00 18.87,9.27 45.12,9.27" fill="#0b0a09" />
-    <circle cx="32" cy="32" r="18" fill={`url(#${id}-glow)`} />
-    {/* Ajanlar merkeze bağlı */}
-    <g style={{ stroke: 'var(--accent)' }} strokeWidth="2.25" strokeLinecap="round">
-      <line x1="32" y1="32" x2="32.00" y2="15.25" />
-      <line x1="32" y1="32" x2="43.84" y2="20.16" />
-      <line x1="32" y1="32" x2="48.75" y2="32.00" />
-      <line x1="32" y1="32" x2="43.84" y2="43.84" />
-      <line x1="32" y1="32" x2="32.00" y2="48.75" />
-      <line x1="32" y1="32" x2="20.16" y2="43.84" />
-      <line x1="32" y1="32" x2="15.25" y2="32.00" />
-      <line x1="32" y1="32" x2="20.16" y2="20.16" />
+    <path d="M62.21,30.20 Q63.25,32.00 62.21,33.80 L48.66,57.26 Q47.62,59.06 45.55,59.06 L18.45,59.06 Q16.38,59.06 15.34,57.26 L1.79,33.80 Q0.75,32.00 1.79,30.20 L15.34,6.74 Q16.37,4.94 18.45,4.94 L45.55,4.94 Q47.62,4.94 48.66,6.74 Z" fill={`url(#${id}-rim)`} />
+    <path d="M59.96,30.55 Q60.80,32.00 59.96,33.45 L47.24,55.49 Q46.40,56.94 44.72,56.94 L19.28,56.94 Q17.60,56.94 16.76,55.49 L4.04,33.45 Q3.20,32.00 4.04,30.55 L16.76,8.51 Q17.60,7.06 19.28,7.06 L44.72,7.06 Q46.40,7.06 47.24,8.51 Z" fill="#0d0c0b" />
+    <circle cx="32" cy="32" r="16.5" fill={`url(#${id}-glow)`} />
+    {/* Ajanlar ışıklı merkeze bağlı */}
+    <g style={{ stroke: 'var(--accent)' }} strokeWidth="1.3">
+      <line x1="32" y1="32" x2="32.00" y2="14.75" />
+      <line x1="32" y1="32" x2="44.20" y2="19.80" />
+      <line x1="32" y1="32" x2="49.25" y2="32.00" />
+      <line x1="32" y1="32" x2="44.20" y2="44.20" />
+      <line x1="32" y1="32" x2="32.00" y2="49.25" />
+      <line x1="32" y1="32" x2="19.80" y2="44.20" />
+      <line x1="32" y1="32" x2="14.75" y2="32.00" />
+      <line x1="32" y1="32" x2="19.80" y2="19.80" />
     </g>
-    <circle cx="32.00" cy="15.25" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="43.84" cy="20.16" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="48.75" cy="32.00" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="43.84" cy="43.84" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="32.00" cy="48.75" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="20.16" cy="43.84" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="15.25" cy="32.00" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="20.16" cy="20.16" r="3.75" fill={`url(#${id}-node)`} />
-    <circle cx="32" cy="32" r="6.5" fill={`url(#${id}-orb)`} />
-    <ellipse cx="30.1" cy="29.1" rx="2.75" ry="1.5" fill="#fff" opacity=".6" />
+    <circle cx="32.00" cy="14.75" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="44.20" cy="19.80" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="49.25" cy="32.00" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="44.20" cy="44.20" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="32.00" cy="49.25" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="19.80" cy="44.20" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="14.75" cy="32.00" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="19.80" cy="19.80" r="3.3" fill={`url(#${id}-node)`} />
+    <circle cx="32" cy="32" r="6.3" fill={`url(#${id}-orb)`} />
   </svg>
 }
