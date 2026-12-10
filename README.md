@@ -1,6 +1,6 @@
 # Tevhid AI Atölye
 
-Oyun geliştirirken yapay zekâ sohbetlerini, planları, yapılacakları ve varlıkları kendi bilgisayarınızda yönetir.
+Yapay zekâ ajanlarıyla (Claude Code, Codex) yürüttüğünüz her türlü projenin (yazılım, web sitesi, yazı, araştırma, tasarım, oyun) sohbetlerini, planlarını, yapılacaklarını ve varlıklarını kendi bilgisayarınızda yönetir. Oyun projeleri için Unity, Blender ve Android emülatörü bağlantıları da vardır.
 
 ## İndirme ve kurulum
 
