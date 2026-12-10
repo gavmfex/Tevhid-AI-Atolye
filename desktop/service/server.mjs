@@ -829,7 +829,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     return items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
   };
   const SITE_ONCE = () => say('Once', 'Bir kez'), SITE_ALWAYS = () => say('Always', 'Her zaman'), SITE_ALL = domain => say(`Always, all of ${domain}`, `Her zaman, tüm ${domain}`), SITE_DENY = () => say('Deny', 'Reddet');
-  /** A site approval answered from the Bekleyen sorular list: the same decision as the card in the chat or on the phone. */
+  /** A site approval answered from the Bekleyen sorular list: the same decision as the card in the chat. */
   const siteAnswer = async (id, answers) => {
     const site = browser.siteApproval(id);
     if (!site) throw Object.assign(new Error(say('This question is no longer waiting.', 'Bu soru artık beklemiyor.')), { status: 409 });

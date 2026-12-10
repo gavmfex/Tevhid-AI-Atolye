@@ -38,7 +38,7 @@ function SiteApproval({ item, answer, open }: { item: Approval; answer: (id: str
   return <div className="browser-approval site-approval">
     <strong>{item.host || item.origin}</strong>
     <span>{t('Allow the agent to use this site?')}</span>
-    {item.expires && <span className="browser-approval-wait">{t('Waits until {time}; you can also answer on the phone.', { time: clock(item.expires) })}</span>}
+    {item.expires && <span className="browser-approval-wait">{t('Waits until {time}.', { time: clock(item.expires) })}</span>}
     {item.subdomainChoice && item.domain && <label className="browser-approval-wide"><input type="checkbox" checked={wide} onChange={event => setWide(event.target.checked)} />{t('With “Always”, trust every {domain} subdomain too', { domain: item.domain })}</label>}
     <div><button className="desk-secondary" onClick={open}>{t('Browser')}</button>
       <button className="desk-secondary" onClick={() => answer(item.id, false)}>{t('Deny')}</button>

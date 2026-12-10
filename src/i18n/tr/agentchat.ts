@@ -20,7 +20,7 @@ const dict: Record<string, string> = {
   'Deny': 'Reddet',
   'Allow once': 'Bir kez izin ver',
   'Always allow': 'Her zaman izin ver',
-  'Waits until {time}; you can also answer on the phone.': '{time}’e kadar bekler; telefondan da yanıtlayabilirsin.',
+  'Waits until {time}.': '{time}’e kadar bekler.',
   'With “Always”, trust every {domain} subdomain too': '“Her zaman” seçilirse {domain} alt alan adları da güvenilir olsun',
   'Trusted sites': 'Güvenilir siteler',
   'The agents’ browser opens these sites without asking. Only you can change this list; HTTPS only, no local addresses.': 'Ajanların tarayıcısı bu siteleri sormadan açar. Listeyi yalnız sen değiştirebilirsin; yalnız HTTPS, yerel adres yok.',

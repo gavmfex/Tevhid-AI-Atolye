@@ -46,7 +46,7 @@ const cleanUrl = value => {
   return origin ? origin + new URL(value).pathname : '';
 };
 
-// Site approvals (2026-12-09, the user: "telefondan da onay verebileyim, ya da güvendiğim siteler için tek onay mantıklı").
+// Site approvals (2026-12-09, the user: "güvendiğim siteler için tek onay mantıklı").
 // A request waits up to ten minutes; each tool call waits at most WAIT_CHUNK of it (Codex gives a tool call 60 seconds)
 // and then tells the agent that the approval is still waiting. "Bir kez" allows the site for that chat until it closes;
 // "Her zaman" puts the domain on the trusted list (browser-sites.json), which only the user's own screens change.
@@ -198,7 +198,7 @@ export class WorkshopBrowser extends EventEmitter {
     return { id, origin, kind, target, chat, chatName: this.chatName(chat) || '', at, expires, ...(kind === 'site' ? { host, domain, subdomainChoice: !isSuffixOnly(domain) } : {}) };
   }
 
-  /** Every site approval waiting, of all chats: the phone and the pending-questions list read this. */
+  /** Every site approval waiting, of all chats: the pending-questions list reads this. */
   pendingSites() { return [...this.approvals.values()].filter(item => item.kind === 'site').map(item => this.shown(item)); }
   siteApproval(id) { const item = this.approvals.get(id); return item?.kind === 'site' ? this.shown(item) : null; }
 
@@ -231,7 +231,7 @@ export class WorkshopBrowser extends EventEmitter {
   }
 
   /**
-   * The user's answer, from the desktop or the phone; the first answer wins and the other card closes.
+   * The user's answer, from the chat card or the pending-questions list; the first answer wins and the other card closes.
    * `allow` is true or 'once' (this chat only), 'always' (trusted list; `subdomains` widens it to the whole domain) or false.
    */
   async decide(session, id, allow, { subdomains = false } = {}) {
@@ -273,8 +273,8 @@ export class WorkshopBrowser extends EventEmitter {
     clearTimeout(pause);
     if (outcome === 'waiting') {
       const until = request ? new Date(request.expires).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
-      throw error(`Waiting for the user to approve ${url.origin} (on the desktop or the phone) until ${until}. Call the same tool again in a little while; do not open other sites meanwhile.`,
-        `Kullanıcı onayı bekleniyor: ${url.origin} (masaüstünde ya da telefonda). İstek ${until}'e kadar açık; biraz sonra aynı aracı yeniden çağır, bu arada başka siteye geçme.`);
+      throw error(`Waiting for the user to approve ${url.origin} in the desktop app until ${until}. Call the same tool again in a little while; do not open other sites meanwhile.`,
+        `Kullanıcı onayı bekleniyor: ${url.origin} (masaüstü uygulamasında). İstek ${until}'e kadar açık; biraz sonra aynı aracı yeniden çağır, bu arada başka siteye geçme.`);
     }
     if (!outcome) throw error('Site access was declined, or no one answered within 10 minutes. Ask the user before trying this site again.', 'Site izni verilmedi ya da 10 dakika içinde yanıt gelmedi. Bu siteyi yeniden denemeden önce kullanıcıya sor.');
     if (this.trusts(url.origin)) this.seen.add(url.origin);
