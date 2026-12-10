@@ -5,7 +5,8 @@ import type { ChatSession } from './types'
 import { api, authHeaders, pickFiles, useDesktop } from './client'
 import { Icon } from './Icons'
 import { useFileUrl } from './fileUrl'
-import { box, brushWidth, DEFAULT_SIZE, DRAWN, drawn, feedbackMessage, HEX, MAX_SIZE, MAX_STROKES, moveMark, paintLayer, paintStroke, PALETTE, renderMarked, svgShapes, tidyStroke, TOOL_LABELS, type Mark, type Stroke, type Tool } from './annotate'
+import { annotationNoteLines, MARK_KINDS, brushWidth, feedbackMessage, MAX_SIZE, PALETTE, renderMarked, TOOL_LABELS } from './annotate'
+import { TOOLS, TOOL_ICONS, useAnnotation } from './useAnnotation'
 import { loadRevision, saveRevision, type RevisionDraft } from './revisionDraft'
 import { revisionBlock, visibleNotes } from './revisionText'
 import { t } from '../i18n'
@@ -14,23 +15,7 @@ import { chatsByUse } from './chatActivity'
 import { placeOf, useChatProjects } from './chatProject'
 import './annotator.css'
 
-const TOOLS: Tool[] = ['arrow', 'circle', 'rect', 'pin', 'text']
-const TOOL_ICONS: Record<Tool, string> = { arrow: '↗', circle: '◯', rect: '▭', pin: '①', text: 'T' }
-const MESSAGE_KINDS: Record<Tool, string> = { arrow: 'Ok', circle: 'Daire', rect: 'Alan', pin: 'Not', text: 'Yazı' }
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-// Tools whose stroke takes the chosen colour and size; notes and text keep their own look.
-const STYLED: Tool[] = ['arrow', 'circle', 'rect']
-const STYLE_KEY = 'atolye.annotator.style'
-type Style = { color: string; size: number }
-function savedStyle(): Style {
-  try {
-    const value = JSON.parse(localStorage.getItem(STYLE_KEY) || '{}')
-    return { color: typeof value.color === 'string' && HEX.test(value.color) ? value.color : PALETTE[0].hex, size: Number.isFinite(value.size) && value.size >= 1 && value.size <= MAX_SIZE ? value.size : DEFAULT_SIZE }
-  } catch { return { color: PALETTE[0].hex, size: DEFAULT_SIZE } }
-}
-/** One undo step: the marks and the paint layer together. */
-type Shot = { marks: Mark[]; strokes: Stroke[] }
-
 /** Before and after on top of each other; the handle reveals the before image from the left. */
 export function CompareImages({ before, after, beforeLabel, afterLabel }: { before: string; after: string; beforeLabel: string; afterLabel: string }) {
   const [split, setSplit] = useState(50)
@@ -91,13 +76,7 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
   const projects = useChatProjects()
   const url = useFileUrl(source)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
-  const [tool, setTool] = useState<Tool | 'select' | 'brush' | 'eraser'>('arrow')
-  const [style, setStyle] = useState(savedStyle)
-  const [marks, setMarks] = useState<Mark[]>(saved?.marks || [])
-  const [strokes, setStrokes] = useState<Stroke[]>(saved?.strokes || [])
-  const [draft, setDraft] = useState<Mark | null>(null)
   const [note, setNote] = useState(saved?.note ?? initialNote)
-  const [selected, setSelected] = useState(-1)
   const [zoom, setZoom] = useState(1)
   const [area, setArea] = useState({ w: 0, h: 0 })
   const [saving, setSaving] = useState(false)
@@ -105,8 +84,6 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
   const [savedVersion, setSavedVersion] = useState('')
   const [comparison, setComparison] = useState<string | null>(null)
   const [reference, setReference] = useState<string | null>(null)
-  const [past, setPast] = useState<Shot[]>([])
-  const [future, setFuture] = useState<Shot[]>([])
   const chats = chatsByUse(sessions.filter(item => item.open !== false && item.agent !== 'shell'), initialChat || lastChat())
   const [chatId, setChatId] = useState(() => [initialChat, lastChat(), selectedId].find(id => id && chats.some(item => item.id === id)) || '')
   const [tasks, setTasks] = useState<WorkspaceEntity[]>([])
@@ -116,14 +93,14 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
   const [preview, setPreview] = useState<{ image: string; path: string; text: string; block: string } | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const svg = useRef<SVGSVGElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const active = useRef(true)
   const viewport = useRef<HTMLDivElement>(null)
-  const dragging = useRef<{ index: number; at: { x: number; y: number }; mark: Mark; original: Mark[] } | null>(null)
-  const layer = useRef<HTMLCanvasElement>(null)
-  const live = useRef<Stroke | null>(null)
-  const kinds = useMemo(() => Object.fromEntries(TOOLS.map(item => [item, MESSAGE_KINDS[item]])) as Record<Tool, string>, [])
+  const { marks, setMarks, strokes, tool, setTool, selected, setSelected, style, chooseStyle, past, future, undo, redo,
+    clear, clearDrawing, removeSelected, svg, layer, shapes, down, move, up, cancel } = useAnnotation({
+    size, initial: saved, visible: !compare && !preview, report: setError, translate: t,
+    focusNote: index => panel.current?.querySelectorAll<HTMLInputElement>('.annotator-notes input')[index]?.focus(),
+  })
   const snapshot = useMemo<RevisionDraft | null>(() => size ? { identity, source, width: size.w, height: size.h, marks, note, ...(strokes.length ? { strokes } : {}) } : null, [identity, source, size, marks, note, strokes])
   const latest = useRef(snapshot)
   useEffect(() => { latest.current = snapshot }, [snapshot])
@@ -149,26 +126,6 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
     observer.observe(element); return () => observer.disconnect()
   }, [preview, compare])
   useEffect(() => () => { if (comparison) URL.revokeObjectURL(comparison) }, [comparison])
-  const remember = (shot: Shot) => { setPast(current => [...current.slice(-99), shot]); setFuture([]) }
-  const changeMarks = (next: Mark[]) => { remember({ marks, strokes }); setMarks(next) }
-  const changeStrokes = (next: Stroke[]) => { remember({ marks, strokes }); setStrokes(next) }
-  const undo = useCallback(() => {
-    const last = past[past.length - 1]
-    if (last) { setFuture(current => [...current, { marks, strokes }]); setMarks(last.marks); setStrokes(last.strokes); setPast(current => current.slice(0, -1)); setSelected(-1) }
-  }, [past, marks, strokes])
-  const redo = useCallback(() => {
-    const next = future[future.length - 1]
-    if (next) { setPast(current => [...current, { marks, strokes }]); setMarks(next.marks); setStrokes(next.strokes); setFuture(current => current.slice(0, -1)); setSelected(-1) }
-  }, [future, marks, strokes])
-  useEffect(() => { try { localStorage.setItem(STYLE_KEY, JSON.stringify(style)) } catch { /* private mode */ } }, [style])
-  // The paint layer is redrawn from its strokes whenever they change; a stroke in progress is drawn piece by piece.
-  useEffect(() => { const context = layer.current?.getContext('2d'); if (context && size) paintLayer(context, strokes, size.w, size.h) }, [strokes, size, compare, preview])
-  // A chosen colour or size is used next and also restyles the selected arrow, circle or area.
-  const chooseStyle = (change: Partial<Style>) => {
-    setStyle(current => ({ ...current, ...change }))
-    const target = tool === 'select' ? marks[selected] : undefined
-    if (target && STYLED.includes(target.tool)) changeMarks(marks.map((mark, index) => index === selected ? { ...mark, ...change } : mark))
-  }
   const closeEditor = useCallback(async () => {
     if (snapshot) {
       setSaving(true)
@@ -211,56 +168,6 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
   const previous = feedback[feedback.length - 1]
   const beforeUrl = useFileUrl(compare ? reference || previous?.source : null)
 
-  const point = (event: { clientX: number; clientY: number }) => {
-    const rect = svg.current!.getBoundingClientRect()
-    return { x: Math.min(size!.w, Math.max(0, (event.clientX - rect.left) / rect.width * size!.w)), y: Math.min(size!.h, Math.max(0, (event.clientY - rect.top) / rect.height * size!.h)) }
-  }
-  const down = (event: React.PointerEvent<SVGSVGElement>) => {
-    if (!size || event.button !== 0) return
-    const at = point(event)
-    if (tool === 'brush' || tool === 'eraser') {
-      if (strokes.length >= MAX_STROKES) { setError(t('The drawing is full. Clear it or undo some strokes.')); return }
-      event.currentTarget.setPointerCapture(event.pointerId)
-      live.current = { mode: tool === 'brush' ? 'paint' : 'erase', color: style.color, size: style.size, points: [[at.x, at.y]] }
-      const context = layer.current?.getContext('2d'); if (context) paintStroke(context, live.current, size.w, size.h)
-      return
-    }
-    if (tool === 'select') {
-      const target = (event.target as Element).closest('[data-mark]'), index = target ? Number(target.getAttribute('data-mark')) : -1
-      setSelected(index)
-      if (index >= 0 && marks[index]) { dragging.current = { index, at, mark: marks[index], original: marks }; event.currentTarget.setPointerCapture(event.pointerId) }
-      return
-    }
-    if (marks.length >= 100) { setError(t('You can add up to 100 marks.')); return }
-    if (tool === 'pin' || tool === 'text') {
-      changeMarks([...marks, { tool, x1: at.x, y1: at.y, x2: at.x, y2: at.y, note: '' }]); setSelected(marks.length)
-      if (tool === 'text') window.requestAnimationFrame(() => panel.current?.querySelectorAll<HTMLInputElement>('.annotator-notes input')[marks.length]?.focus())
-      return
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-    setDraft({ tool, x1: at.x, y1: at.y, x2: at.x, y2: at.y, note: '', ...(STYLED.includes(tool) ? style : {}) })
-  }
-  const move = (event: React.PointerEvent<SVGSVGElement>) => {
-    const moving = dragging.current, stroke = live.current
-    if (stroke && size) {
-      // Straight onto the canvas, no React render: a pen or a fast mouse reports several positions per frame.
-      const from = stroke.points.length - 1, events = event.nativeEvent.getCoalescedEvents?.() || []
-      for (const item of events.length ? events : [event]) { const at = point(item); stroke.points.push([at.x, at.y]) }
-      const context = layer.current?.getContext('2d'); if (context) paintStroke(context, stroke, size.w, size.h, from)
-    } else if (moving && size) { const at = point(event); setMarks(current => current.map((mark, index) => index === moving.index ? moveMark(moving.mark, at.x - moving.at.x, at.y - moving.at.y, size.w, size.h) : mark)) }
-    else if (draft) { const at = point(event); setDraft({ ...draft, x2: at.x, y2: at.y }) }
-  }
-  const up = () => {
-    const moving = dragging.current, stroke = live.current
-    if (stroke && size) { live.current = null; changeStrokes([...strokes, tidyStroke(stroke, size.w, size.h)]); return }
-    if (moving) { if (JSON.stringify(moving.original) !== JSON.stringify(marks)) remember({ marks: moving.original, strokes }); dragging.current = null; return }
-    if (!draft || !size) return
-    const { w, h } = box(draft)
-    // A click without a drag is not a shape.
-    if (Math.max(w, h) >= Math.max(6, Math.min(size.w, size.h) * 0.012)) changeMarks([...marks, draft])
-    setDraft(null)
-  }
-
   const chat = chats.find(item => item.id === chatId)
   async function showComparison() {
     if (compare) { setCompare(false); return }
@@ -283,18 +190,12 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
     setBusy('preview'); setError('')
     try {
       const saved = await exportImage()
-      const text = feedbackMessage({ label, marked: saved.path, source, task: task?.title, marks, note, kinds, strokes })
+      const text = feedbackMessage({ label, marked: saved.path, source, task: task?.title, marks, note, kinds: MARK_KINDS, strokes })
       const block = revisionBlock({ name: source.split(/[\\/]/).pop() || label, marked: saved.path, source, notes: noteLines() })
       if (active.current) setPreview({ image: URL.createObjectURL(saved.blob), path: saved.path, text, block })
     } catch (error) { setError(message(error)) } finally { setBusy('') }
   }
-  // Plain lines; they go under the revision's heading (revisionText.ts).
-  function noteLines() {
-    const lines = marks.map((mark, index) => mark.note.trim() ? `${index + 1}. ${kinds[mark.tool]} — ${mark.note.trim()}` : '').filter(Boolean)
-    if (drawn(strokes)) lines.push(DRAWN)
-    if (note.trim()) lines.push(note.trim().replace(/\n\s*\n+/g, '\n'))
-    return lines.join('\n')
-  }
+  const noteLines = () => annotationNoteLines(marks, strokes, note)
   async function finishMarking() {
     if (!url || !size || !marked) return
     setBusy('preview'); setError('')
@@ -317,9 +218,6 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
     } catch (error) { setError(message(error)); setBusy('') }
   }
 
-  // React rewrites dangerouslySetInnerHTML whenever the object changes, which would rebuild every
-  // shape (and detach the elements under the pointer) on each unrelated render; keep it stable.
-  const shapes = useMemo(() => size ? { __html: svgShapes(draft ? [...marks, draft] : marks, size.w, size.h, tool === 'select', selected) } : undefined, [marks, draft, size, tool, selected])
   const fit = size && area.w && area.h ? Math.min(1, (area.w - 16) / size.w, (area.h - 16) / size.h) : 1
   const frameStyle = size ? { width: size.w * fit * zoom, height: size.h * fit * zoom } : undefined
   const compareBefore = marked ? reference ? beforeUrl : url : beforeUrl
@@ -336,7 +234,7 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
           : <div className="annotator-frame" style={frameStyle}>
             {url && <img src={url} alt={label} draggable={false} onLoad={event => setSize({ w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight })} onError={() => { setSize(null); setError(t('This image could not be loaded.')) }} />}
             {size && <canvas ref={layer} width={size.w} height={size.h} className="annotator-paint" aria-hidden="true" />}
-            {size && <svg ref={svg} viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio="none" className={`tool-${tool}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { if (dragging.current) setMarks(dragging.current.original); dragging.current = null; setDraft(null); if (live.current) { live.current = null; const context = layer.current?.getContext('2d'); if (context && size) paintLayer(context, strokes, size.w, size.h) } }} dangerouslySetInnerHTML={shapes} />}
+            {size && <svg ref={svg} viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio="none" className={`tool-${tool}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} dangerouslySetInnerHTML={shapes} />}
           </div>}
       </div>
       <aside className="annotator-side">
@@ -347,7 +245,7 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
         <div className="annotator-tools annotator-paint-tools" role="toolbar" aria-label={t('Drawing on the image')}>
           <button type="button" aria-pressed={tool === 'brush'} onClick={() => { setTool('brush'); setSelected(-1); setCompare(false) }} title={t('Pen · draw freely on the image')}><Icon name="pencil" size={13} />{t('Pen')}</button>
           <button type="button" aria-pressed={tool === 'eraser'} onClick={() => { setTool('eraser'); setSelected(-1); setCompare(false) }} title={t('Eraser · wipes the drawing, not the marks')}><Icon name="eraser" size={13} />{t('Eraser')}</button>
-          <button type="button" disabled={!strokes.length} onClick={() => changeStrokes([])}>{t('Clear the drawing')}</button>
+          <button type="button" disabled={!strokes.length} onClick={clearDrawing}>{t('Clear the drawing')}</button>
         </div>
         <div className="annotator-tools annotator-style" role="toolbar" aria-label={t('Colour and size')}>
           {PALETTE.map(item => <button key={item.hex} type="button" className="annotator-swatch" aria-pressed={style.color.toLowerCase() === item.hex} onClick={() => chooseStyle({ color: item.hex })} aria-label={t(item.label)} title={t(item.label)}><span style={{ background: item.hex }} /></button>)}
@@ -358,8 +256,8 @@ function AnnotationEditor({ source: requestedSource, label, close, done, marked,
         <div className="annotator-tools">
           <button type="button" disabled={!past.length} onClick={undo} title="Ctrl+Z"><Icon name="undo" size={13} />{t('Undo')}</button>
           <button type="button" disabled={!future.length} onClick={redo} title="Ctrl+Y"><Icon name="undo" size={13} className="annotator-redo" />{t('Redo the step')}</button>
-          <button type="button" disabled={!marks.length && !strokes.length} onClick={() => { remember({ marks, strokes }); setMarks([]); setStrokes([]); setSelected(-1) }}>{t('Clear')}</button>
-          <button type="button" disabled={selected < 0 || !marks[selected]} onClick={() => { changeMarks(marks.filter((_, index) => index !== selected)); setSelected(-1) }}>{t('Delete selected mark')}</button>
+          <button type="button" disabled={!marks.length && !strokes.length} onClick={clear}>{t('Clear')}</button>
+          <button type="button" disabled={selected < 0 || !marks[selected]} onClick={removeSelected}>{t('Delete selected mark')}</button>
           {(marked || previous) && <button type="button" disabled={!size || !!busy} aria-pressed={compare} onClick={() => void showComparison()}>{t('Before / after')}</button>}
           {marked && compare && <button type="button" onClick={() => void pickFiles().then(paths => {
             if (paths[0] && /\.(png|jpe?g|gif|webp|bmp|svg|avif)$/i.test(paths[0])) setReference(paths[0])

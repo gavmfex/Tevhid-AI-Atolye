@@ -1,24 +1,37 @@
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { ROLE_FULL_ACCESS } from './roles.mjs';
 import { RUN_MODES as ROLE_MODES } from './issues.mjs';
 
-/** Separate from roles and production recipes: editable defaults for the new-chat screen. */
+const SKILL_LINE = 'Önce `{beceri}` oku ve uygula.\n';
+const preset = (root, [id, name, description]) => ({
+  id, name, description, agent: 'codex', model: 'auto', effort: 'auto', permissionMode: 'full-access',
+  mcp: ['3b-modelleme', 'animasyon'].includes(id) ? ['blender'] : [],
+  skill: id === 'serbest' ? '' : path.join(root, '.agents', 'skills', `is-${id}`, 'SKILL.md'),
+  message: `${id === 'serbest' ? '' : SKILL_LINE}Proje rehberi: {projeRehberi}\nBaşlangıç dosyası: [ilgili kaynak dosyası]\n\nTek hedef: `,
+});
+const EXAMPLES = [
+  ['konsept-cizim', 'Konsept çizim', 'Görsel ve tasarım seçenekleri'],
+  ['3b-modelleme', '3B modelleme', 'Onaylı çizimden modele'],
+  ['ui-ux', 'UI/UX tasarım', 'Ekran ve kullanım akışı'],
+  ['animasyon', 'Animasyon', 'Karakter ve hareket'],
+  ['ses', 'Ses', 'Oyun sesleri ve konuşmalar'],
+];
+
+/** Separate from roles and production recipes: editable defaults for the new-chat screen.
+ * A new install starts with only "Serbest"; a saved list (any computer) is never replaced. */
 export function defaultWorkTypes(root) {
-  const kinds = [
-    ['konsept-cizim', 'Konsept çizim', 'Görsel ve tasarım seçenekleri'],
-    ['3b-modelleme', '3B modelleme', 'Onaylı çizimden modele'],
-    ['ui-ux', 'UI/UX tasarım', 'Ekran ve kullanım akışı'],
-    ['animasyon', 'Animasyon', 'Karakter ve hareket'],
-    ['ses', 'Ses', 'Oyun sesleri ve konuşmalar'],
-    ['serbest', 'Serbest', 'Kendi hedefinle başla'],
-  ];
-  return kinds.map(([id, name, description]) => ({
-    id, name, description, agent: 'codex', model: 'auto', effort: 'auto', permissionMode: 'full-access',
-    mcp: ['3b-modelleme', 'animasyon'].includes(id) ? ['blender'] : [],
-    skill: id === 'serbest' ? '' : path.join(root, '.agents', 'skills', `is-${id}`, 'SKILL.md'),
-    message: `${id === 'serbest' ? '' : 'Önce `{beceri}` oku ve uygula.\n'}Proje rehberi: {projeRehberi}\nBaşlangıç dosyası: [ilgili kaynak dosyası]\n\nTek hedef: `,
-  }));
+  return [preset(root, ['serbest', 'Serbest', 'Kendi hedefinle başla'])];
+}
+
+/** The former five presets, offered on request in Settings. A skill file that is not in this
+ * installation (the public repository ships none) leaves the skill field and its message line empty. */
+export function exampleWorkTypes(root) {
+  return EXAMPLES.map(kind => {
+    const type = preset(root, kind);
+    return existsSync(type.skill) ? type : { ...type, skill: '', message: type.message.replace(SKILL_LINE, '') };
+  });
 }
 
 const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);

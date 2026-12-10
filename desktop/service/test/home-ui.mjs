@@ -108,14 +108,6 @@ try {
   await page.locator('.hs-toast button').click();
   assert.equal(await page.locator('.hs-note').count(), 1);
 
-  // The training card has a big link on the home page that opens the curriculum map (egitim-haritasi-ui.mjs).
-  const training = page.locator('.hs-side .training-link');
-  assert.match(await training.innerText(), /Eğitim[\s\S]*İzlenecek dersler/);
-  if (shots) { await page.evaluate(() => document.querySelector('.hs-scroll')?.scrollTo(0, 0)); await page.screenshot({ path: path.join(shots, 'egitim-dugme.png') }); }
-  await training.click();
-  await page.waitForURL(/#\/egitim-haritasi$/);
-  await page.goto(`${service.urls.workspace}#/`);
-  await page.locator('.hs-root').waitFor();
 
   // The bar's pick of a city gives the next prayer time.
   await page.locator('.hs-prayer button').click();
@@ -136,7 +128,6 @@ try {
   await second.locator('.hs-root').waitFor();
   await second.locator('.hs-minis a', { hasText: 'Kartlar' }).click();
   await second.getByRole('heading', { name: 'Eski kart' }).waitFor();
-  await second.locator('.today-training', { hasText: 'Eğitim' }).waitFor();
   assert.equal(await second.locator('.hs-root').count(), 0);
   await second.goto(service.urls.workspace);
   await second.locator('.hs-root').waitFor();

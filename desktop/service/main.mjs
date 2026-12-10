@@ -23,7 +23,7 @@ const uiDir = path.resolve(option('--ui') || path.join(directory, '../../dist'))
 // The Workshop's state folder was .mrmak (from the Mr. Mak template) until 2026-10-23: moved once, kept if that fails.
 const stateDir = path.resolve(option('--state') || await stateFolder(repo));
 const writeNative = value => process.stdout.write(JSON.stringify(value) + '\n');
-const service = await createService({ repo, uiDir, stateDir, native: writeNative, restoreSessions: true, ensureWorkshopCard: true, toasts: new Toasts({ links: process.env.ATOLYE_TOAST_LINKS === '1' }), screenKeys: new ScreenKeys(), titler: text => aiTitle(text), summarizer: text => aiSummary(text), suggester: text => aiSuggestions(text), recapper: text => aiRecap(text), plainer: text => aiPlain(text), journaler: text => aiJournal(text), profiler: text => aiProfile(text) });
+const service = await createService({ repo, uiDir, stateDir, native: writeNative, nativeBrowser: process.env.ATOLYE_NATIVE_BROWSER === '1', restoreSessions: true, ensureWorkshopCard: true, toasts: new Toasts({ links: process.env.ATOLYE_TOAST_LINKS === '1' }), screenKeys: new ScreenKeys(), titler: text => aiTitle(text), summarizer: text => aiSummary(text), suggester: text => aiSuggestions(text), recapper: text => aiRecap(text), plainer: text => aiPlain(text), journaler: text => aiJournal(text), profiler: text => aiProfile(text) });
 // Diagnostics are readable project state. Window credentials travel only over
 // the private startup pipe to the desktop shell, never through this file.
 await saveJson(path.join(stateDir, 'runtime.json'), { pid: process.pid, origin: service.origin });

@@ -256,10 +256,10 @@ try {
   await node(anim.id).locator('.ut-bubble.ask').waitFor();
   await page.screenshot({ path: path.join(shots, 'ultra-soru.png') });
   await node(anim.id).locator('.ut-hub').click();
-  await side.locator('button', { hasText: 'Unity' }).waitFor();
+  await side.locator('.cf-chip', { hasText: 'Unity' }).waitFor();
   // A single choice goes on to the next question by itself.
-  await side.locator('button', { hasText: 'Unity' }).click();
-  await side.locator('button', { hasText: 'Android' }).click();
+  await side.locator('.cf-chip', { hasText: 'Unity' }).click();
+  await side.locator('.cf-chip', { hasText: 'Android' }).click();
   await side.locator('.cf-btn.primary').click();
   await page.waitForFunction(id => document.querySelector(`.ut-node[data-chat-id="${id}"]`)?.dataset.state !== 'waiting', anim.id);
   await side.locator('.uc-close').click();

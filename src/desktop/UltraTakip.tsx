@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { UltraPendingQuestions } from './PendingQuestions'
 import { BrandMark, Icon } from './Icons'
 import { chatsByUse } from './chatActivity'
 import { placeOf, useChatProjects } from './chatProject'
@@ -353,6 +354,7 @@ export default function UltraTakip() {
         {miniPanel}
       </section>
       {chatSide === 'right' && sidePanel}
+      <UltraPendingQuestions openChat={openBig} />
     </div>
     {menu && menuChat && <UltraMenu key={menu.id} chat={menuChat} x={menu.x} y={menu.y} icon={jobIcon(menuChat, ultra.icons[menuChat.id])} anchor={menu.anchor.querySelector<HTMLElement>('.ut-tags [data-ultra-tags-add]') || menu.anchor} close={closeMenu} makeBeyin={() => makeBeyin(menuChat.id)} />}
   </div>

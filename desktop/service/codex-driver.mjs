@@ -107,7 +107,7 @@ export class CodexDriver {
     } finally { connection.kill(); }
   }
 
-  async ensure(session, chat) {
+  async ensure(session, chat, { resumeOnly = false } = {}) {
     if (chat.process && chat.codex?.threadId) return;
     if (chat.codex?.starting) return chat.codex.starting;
     chat.codex?.stopHelperWatch?.();
@@ -132,6 +132,7 @@ export class CodexDriver {
         let result = null;
         if (session.hasConversation && session.nativeId) {
           result = await connection.rpc('thread/resume', { threadId: session.nativeId, ...params }).catch(error => {
+            if (resumeOnly) throw error;
             // The earlier thread is lost (deleted, moved, another Codex version): say so instead of silently starting over.
             this.log(session, `thread/resume ${session.nativeId} failed, starting a new thread: ${error.message}`);
             this.gui.push(session, chat, { role: 'error', text: say(`The earlier Codex conversation could not be resumed (${error.message}); a new one started, so Codex does not remember what came before.`, `Önceki Codex konuşması sürdürülemedi (${error.message}); yeni bir konuşma başladı, Codex öncekileri hatırlamaz.`) });
@@ -166,8 +167,8 @@ export class CodexDriver {
     }
   }
 
-  async send(session, chat, text) {
-    await this.ensure(session, chat);
+  async send(session, chat, text, options) {
+    await this.ensure(session, chat, options);
     const state = chat.codex, settings = this.gui.settings(session);
     state.message = null;
     const input = await codexInput(text);

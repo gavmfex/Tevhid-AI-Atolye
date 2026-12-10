@@ -81,7 +81,7 @@ test('the Beyin chat gets all the chat tools, every other chat the worker set, o
     const runs = (await entries()).filter(Array.isArray);
     assert.ok(runs.at(-1).includes(CONDUCTOR_MCP), 'The Beyin chat starts with the Workshop tools.');
     assert.doesNotMatch(JSON.stringify(runs.at(-1)), /token|bearer|secret|http:/i, 'Its start carries no key and no address.');
-    assert.deepEqual(await offeredTools(brain), ['list_chats', 'read_chat', 'open_chat', 'send_to_chat', 'follow_chat', 'interrupt_chat', 'rename_chat', 'set_chat_group', 'archive_chat', 'delete_chat', 'unlink_chat', 'link_chat', 'list_issues', 'update_issue', 'answer_question']);
+    assert.deepEqual(await offeredTools(brain), ['list_chats', 'read_chat', 'open_chat', 'send_to_chat', 'follow_chat', 'interrupt_chat', 'rename_chat', 'set_chat_group', 'archive_chat', 'delete_chat', 'unlink_chat', 'link_chat', 'list_issues', 'update_issue', 'answer_question', 'post_question']);
 
     // An unmarked chat gets the worker set (2026-11-24): list, read and its own helpers; Beyin's own tools are refused.
     assert.ok(result(await ask(plain.id, 'beyin:list_chats')).some(item => item.id === plain.id && item.self === true));

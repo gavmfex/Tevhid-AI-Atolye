@@ -17,3 +17,6 @@
 .workspace-settings .wt-editor input,.workspace-settings .wt-editor textarea{border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--inset);color:var(--ink);padding:7px 9px}
 
 .work-types-settings button{font-family:var(--font-body);cursor:pointer}.wt-remove{background:none;border:0;padding:6px 0;font-size:12px}.wt-save button{padding:8px 12px;background:var(--accent-bright);color:var(--page);border:0;border-radius:var(--radius-control);font-size:12px}.wt-save button:disabled{opacity:.4;cursor:default}
+.wt-empty{margin:0 0 18px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--radius-control);font-size:12px;line-height:1.55;color:var(--ink-2)}.wt-empty p{margin:0 0 6px}
+.wt-empty div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wt-empty button{min-height:32px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface-1);color:var(--ink);font-size:12px}
+.wt-list .wt-ai{min-height:36px;color:var(--ink-2)}

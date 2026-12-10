@@ -284,19 +284,20 @@ export class GuiChats extends EventEmitter {
   write(chat, value) { const stdin = chat.process?.stdin; if (stdin?.writable) stdin.write(JSON.stringify(value) + '\n'); }
 
   /** `notice`: an [Atölye bildirimi] line (beyin-notify.mjs) that stays in the background. */
-  async send(session, text, { notice = false } = {}) {
+  async send(session, text, { notice = false, resumeInterrupted = false } = {}) {
     const message = String(text || '').trim();
     if (!message) throw new Error(say('Write a message first.', 'Önce bir mesaj yazın.'));
     if (message.length > 100000) throw new Error(say('Message is too large', 'Mesaj çok büyük'));
     const chat = await this.load(session);
+    if (resumeInterrupted && (this.closed || !session.open || session.archived || !session.hasConversation || !session.nativeId || session.activity !== 'idle' || chat.working || chat.delivering)) return { sent: false };
     // While the agent works the message waits in the chat's queue; nothing reaches the model until its turn.
     if (chat.working || chat.delivering) return notice ? this.enqueueNotice(session, chat, message) : this.enqueue(session, chat, message);
-    return this.deliver(session, chat, message, { notice });
+    return this.deliver(session, chat, message, { notice, resumeInterrupted });
   }
   /** Starts a turn with this message. The queue resumes after it, even if Stop had paused it. */
-  async deliver(session, chat, message, { notice = false } = {}) {
+  async deliver(session, chat, message, { notice = false, resumeInterrupted = false } = {}) {
     chat.paused = false; chat.suggestions = []; chat.suggestTurn = null; chat.stopRequested = false; chat.stopped = null; chat.selfStarted = false; chat.startsTurn = false;
-    if (session.agent === 'codex') return this.sendCodex(session, chat, message, { notice });
+    if (session.agent === 'codex') return this.sendCodex(session, chat, message, { notice, resumeInterrupted });
     chat.delivering = true;
     let content;
     try { await this.ensureProcess(session, chat); content = await messageContent(message); } finally { chat.delivering = false; }
@@ -331,14 +332,14 @@ export class GuiChats extends EventEmitter {
     this.emitState(session, chat);
   }
 
-  async sendCodex(session, chat, message, { notice = false } = {}) {
+  async sendCodex(session, chat, message, { notice = false, resumeInterrupted = false } = {}) {
     this.push(session, chat, { role: 'user', text: message, ...(notice ? { notice: true } : {}) });
     if (!notice) this.sessions.nativeEvent(session, { kind: 'prompt', text: message });
     chat.working = true; chat.turnStarted = Date.now();
     session.lastInputAt = new Date().toISOString();
     this.sessions.nativeEvent(session, { kind: 'turn-started' });
     this.emitState(session, chat);
-    try { await this.codex.send(session, chat, message); }
+    try { await this.codex.send(session, chat, message, { resumeOnly: resumeInterrupted }); }
     catch (error) {
       chat.working = false;
       if (chat.queue.length) chat.paused = true;
@@ -869,7 +870,7 @@ export class GuiChats extends EventEmitter {
     const refusal = () => chat.leadMarked && !this.conductor.marked(session) ? say('This chat is no longer the Beyin chat.', 'Bu sohbet artık Beyin sohbeti değil.')
       : chat.process !== child ? say('This Claude Code run has ended.', 'Bu Claude Code çalışması bitti.')
       : !chat.working ? say('The Workshop tools work only during your turn.', 'Atölye araçları yalnızca senin turunda çalışır.') : null;
-    const answer = await conductorMessage(event.request.message, { refusal, tools: toolsFor(marked), run: (name, args) => this.conductor.run(session, name, args) }).catch(error => ({ jsonrpc: '2.0', id: event.request.message?.id, error: { code: -32603, message: error.message } }));
+    const answer = await conductorMessage(event.request.message, { refusal, tools: toolsFor(marked, this.conductor.browser), run: (name, args) => this.conductor.run(session, name, args) }).catch(error => ({ jsonrpc: '2.0', id: event.request.message?.id, error: { code: -32603, message: error.message } }));
     respond({ subtype: 'success', request_id: event.request_id, response: { mcp_response: answer || {} } });
   }
   /** The Beyin mark changed: the agent takes its tools at start, so it starts again (after a running turn). */

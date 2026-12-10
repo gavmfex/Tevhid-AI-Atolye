@@ -16,9 +16,8 @@ const repo = await mkdtemp(path.join(root, '.cache/settings-ui-'));
 for (const dir of ['workspace', 'inbox']) await mkdir(path.join(repo, dir), { recursive: true });
 await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [] }));
 if (uiDir !== path.join(root, 'dist')) await cp(path.join(root, 'public/assets'), path.join(uiDir, 'assets'), { recursive: true });
-// Atölye Cepte listens on a free port here, never on the installed Workshop's.
-const phonePort = await new Promise(resolve => { const probe = net.createServer().listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => resolve(port)); }); });
-const service = await createService({ repo, uiDir, mcpOptions: { home: path.join(repo, 'fake-home'), env: {} }, mobileOptions: { port: phonePort, tailscale: async () => ({ name: 'masaustu.tail1a2b.ts.net' }) } });
+let mobileOptions = {};
+const service = await createService({ repo, uiDir, mcpOptions: { home: path.join(repo, 'fake-home'), env: {} }, mobileOptions });
 
 let browser;
 try {
@@ -32,7 +31,8 @@ try {
   const screen = page.getByRole('dialog', { name: 'Ayarlar' });
   await screen.waitFor();
   const nav = screen.getByRole('navigation', { name: 'Ayar bölümleri' });
-  assert.deepEqual(await nav.getByRole('button').allInnerTexts(), ['Genel', 'Sohbetler', 'Etiketler', 'Yapay zeka', 'İş türleri', 'Sesli asistan', 'Terminal', 'Windows', 'Telefon', 'Proje']);
+  const sections = ['Genel', 'Sohbetler', 'Etiketler', 'Yapay zeka', 'İş türleri', 'Sesli asistan', 'Terminal', 'Windows', 'Proje'];
+  assert.deepEqual(await nav.getByRole('button').allInnerTexts(), sections);
   assert.equal(await screen.locator('section').count(), 1, 'one category at a time');
   assert.equal(await screen.locator('section h3').innerText(), 'Genel');
   if (process.env.SETTINGS_SHOT) await page.screenshot({ path: path.join(process.env.SETTINGS_SHOT, 'genel.png') });
@@ -41,26 +41,15 @@ try {
   assert.equal(await screen.locator('section h3').innerText(), 'Sohbetler');
   const bypass = screen.locator('.settings-danger').getByRole('switch');
   assert.equal(await bypass.count(), 1, 'the bypass switch stands apart in the warning box');
-  assert.equal(await bypass.isChecked(), true, 'chats start with full access by default (2026-11-24)');
+  assert.equal(await bypass.isChecked(), false, 'the public build asks before acting until full access is switched on');
   await bypass.click();
+  await screen.getByRole('status').getByText('Kaydedildi').waitFor();
+  const resume = screen.getByRole('switch', { name: 'Kesilen sohbetleri sürdür' });
+  assert.equal(await resume.isChecked(), true);
+  await resume.click();
   await screen.getByRole('status').getByText('Kaydedildi').waitFor();
   if (process.env.SETTINGS_SHOT) await page.screenshot({ path: path.join(process.env.SETTINGS_SHOT, 'sohbetler.png') });
 
-  // Telefon (Atölye Cepte): the switch waits for a PIN; a PIN, then on, shows the port, the address and the command.
-  await nav.getByRole('button', { name: 'Telefon' }).click();
-  const phoneSwitch = screen.getByRole('switch', { name: /telefonda aç/ });
-  assert.equal(await phoneSwitch.isDisabled(), true, 'No PIN, no switch.');
-  await screen.locator('.mobile-pin-field input').fill('48291');
-  assert.equal(await screen.getByRole('button', { name: 'PIN belirle' }).isDisabled(), true, 'Five digits are too few.');
-  await screen.locator('.mobile-pin-field input').fill('482913');
-  await screen.getByRole('button', { name: 'PIN belirle' }).click();
-  await screen.getByRole('button', { name: 'PIN’i değiştir' }).waitFor();
-  await phoneSwitch.click();
-  await screen.getByText(String(phonePort), { exact: false }).first().waitFor();
-  await screen.getByText('https://masaustu.tail1a2b.ts.net').waitFor();
-  await screen.getByText(`tailscale serve --bg ${phonePort}`).waitFor();
-  if (process.env.SETTINGS_SHOT) await page.screenshot({ path: path.join(process.env.SETTINGS_SHOT, 'telefon.png') });
-  await phoneSwitch.click();
 
   // Search finds a row in another category and hides the others.
   await screen.getByRole('searchbox', { name: 'Ayarlarda ara' }).fill('bildirim');
@@ -76,7 +65,8 @@ try {
   await page.reload(); await page.locator('.desktop-root').waitFor();
   await page.locator('.ws-foot').getByRole('button', { name: 'Ayarlar', exact: true }).click();
   await nav.getByRole('button', { name: 'Sohbetler' }).click();
-  assert.equal(await bypass.isChecked(), false, 'the change was saved');
+  assert.equal(await bypass.isChecked(), true, 'the change was saved');
+  assert.equal(await resume.isChecked(), false, 'automatic continuation stays off after reloading');
   await page.keyboard.press('Escape');
   await screen.waitFor({ state: 'detached' });
 

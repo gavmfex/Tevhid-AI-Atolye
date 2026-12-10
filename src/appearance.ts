@@ -12,7 +12,7 @@ export interface ThemeConfig {
 }
 export const appearances: { id: Appearance; name: string; note: string }[] = [
   { id: 'terminal', name: 'Terminal', note: 'Düz yazı, ince çizgiler.' },
-  { id: 'gamer', name: 'Oyuncu', note: 'Parıltılar, belirgin vurgular.' },
+  { id: 'gamer', name: 'Neon', note: 'Parıltılar, belirgin vurgular.' },
   { id: 'mercan', name: 'Mercan', note: 'Lacivert menü; mercan, sarı ve turkuaz ayrıntılar.' },
 ]
 export const accentColors = [

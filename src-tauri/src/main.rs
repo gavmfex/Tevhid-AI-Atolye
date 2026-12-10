@@ -10,6 +10,8 @@ use tauri_plugin_window_state::StateFlags;
 const DISPLAY_NAME: &str = "Tevhid AI Atölye";
 mod external_links;
 #[cfg(windows)]
+mod browser;
+#[cfg(windows)]
 use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
@@ -54,6 +56,13 @@ fn requested_window(args: &[String]) -> Option<&str> {
     args.windows(2).find_map(|pair| {
         if pair[0] == "--show" && matches!(pair[1].as_str(), "chats" | "workspace") { Some(pair[1].as_str()) } else { None }
     })
+}
+
+#[cfg(windows)]
+fn write_service(app: &tauri::AppHandle, event: &serde_json::Value) {
+    if let Some(child) = app.state::<Service>().0.lock().unwrap().as_mut() {
+        if let Some(stdin) = child.stdin.as_mut() { let _ = writeln!(stdin, "{event}"); }
+    }
 }
 
 /// A clicked toast's link (`--open-link <link>`, see window_identity::register_link_scheme).
@@ -289,7 +298,10 @@ fn make_windows(app: &tauri::AppHandle, workspace: &str, chats: &str) -> Result<
 }
 
 fn main() {
-    let result = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = builder.manage(browser::Browser::default());
+    let result = builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
             if args.iter().any(|arg| arg == "--quit") { app.exit(0); }
             else if let Some(link) = requested_link(&args) { open_link(app, link); }
@@ -321,6 +333,8 @@ fn main() {
                 .env("ATOLYE_PARENT_PID", std::process::id().to_string()).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::from(log));
             // A toast may open a Workshop screen when clicked once its link scheme is registered.
             #[cfg(windows)]
+            command.env("ATOLYE_NATIVE_BROWSER", "1");
+            #[cfg(windows)]
             command.env("ATOLYE_TOAST_LINKS", if window_identity::register_link_scheme(app.handle()) { "1" } else { "0" });
             // Started by a clicked toast while the app was closed: the service opens on that screen.
             let args: Vec<String> = std::env::args().collect();
@@ -346,6 +360,8 @@ fn main() {
                                 let _ = app_handle.run_on_main_thread(move || set_shortcut(&handle, enabled, request_id.as_deref()));
                             }
                         },
+                        #[cfg(windows)]
+                        "browser" => browser::receive(&app_handle, event),
                         "ready" => {
                             let handle = app_handle.clone();
                             let workspace = event["workspace"].as_str().unwrap_or("").to_owned();

@@ -21,9 +21,11 @@ import { TaskGraphs } from './task-graph.mjs';
 import { ContextPacks } from './context-pack.mjs';
 import { Production } from './production.mjs';
 import { Coordinator } from './coordinator.mjs';
+import { WorkshopBrowser, isBrowserTool } from './browser.mjs';
 import { CONDUCTOR_SERVER, conductorRunner, toolsFor } from './conductor.mjs';
 import { CrossHelpers } from './cross-helpers.mjs';
 import { BeyinNotices } from './beyin-notify.mjs';
+import { RestartChats } from './restart-chats.mjs';
 const CHAT_TOOLS_MCP = fileURLToPath(new URL('./chat-tools-mcp.mjs', import.meta.url));
 import { Issues, parseAssignee, issuePrompt, outcomeNote, RUN_MODES } from './issues.mjs';
 import { IssueQueue, gitBaseline, commitSince } from './issue-queue.mjs';
@@ -51,11 +53,11 @@ import { Workspace, localDay } from './workspace.mjs';
 import { Projects } from './projects.mjs';
 import { Snapshots } from './snapshots.mjs';
 import { allowedServers, DEFAULT_ROLES, normalizeAllow, normalizeRoles, ROLE_FULL_ACCESS, rolePermissionMode } from './roles.mjs';
-import { defaultWorkTypes, normalizeWorkTypes, workTypeGuide } from './work-types.mjs';
+import { defaultWorkTypes, exampleWorkTypes, normalizeWorkTypes, workTypeGuide } from './work-types.mjs';
 import { normalizePalettes } from './palettes.mjs';
 import { Prompts } from './prompts.mjs';
-import { GuiChats, GUI_EFFORTS } from './gui-chat.mjs';
-import { CODEX_EFFORTS } from './codex-driver.mjs';
+import { GuiChats, GUI_EFFORTS, GUI_MODES } from './gui-chat.mjs';
+import { CODEX_EFFORTS, CODEX_MODES } from './codex-driver.mjs';
 import { mentionFiles, resolvePaths } from './file-mention.mjs';
 import { openInEditor, openExternal } from './open-editor.mjs';
 import { addWorktree, branchesOf } from './worktrees.mjs';
@@ -80,9 +82,7 @@ import { Learning } from './learning.mjs';
 import { Journal } from './journal.mjs';
 import { Muslimo } from './muslimo.mjs';
 import { Bitenler } from './bitenler.mjs';
-import { Mobile } from './mobile.mjs';
 import { WorkReports } from './is-raporu.mjs';
-import { Training } from './egitim.mjs';
 import { Networks } from './networks.mjs';
 import { closingReport } from './closing-report.mjs';
 import { changedImage, checkedImage, lastRun, resultKind, saveLiveImage, saveResultImage, summaryLines, writtenFiles } from './results.mjs';
@@ -91,6 +91,7 @@ import { isCustomFlag, isCustomStatus, knownCustomMark, labelsFromIssue, mergeCh
 import { applyUltra, normalizeUltra } from './ultra.mjs';
 import { ChatLayouts } from './chat-layout.mjs';
 import { HomeNotes } from './home-notes.mjs';
+import { PendingQuestions } from './pending-questions.mjs';
 import { helperTranscript } from './helper-transcript.mjs';
 import { body, equalSecret, json, locale, publicError, readJson, realFile, saveJson, say, secret } from './util.mjs';
 
@@ -98,7 +99,7 @@ const listen = server => new Promise((resolve, reject) => { server.once('error',
 /** The native window of one chat on its own. */
 const CHAT_WINDOW = /^chat-[\w-]{1,80}$/;
 
-export async function createService({ repo, uiDir, stateDir, token = secret(), native = () => {}, restoreSessions = false, mcpOptions, projectOptions = {}, buildDevice, ensureWorkshopCard = false, leftoverOptions = {}, guiBinary, codexGuiBinary, toasts = { show: async () => false }, titler = null, summarizer = null, suggester = null, recapper = null, plainer: plainWriter = null, journaler = null, profiler = null, screenKeys = null, regionCapture = null, phoneAdb = null, githubOptions = {}, mobileOptions = {}, trainingOptions = {}, scratchDir, downloadDir, helperWaitMs }) {
+export async function createService({ repo, uiDir, stateDir, token = secret(), native = () => {}, restoreSessions = false, mcpOptions, projectOptions = {}, buildDevice, ensureWorkshopCard = false, leftoverOptions = {}, guiBinary, codexGuiBinary, toasts = { show: async () => false }, titler = null, summarizer = null, suggester = null, recapper = null, plainer: plainWriter = null, journaler = null, profiler = null, screenKeys = null, regionCapture = null, phoneAdb = null, githubOptions = {}, mobileOptions = {}, trainingOptions = {}, scratchDir, downloadDir, helperWaitMs, nativeBrowser = false }) {
   repo = await realpath(repo);
   stateDir ||= path.join(repo, '.atolye-durum');
   // Chats without a project work here: outside every project, so no project's CLAUDE.md or files come along.
@@ -108,6 +109,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const imageRevisions = new ImageRevisions(stateDir);
   const chatLayouts = await new ChatLayouts(stateDir).init();
   const homeNotes = await new HomeNotes(stateDir).init();
+  const pendingQuestions = await new PendingQuestions(stateDir).init();
   const attachments = new Attachments(repo);
   const library = new ContextLibrary(repo);
   const mcp = new McpInventory(repo, mcpOptions);
@@ -130,9 +132,11 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const chatToolKeys = new Map();
   const chatToolKey = session => { for (const [key, id] of chatToolKeys) if (id === session.id) return key; const key = secret(); chatToolKeys.set(key, session.id); return key; };
   const conductor = {
-    marked: session => session.conductor === true, run: (session, name, args) => conductorRun(session, name, args),
+    browser: nativeBrowser,
+    marked: session => session.conductor === true,
+    run: (session, name, args) => isBrowserTool(name) ? browser.tool(session, name, args) : conductorRun(session, name, args),
     // run_helper waits up to ten minutes for its helper, longer than Codex's default MCP call limit.
-    codexServer: session => ({ name: CONDUCTOR_SERVER, server: { command: process.execPath, args: [CHAT_TOOLS_MCP], env: { ATOLYE_CHAT_TOOL_URL: `${origin}/chat-tool`, ATOLYE_CHAT_TOOL_KEY: chatToolKey(session), ATOLYE_CHAT_TOOL_BEYIN: session.conductor ? '1' : '0' }, tool_timeout_sec: 900 } }),
+    codexServer: session => ({ name: CONDUCTOR_SERVER, server: { command: process.execPath, args: [CHAT_TOOLS_MCP], env: { ATOLYE_CHAT_TOOL_URL: `${origin}/chat-tool`, ATOLYE_CHAT_TOOL_KEY: chatToolKey(session), ATOLYE_CHAT_TOOL_BEYIN: session.conductor ? '1' : '0', ATOLYE_CHAT_TOOL_BROWSER: nativeBrowser ? '1' : '0' }, tool_timeout_sec: 900 } }),
     // A chat's helpers of the other agent (cross-helpers.mjs) end with its CLI.
     releaseHelpers: session => crossHelpers?.release(session.id),
   };
@@ -156,6 +160,8 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   locale.language = settings.language;
   settings.chatTags = normalizeChatTags(settings.chatTags);
   settings.ultra = normalizeUltra(settings.ultra);
+  const restartChats = new RestartChats(stateDir, sessions, () => settings.resumeInterruptedChats !== false);
+  if (restoreSessions) await restartChats.load();
   let selectedId =sessions.active().some(item => item.id === settings.selectedId) ? settings.selectedId : sessions.active()[0]?.id || null;
   let workspaceRoute = settings.workspaceRoute || null;
   let settingsTimer;
@@ -211,6 +217,18 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   // Conversation reader: every Claude and Codex conversation in the projects, from any app (local files, no tokens).
   // Handoff notes and the notebook's chat search read through it.
   const projectList = async () => (await projects.included()).map(entity => ({ id: entity.id, path: entity.project.path, title: entity.title }));
+  const browser = await new WorkshopBrowser({
+    enabled: nativeBrowser, stateDir, native, publish: broadcast,
+    chatName: id => { try { const session = sessions.get(id); return session.conductor ? 'Beyin' : session.name; } catch { return ''; } },
+    chatWindow: id => chatWindows().includes(id) ? 'chat-' + id : settings.chatsDocked === false ? 'chats' : 'workspace',
+    projectRoot: async session => {
+      const roots = (await projectList()).map(project => project.path).filter(Boolean).sort((a, b) => b.length - a.length);
+      return roots.find(root => {
+        const relative = path.relative(root, session.cwd);
+        return !relative || relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+      }) || session.cwd;
+    },
+  }).init();
   const radar = new Radar({ projects: projectList, workshop: () => [...sessions.items.values()].map(({ id, agent, nativeId, name }) => ({ id, agent, nativeId, name })), home: mcpOptions?.home, codexHome: mcpOptions?.env?.CODEX_HOME });
   radar.on('error', () => {});
   // Project notebook: Git state, application trees, Obsidian link and project-wide search.
@@ -293,8 +311,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const workReports = new WorkReports({ repo });
   workReports.on('changed', value => broadcast('is-raporu-changed', value));
   workReports.start();
-  // Eğitim haritası: the training videos by field, their downloads and Turkish dubs (desktop/service/egitim.mjs).
-  const training = new Training({ repo, stateDir, files, ...trainingOptions });
   // Screenshots: the images and recordings the Workshop saves under inbox/attachments, to look through and delete.
   const screenshots = await new Screenshots({ repo, viewUrl: file => files.url(file) }).init();
   screenshots.on('changed', () => broadcast('screenshots', {}));
@@ -720,9 +736,10 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   coordinator.on('error-detail', error => broadcast('service-error', { error }));
   // Müslimo's list of what the chats' last answers leave to the user (muslimo.mjs). No AI.
   const muslimo = await new Muslimo({ stateDir, chats: () => sessions.active(), answerOf: session => lastAnswer(session, 3000) }).init();
-  // Phone access: the Workshop on the phone over Tailscale, behind its own PIN (mobile.mjs; off until switched on).
-  const mobile = await new Mobile({ stateDir, sessions, gui, bitenler, layout: () => chatLayouts.snapshot(), projects: projectList, roots: async () => [repo, scratchDir, ...(await projectList().catch(() => [])).map(item => item.path)], ...mobileOptions }).init();
-  sessions.on('removed', ({ id }) => { closeChatWindow(id); broadcast('removed', { id }); });
+  // A site approval waiting or settled changes the Bekleyen sorular list too (pendingList, kind 'site').
+  browser.on('approval', () => broadcast('pending-questions', {}));
+  browser.on('approval-settled', () => broadcast('pending-questions', {}));
+  sessions.on('removed', ({ id }) => { browser.release(id); closeChatWindow(id); broadcast('removed', { id }); });
   sessions.on('trash', () => broadcast('chat-trash', {}));
   // A chat group left without chats goes on its own (chat-layout.mjs): its last chat deleted, archived or moved out,
   // and at start. The windows can bring it back once ("Geri al").
@@ -734,7 +751,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   sessions.on('session', session => { if (session.archived || session.netHidden) sweepGroups(); });
   // A list that could not be read must not empty every group.
   if (sessions.items.size) sweepGroups();
-  sessions.on('session', session => { broadcast('session', { session }); if (!session.open) closeChatWindow(session.id); void snapshots.sessionSeen(session).catch(() => {}); });
+  sessions.on('session', session => { broadcast('session', { session }); if (!session.open) { browser.release(session.id); closeChatWindow(session.id); } void snapshots.sessionSeen(session).catch(() => {}); });
   // A turn's checkpoint also tells the conversation reader which files really changed (scripts included).
   sessions.on('turn', ({ session, kind }) => {
     // Tasks linked to this chat: starting reopens the work, finishing only asks for review (never approval).
@@ -793,7 +810,48 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     return { following: true, id };
   };
   const conductorRun = conductorRunner({ sessions, createChat, briefChat, follow: followInUltra, taskTitle, issues, projectList, layouts: chatLayouts, layoutChanged: () => broadcast('chat-layout-changed', {}), scratch: scratchDir, helpers: crossHelpers,
-    deleteChat, questions: session => session.view === 'gui' ? gui.waitingQuestions(session) : [], answerQuestion: (session, requestId, answers) => gui.answer(session, requestId, 'answer', { answers, by: 'beyin' }) });
+    deleteChat, questions: session => session.view === 'gui' ? gui.waitingQuestions(session) : [], answerQuestion: (session, requestId, answers) => gui.answer(session, requestId, 'answer', { answers, by: 'beyin' }),
+    postQuestion: (session, args) => pendingQuestions.add(session, args) });
+  // Bekleyen sorular (pending-questions.mjs): the questions chats left without waiting, and every open question panel.
+  pendingQuestions.on('changed', () => broadcast('pending-questions', {}));
+  const answerPosted = (id, values) => pendingQuestions.answer(id, values, (chatId, text) => sessions.input(chatId, text, { submit: true }));
+  const imageOf = file => ({ path: file, url: files.url(file) });
+  const pendingList = async () => {
+    await pendingQuestions.prune(id => sessions.items.has(id));
+    const items = [];
+    for (const item of pendingQuestions.list()) {
+      const chat = sessions.items.get(item.chatId);
+      items.push({ id: item.id, kind: 'posted', chatId: item.chatId, chatName: chat?.name || item.chatName, agent: item.agent, at: item.at, conductor: !!chat?.conductor,
+        images: item.images.map(imageOf), questions: [{ key: 'answer', header: item.header, question: item.question, multiSelect: item.multiSelect, other: true, recommended: item.recommended || null, options: item.options.map(option => ({ label: option.label, description: option.description || '' })) }] });
+    }
+    for (const session of sessions.active()) {
+      if (session.view !== 'gui') continue;
+      for (const panel of gui.waitingQuestions(session)) items.push({ id: `panel:${session.id}:${panel.requestId}`, kind: 'panel', chatId: session.id, chatName: session.name, agent: panel.agent, requestId: panel.requestId, conductor: !!session.conductor,
+        at: gui.chats.get(session.id)?.messages.find(message => message.permission?.requestId === panel.requestId)?.at || null, images: [], questions: panel.questions.map(question => ({ ...question, recommended: null })) });
+    }
+    // The built-in browser's site approvals wait here too (2026-12-09); the answer is browser.decide (siteAnswer).
+    for (const site of browser.pendingSites()) {
+      if (!sessions.items.has(site.chat)) continue;
+      const chat = sessions.items.get(site.chat);
+      const options = [{ label: SITE_ONCE(), description: say('This chat only', 'Yalnız bu sohbet için') }, { label: SITE_ALWAYS(), description: say(`${site.host} joins the trusted sites`, `${site.host} güvenilir sitelere eklenir`) },
+        ...(site.subdomainChoice ? [{ label: SITE_ALL(site.domain), description: say(`${site.domain} and its subdomains join the trusted sites`, `${site.domain} ve alt alan adları güvenilir sitelere eklenir`) }] : []), { label: SITE_DENY(), description: '' }];
+      items.push({ id: `site:${site.id}`, kind: 'site', chatId: site.chat, chatName: chat?.name || site.chatName, agent: chat?.agent === 'codex' ? 'codex' : 'claude', at: site.at, conductor: !!chat?.conductor, images: [],
+        questions: [{ key: 'answer', header: say(`Site approval · ${site.host}`, `Site onayı · ${site.host}`), question: say(`The chat wants to open ${site.origin} in the built-in browser.`, `Sohbet yerleşik tarayıcıda ${site.origin} adresini açmak istiyor.`), multiSelect: false, other: false, recommended: null, options }] });
+    }
+    return items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  };
+  const SITE_ONCE = () => say('Once', 'Bir kez'), SITE_ALWAYS = () => say('Always', 'Her zaman'), SITE_ALL = domain => say(`Always, all of ${domain}`, `Her zaman, tüm ${domain}`), SITE_DENY = () => say('Deny', 'Reddet');
+  /** A site approval answered from the Bekleyen sorular list: the same decision as the card in the chat or on the phone. */
+  const siteAnswer = async (id, answers) => {
+    const site = browser.siteApproval(id);
+    if (!site) throw Object.assign(new Error(say('This question is no longer waiting.', 'Bu soru artık beklemiyor.')), { status: 409 });
+    const label = String((Array.isArray(answers?.answer) ? answers.answer[0] : answers?.answer) || '');
+    const all = site.subdomainChoice && label === SITE_ALL(site.domain);
+    const allow = label === SITE_ONCE() ? 'once' : label === SITE_ALWAYS() || all ? 'always' : label === SITE_DENY() ? false : null;
+    if (allow === null) throw Object.assign(new Error(say('Choose one of the options.', 'Seçeneklerden birini seçin.')), { status: 400 });
+    await browser.decide(sessions.get(site.chat), id, allow, { subdomains: all });
+    return { answered: true, id: `site:${id}`, chatId: site.chat };
+  };
   // A linked chat finished a turn or asks a question: one line goes to the Beyin chat (beyin-notify.mjs).
   new BeyinNotices({ sessions, send: (id, text) => sessions.input(id, text, { coordinator: true, submit: true, notice: true }), enabled: () => settings.beyinNotify !== false,
     questions: session => session.view === 'gui' ? gui.waitingQuestions(session) : [] });
@@ -939,14 +997,36 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (!session) throw Object.assign(new Error('Unknown chat key.'), { status: 401 });
         const data = await body(request), name = String(data.name || '');
         try {
-          if (!toolsFor(session.conductor === true).some(item => item.name === name)) throw new Error(say(`${name} is not one of your tools.`, `${name} senin araçlarından biri değil.`));
+          if (!toolsFor(session.conductor === true, nativeBrowser).some(item => item.name === name)) throw new Error(say(`${name} is not one of your tools.`, `${name} senin araçlarından biri değil.`));
           if (!gui.chats.get(session.id)?.working) throw new Error(say('The Workshop tools work only during your turn.', 'Atölye araçları yalnızca senin turunda çalışır.'));
-          return json(response, 200, { result: await conductorRun(session, name, data.arguments && typeof data.arguments === 'object' ? data.arguments : {}) });
+          return json(response, 200, { result: await conductor.run(session, name, data.arguments && typeof data.arguments === 'object' ? data.arguments : {}) });
         } catch (error) { return json(response, 400, { error: publicError(error) }); }
       }
       if (url.pathname.startsWith('/api/')) {
         authorize(request);
         const method = request.method;
+        // Güvenilir siteler: only the user's own screens (this token) change the list; agents have no tool for it.
+        if (url.pathname === '/api/browser/sites') {
+          if (method === 'GET') return json(response, 200, { sites: browser.siteList() });
+          if (method === 'POST') {
+            const data = await body(request);
+            try { return json(response, 200, { sites: await browser.trust(data.site, data.subdomains === true) }); }
+            catch (error) { return json(response, error.status || 400, { error: publicError(error) }); }
+          }
+          if (method === 'DELETE') {
+            const data = await body(request);
+            return json(response, 200, { sites: await browser.revoke(data.site ?? data.origin) });
+          }
+        }
+        const browserRoute = /^\/api\/browser\/chats\/([^/]+)$/.exec(url.pathname);
+        if (browserRoute) {
+          const session = sessions.get(decodeURIComponent(browserRoute[1]));
+          if (method === 'GET') return json(response, 200, browser.state(session.id));
+          if (method === 'POST') {
+            const data = await body(request);
+            return json(response, 200, await browser.user(session, data, data.window) ?? {});
+          }
+        }
         if (method === 'POST' && url.pathname === '/api/files/import') {
           if (Number(request.headers['content-length']) > MAX_FILE_BYTES) throw Object.assign(new Error(say('Choose files of 1 GB or less.', "1 GB veya daha küçük dosyalar seçin.")), { status: 413 });
           const result = await importFile(request, url.searchParams.get('folder'), url.searchParams.get('name'));
@@ -983,6 +1063,17 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         }
         const data = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(method) ? await body(request, ['/api/files/markdown', '/api/files/text'].includes(url.pathname) ? 12 * 1024 * 1024 : url.pathname === '/api/image-revisions' ? 4 * 1024 * 1024 : 256 * 1024) : {};
         if (url.pathname === '/api/screens' || url.pathname.startsWith('/api/screens/')) { if (await screens.handle(method, url, request, response, data, json)) return; }
+        if (method === 'GET' && url.pathname === '/api/pending-questions') return json(response, 200, { questions: await pendingList() });
+        if (method === 'POST' && url.pathname === '/api/pending-questions/answer') {
+          const id = String(data.id || '');
+          if (id.startsWith('site:')) return json(response, 200, await siteAnswer(id.slice(5), data.answers));
+          const panel = /^panel:([\w-]+):(.+)$/.exec(id);
+          if (!panel) return json(response, 200, await answerPosted(id, data.answers?.answer ?? data.values));
+          const session = sessions.get(panel[1]);
+          if (session.view !== 'gui' || !gui.waitingQuestions(session).some(item => item.requestId === panel[2])) throw Object.assign(new Error(say('This question is no longer waiting.', 'Bu soru artık beklemiyor.')), { status: 409 });
+          return json(response, 200, await gui.answer(session, panel[2], 'answer', { answers: data.answers }));
+        }
+        if (method === 'POST' && url.pathname === '/api/pending-questions/dismiss') return json(response, 200, await pendingQuestions.remove(String(data.id || '')));
         if (method === 'GET' && url.pathname === '/api/home-notes') return json(response, 200, homeNotes.snapshot());
         if (method === 'POST' && url.pathname === '/api/home-notes') return json(response, 200, await homeNotes.save(data.notes));
         // Plan limits outside a chat (the Home page's bar); the same record each visual chat reads.
@@ -1298,11 +1389,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if ((url.pathname === '/api/journal' || url.pathname.startsWith('/api/journal/')) && await journal.handle(method, url, data, response, json)) return;
         if (method === 'GET' && url.pathname === '/api/bitenler') return json(response, 200, await bitenler.list());
         if (method === 'GET' && url.pathname === '/api/is-raporu') return json(response, 200, await workReports.weeks());
-        if (method === 'GET' && url.pathname === '/api/egitim') return json(response, 200, await training.state());
-        if (method === 'POST' && url.pathname === '/api/egitim/dublaj') return json(response, 200, await training.send(String(data.id || ''), data.confirmed));
-        if (method === 'POST' && url.pathname === '/api/egitim/iptal') return json(response, 200, await training.cancel(String(data.id || ''), data.confirmed));
-        if (method === 'POST' && url.pathname === '/api/egitim/izledim') return json(response, 200, await training.mark(String(data.id || ''), data.watched !== false));
-        if (method === 'POST' && url.pathname === '/api/egitim/konum') return json(response, 200, await training.savePosition(String(data.id || ''), data.seconds, data.savedAt));
         if (method === 'GET' && url.pathname === '/api/is-raporu/week') return json(response, 200, await workReports.week(url.searchParams.get('id')));
         if (method === 'POST' && url.pathname === '/api/bitenler/read') { await bitenler.markRead(data.all ? 'all' : data.ids); return json(response, 200, await bitenler.list()); }
         if (method === 'POST' && url.pathname === '/api/bitenler/open') {
@@ -1315,8 +1401,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           if (target.kind === 'image' || target.kind === 'mockup') { const preview = await files.preview(target.path); show('workspace', { preview }); return json(response, 200, { opened: 'preview', path: target.path }); }
           return json(response, 200, { opened: 'desktop', ...await openInEditor(target.path, null) });
         }
-        if (method === 'GET' && url.pathname === '/api/mobile') return json(response, 200, await mobile.status());
-        if (method === 'POST' && url.pathname === '/api/mobile') return json(response, 200, await mobile.configure({ enabled: data.enabled, pin: data.pin, signOut: data.signOut }));
         if (method === 'GET' && url.pathname === '/api/muslimo/expected') return json(response, 200, { items: await muslimo.expected() });
         if (method === 'POST' && url.pathname === '/api/muslimo/done') { await muslimo.done(String(data.sessionId || '')); return json(response, 200, { items: await muslimo.expected() }); }
         const rulesRoute = /^\/api\/projects\/([\w-]+)\/brain\/rules$/.exec(url.pathname);
@@ -1399,6 +1483,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           const preview = await files.saveMarkdown(data); broadcast('workspace-changed', {});
           return json(response, 200, preview);
         }
+        if (method === 'GET' && url.pathname === '/api/work-types/examples') return json(response, 200, exampleWorkTypes(repo));
         if (method === 'GET' && url.pathname === '/api/work-types/context') return json(response, 200, await workTypeGuide(repo, path.resolve(url.searchParams.get('cwd') || repo), await projectList()));
         if (method === 'POST' && url.pathname === '/api/settings') {
           // Validate before mutating any settings; an invalid list leaves the saved state intact.
@@ -1409,6 +1494,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           if (typeof data.defaultBypass === 'boolean') settings.defaultBypass = data.defaultBypass;
           if (typeof data.notifications === 'boolean') settings.notifications = data.notifications;
           if (typeof data.beyinNotify === 'boolean') settings.beyinNotify = data.beyinNotify;
+          if (typeof data.resumeInterruptedChats === 'boolean') settings.resumeInterruptedChats = data.resumeInterruptedChats;
           if (typeof data.snapHotkey === 'boolean') { settings.snapHotkey = data.snapHotkey; screenKeys?.hotkey(data.snapHotkey); }
           if (typeof data.phoneHotkey === 'string') { settings.phoneHotkey = phoneKeys ? phoneKeys.label : ''; screenKeys?.phoneHotkey?.(phoneKeys); }
           if (typeof data.lightMode === 'boolean') settings.lightMode = data.lightMode;
@@ -1727,24 +1813,36 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   });
   let watcher;
   try { watcher = watch(path.join(repo, 'workspace', 'workspace.json'), () => broadcast('workspace-changed', {})); watcher.on('error', () => {}); } catch { /* Registry may be created after first setup. */ }
-  const restoreTimer = restoreSessions ? setTimeout(() => sessions.restore().catch(error => sessions.emit('service-error', error)), 100) : null;
   // Messages left for chats across a restart (.atolye-durum/resume-after-restart.json, written before the
   // Workshop is rebuilt): each listed visual chat gets its message once the service is up, so work the
   // restart stopped carries on. The file goes first, so a crash during sending never repeats them.
   const resumeFile = path.join(stateDir, 'resume-after-restart.json');
-  const resumeChats = async () => {
+  const resumeChats = async delivered => {
     const notes = await readJson(resumeFile, null);
-    if (!Array.isArray(notes)) return;
+    if (closing || !Array.isArray(notes)) return;
     await rm(resumeFile, { force: true });
     for (const note of notes) {
       const session = sessions.items.get(note?.sessionId);
-      if (closing || !session || session.view !== 'gui' || typeof note.text !== 'string' || !note.text.trim()) continue;
+      if (closing || !session || delivered.has(session.id) || session.view !== 'gui' || typeof note.text !== 'string' || !note.text.trim()) continue;
       try { if (!session.open) await sessions.resume(session.id); await gui.send(session, note.text.trim()); }
       catch (error) { process.stderr.write(`Resume note for ${session.name}: ${error.message}
 `); }
     }
   };
-  const resumeTimer = restoreSessions ? setTimeout(() => void resumeChats(), 1500) : null;
+  const restoreChats = async () => {
+    const report = error => sessions.emit('service-error', error);
+    const restored = sessions.restore().catch(report);
+    const delivered = await restartChats.deliver(async (session, message) => {
+      if (session.view === 'gui') return (await gui.send(session, message, { resumeInterrupted: true })).sent === true;
+      const lastInputAt = session.lastInputAt;
+      await restored;
+      await terminalSettled(session);
+      if (closing || settings.resumeInterruptedChats === false || !session.open || session.archived || !session.process || !session.nativeId || session.activity !== 'idle' || session.lastInputAt !== lastInputAt) return false;
+      return sessions.input(session.id, message, { coordinator: true, submit: true, manual: true }).delivered === true;
+    }, () => closing).catch(error => { report(error); return new Set(); });
+    await resumeChats(delivered);
+  };
+  const restoreTimer = restoreSessions ? setTimeout(() => void restoreChats().catch(error => sessions.emit('service-error', error)), 100) : null;
   const leftoverTitlesTimer = restoreSessions ? setTimeout(() => void sessions.retitleLeftovers().catch(() => {}), 8000) : null;
   // Once: the chats open as tabs when work nets arrived get a net each, so the screen starts with them.
   const netsTimer = restoreSessions && !settings.netsMigrated ? setTimeout(async () => {
@@ -1756,7 +1854,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     if (!closing) { settings.netsMigrated = true; scheduleSettings(); }
   }, 2500) : null;
   return {
-    origin, contentOrigin: files.origin, token, sessions, coordinator, muslimo, journal, bitenler, quick, workspace, projects, files, radar, builds, assets, perf,
+    origin, contentOrigin: files.origin, token, sessions, browser, coordinator, muslimo, journal, bitenler, quick, workspace, projects, files, radar, builds, assets, perf,
     urls: { workspace: `${origin}/?desktop=1&surface=workspace&token=${token}`, chats: `${origin}/?desktop=1&surface=chats&token=${token}` },
       nativeMessage: event => {
         // A clicked toast's link (toast.mjs), handed over by the shell: open its Workshop screen, or the chat it came from.
@@ -1769,6 +1867,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         // Closing a chat's own window puts the chat back in the Workshop; the chat goes on.
         if (event?.type === 'chat-window-closed') { setChatWindows(chatWindows().filter(id => id !== event.id)); return; }
         nativeSettings.receive(event);
+        browser.receive(event);
       },
       restoreChatWindows() {
         const kept = chatWindows().filter(id => sessions.items.get(id)?.open);
@@ -1779,10 +1878,13 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         emoji.close(); // Safe to repeat.
         plans.close();
         assetWatch.close();
-        if (closing) return; closing = true; await mobile.close(); radar.close(); defter.close(); prototypes.close(); mockups.close(); screenshots.close(); sounds.close(); issues.close(); issueQueue.close(); perf.close(); learning.close(); journal.close(); bitenler.close(); workReports.close(); clearInterval(handoffSweep); const screensClosed = screens.close(); await builds.close(); mcp.close(); nativeSettings.close(); screenKeys?.stop(); await files.writes.catch(() => {});
-      watcher?.close(); clearTimeout(sweepTimer); clearTimeout(restoreTimer); clearTimeout(resumeTimer); clearTimeout(leftoverTitlesTimer); clearTimeout(netsTimer); coordinator.close(); clearTimeout(settingsTimer); await saveSettings(); await transcriptSave; await quick.saves; await workspace.writes.catch(() => {}); await chatLayouts.writes.catch(() => {});
+        if (closing) return; closing = true;
+        if (restoreSessions) await restartChats.capture().catch(error => sessions.emit('service-error', error));
+        radar.close(); defter.close(); prototypes.close(); mockups.close(); screenshots.close(); sounds.close(); issues.close(); issueQueue.close(); perf.close(); learning.close(); journal.close(); bitenler.close(); workReports.close(); clearInterval(handoffSweep); const screensClosed = screens.close(); await builds.close(); mcp.close(); nativeSettings.close(); screenKeys?.stop(); await files.writes.catch(() => {});
+      watcher?.close(); clearTimeout(sweepTimer); clearTimeout(restoreTimer); clearTimeout(leftoverTitlesTimer); clearTimeout(netsTimer); coordinator.close(); clearTimeout(settingsTimer); await saveSettings(); await transcriptSave; await quick.saves; await workspace.writes.catch(() => {}); await chatLayouts.writes.catch(() => {});
       for (const ws of wss.clients) ws.terminate();
       wss.close(); await sessions.close(); await screensClosed;
+      browser.close();
       server.closeAllConnections(); contentServer.closeAllConnections();
       await Promise.all([new Promise(resolve => server.close(resolve)), new Promise(resolve => contentServer.close(resolve))]);
     },

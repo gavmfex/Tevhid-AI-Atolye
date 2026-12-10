@@ -49,7 +49,7 @@ try {
   assert.equal(await group('Renk').getByRole('radio', { name: 'Kendi rengim', exact: true }).count(), 1);
   await choose('Renk', 'Turkuaz');
   await choose('Sohbet yazıları', /^Akış/);
-  for (const [appearance, name] of [['terminal', /^Terminal/], ['gamer', /^Oyuncu/]]) {
+  for (const [appearance, name] of [['terminal', /^Terminal/], ['gamer', /^Neon/]]) {
     await choose('Görünüm', name);
     for (const [scheme, title] of [['dark', 'Gece'], ['light', 'Gündüz']]) {
       await choose('Gece / Gündüz', title);

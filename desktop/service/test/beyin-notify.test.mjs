@@ -174,6 +174,23 @@ const words = text => ({ type: 'text', text });
 const tool = name => ({ type: 'tool', id: name, name, input: {}, done: true });
 const ids = list => list.map(message => `${message.id}:${(message.blocks || []).map(block => block.type === 'tool' ? block.name : block.text).join('+')}`);
 
+test('a notice turn\'s question shows with every word before it, and its end keeps the pictures it named (2026-12-08)', () => {
+  const ask = id => ({ id, role: 'permission', permission: { toolName: 'AskUserQuestion', status: 'pending' } });
+  const durum = '## 📊 Durum\nÜç yol çizildi.\n\n![Seçenekler](C:\\Oyun\\Konsept\\00_Secenekler.png)', yeni = 'Yeni hali:\n\nC:\\Oyun\\onizleme_v2.png';
+  const messages = [
+    notice('n1'),
+    said('a1', words(durum), tool('Bash')),
+    said('a2', tool('mcp__atolye__read_chat'), words('Önerim C.')),
+    ask('q1'),
+    notice('n2'),
+    said('a3', words(yeni), tool('Bash')),
+    said('a4', words('Ara not.'), tool('Read')),
+    said('a5', words('✅ Kaydettim.')),
+  ];
+  assert.deepEqual(ids(beyinShown(messages, { tools: true })), [`a1:${durum}`, 'a2:Önerim C.', 'q1:', `a3:${yeni}`, 'a5:✅ Kaydettim.'],
+    'Words between tools stay hidden at the turn\'s end unless they name a picture.');
+});
+
 test('a notice turn stays in the background: only its last words show, none when they start with [sessiz]', () => {
   const messages = [
     { id: 'u1', role: 'user', text: 'Mescidi yaptır' },

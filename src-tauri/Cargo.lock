@@ -3884,7 +3884,7 @@ dependencies = [
 
 [[package]]
 name = "tevhid-atolyesi"
-version = "0.5.14"
+version = "0.5.15"
 dependencies = [
  "drag",
  "rfd",
@@ -3895,6 +3895,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-window-state",
  "trash",
+ "webview2-com",
  "windows 0.61.3",
  "windows-sys 0.60.2",
 ]

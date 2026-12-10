@@ -44,7 +44,7 @@ await cp(process.execPath, nodeTarget);
 if (mac) await chmod(nodeTarget, 0o755);
 const service = path.join(runtime, 'service');
 for (const file of files) {
-  if (!/^desktop\/service\/(?:[^/]+\.(?:mjs|json|ps1)|mobile-page\/[^/]+|tools\/[^/]+\.mjs)$/.test(file)) continue;
+  if (!/^desktop\/service\/(?:[^/]+\.(?:mjs|json|ps1)|tools\/[^/]+\.mjs)$/.test(file)) continue;
   await copyFile(file, path.join(service, file.slice('desktop/service/'.length)));
 }
 await access(path.join(service, 'main.mjs'));

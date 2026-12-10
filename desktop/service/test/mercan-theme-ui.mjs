@@ -49,7 +49,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.appearance === 'gamer' && document.documentElement.dataset.scheme === 'dark' && document.documentElement.dataset.accentColor === '#31efd7');
   await open();
   assert.equal(await group('Görünüm').getByRole('radio', { name: /^Ofis/ }).count(), 0, 'Ofis is gone');
-  assert.equal(await group('Görünüm').getByRole('radio', { name: /^Oyuncu/ }).getAttribute('aria-checked'), 'true');
+  assert.equal(await group('Görünüm').getByRole('radio', { name: /^Neon/ }).getAttribute('aria-checked'), 'true');
   await choose('Görünüm', /^Mercan/);
   const initial = await call('bootstrap');
   assert.equal(initial.settings.appearance, 'mercan'); assert.equal(initial.settings.colorScheme, 'dark', 'selecting Mercan preserves night mode'); assert.equal(initial.settings.accentColor, '#ff6748'); assert.equal(initial.settings.chatStyle, 'kart');
@@ -125,7 +125,7 @@ try {
   }
   const disk = JSON.parse(await readFile(path.join(stateDir, 'settings.json'), 'utf8'));
   assert.equal(disk.appearance, 'mercan'); assert.equal(disk.colorScheme, 'dark'); assert.equal(disk.accentColor, '#ff6748'); assert.equal(disk.chatStyle, 'akis');
-  await choose('Görünüm', /^Oyuncu/); await choose('Görünüm', /^Mercan/);
+  await choose('Görünüm', /^Neon/); await choose('Görünüm', /^Mercan/);
   assert.equal(await page.locator('html').getAttribute('data-scheme'), 'dark', 'switching away and back does not flash the day theme');
   await choose('Gece / Gündüz', 'Gece');
   assert.deepEqual(errors, []);

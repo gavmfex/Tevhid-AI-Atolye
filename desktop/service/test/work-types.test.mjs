@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defaultWorkTypes, normalizeWorkTypes, workTypeGuide } from '../work-types.mjs';
+import { defaultWorkTypes, exampleWorkTypes, normalizeWorkTypes, workTypeGuide } from '../work-types.mjs';
 import { createService } from '../server.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -16,16 +16,19 @@ const fixture = async () => {
   return repo;
 };
 
-test('six work types carry only the approved entry skills and tools', () => {
-  const types = defaultWorkTypes(root);
+test('a new install starts with only Serbest; examples carry an entry skill only when its file exists', async () => {
+  assert.deepEqual(defaultWorkTypes(root).map(type => type.id), ['serbest']);
+  const types = [...exampleWorkTypes(root), ...defaultWorkTypes(root)];
   assert.deepEqual(types.map(type => type.name), ['Konsept çizim', '3B modelleme', 'UI/UX tasarım', 'Animasyon', 'Ses', 'Serbest']);
   assert.deepEqual(normalizeWorkTypes(types), types);
   for (const type of types) {
     assert.equal(type.permissionMode, 'full-access');
     assert.deepEqual(type.mcp, ['3b-modelleme', 'animasyon'].includes(type.id) ? ['blender'] : []);
-    if (type.id !== 'serbest') { assert.ok(type.skill.endsWith(path.join(`is-${type.id}`, 'SKILL.md'))); assert.match(type.message, /Önce.*\{beceri\}/); }
     assert.match(type.message, /Tek hedef: /);
   }
+  // A public install without the skills: the examples still come, with an empty skill and no skill line.
+  const bare = await fixture();
+  for (const type of exampleWorkTypes(bare)) { assert.equal(type.skill, ''); assert.doesNotMatch(type.message, /beceri/); assert.match(type.message, /Tek hedef: /); }
   assert.throws(() => normalizeWorkTypes({}), /liste/);
   assert.throws(() => normalizeWorkTypes([{ id: 'a', name: '' }]), /adı/);
   assert.throws(() => normalizeWorkTypes([types[0], types[0]]), /benzersiz/);
@@ -52,10 +55,15 @@ test('work type edits and per-chat tool overrides survive restart independently 
     return { status: response.status, value: await response.json() };
   };
   try {
+    // A list saved by an earlier version (all six presets) is kept as it is: no migration, no removal.
+    const earlier = [...exampleWorkTypes(root), ...defaultWorkTypes(root)];
+    await mkdir(path.join(repo, '.atolye-durum'), { recursive: true });
+    await writeFile(path.join(repo, '.atolye-durum/settings.json'), JSON.stringify({ workTypes: earlier }));
     service = await start();
+    assert.deepEqual((await call('/bootstrap')).value.settings.workTypes, earlier);
     const defaults = defaultWorkTypes(repo);
     const roles = (await call('/bootstrap')).value.settings.roles;
-    const changed = [{ ...defaults[1], name: 'Model çalışması', agent: 'claude', permissionMode: 'bypassPermissions', mcp: ['blender', 'other'] }];
+    const changed = [{ ...exampleWorkTypes(repo)[1], name: 'Model çalışması', agent: 'claude', permissionMode: 'bypassPermissions', mcp: ['blender', 'other'] }];
     assert.equal((await call('/settings', { workTypes: changed })).status, 200);
     assert.deepEqual((await call('/bootstrap')).value.settings.roles, roles);
     assert.deepEqual((await call('/settings', { workTypes: [{}], defaultBypass: true })).status, 400);
@@ -70,6 +78,8 @@ test('work type edits and per-chat tool overrides survive restart independently 
     assert.equal(service.sessions.get(chat.id).workType, changed[0].id);
     assert.deepEqual((await call('/settings', { workTypes: [] })).value.workTypes, []);
     assert.deepEqual((await call('/settings', { workTypes: null })).value.workTypes, defaults);
+    assert.deepEqual(defaults.map(type => type.id), ['serbest']);
+    assert.deepEqual((await call('/work-types/examples')).value.map(type => [type.id, type.skill]), [['konsept-cizim', ''], ['3b-modelleme', ''], ['ui-ux', ''], ['animasyon', ''], ['ses', '']]);
     assert.deepEqual(JSON.parse(await readFile(path.join(repo, '.atolye-durum/settings.json'), 'utf8')).workTypes, defaults);
   } finally { await service?.close(); }
 });

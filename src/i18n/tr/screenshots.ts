@@ -2,6 +2,7 @@
 const tr: Record<string, string> = {
   'Screenshots': 'Ekran görüntüleri',
   'Home, Chats, Ultra Tracking, Mockups, Phone screen and Labels': 'Ana sayfa, Sohbetler, Ultra Takip, Maketler, Telefon Ekranı ve Etiketler',
+  'Home, Prototypes, Mockups and Screenshots': 'Ana sayfa, Prototipler, Maketler ve Ekran görüntüleri',
   'The screenshots you take in the Workshop, their marked-up copies, images pasted into chats and screen recordings, day by day. Open a day to look through them, send one to a chat or move the ones you no longer need to the Recycle Bin.': 'Atölye\'de aldığın ekran görüntüleri, işaretli kopyaları, sohbetlere yapıştırdığın görseller ve ekran kayıtları gün gün burada. Bir güne girip bakabilir, birini sohbete gönderebilir, artık gerekmeyenleri Geri Dönüşüm Kutusu\'na taşıyabilirsin.',
   'No screenshots yet. Press Ctrl+Shift+S anywhere in the Workshop to capture an area of the screen.': 'Henüz ekran görüntüsü yok. Ekrandan bir alan yakalamak için Atölye\'nin herhangi bir yerinde Ctrl+Shift+S\'ye bas.',
   'No files left on this day.': 'Bu günde dosya kalmadı.',

@@ -50,7 +50,9 @@ const script = {
   'Nerede kalmıştık?': { say: '📊 **Durum:** arazi tamam, çam ağaçları düzeltiliyor.\n\n✅ Kayıt, Takip ve Paket Kalfaları kuruldu.\n\n⏳ Sohbet araçları kurulum bekliyor.', ask: { questions: [{ question: 'Çam ağaçlarına devam ettireyim mi?', header: 'Çam ağaçları', multiSelect: false, options: [{ label: 'Evet', description: 'Usta devam etsin' }, { label: 'Hayır', description: 'Usta dursun' }] }] }, then: '✅ Çam ağaçları ustasına iletildi.' },
   "Arazi Ustası'na göz kulak ol.": { say: "Tamam, Arazi Ustası'nı izliyorum.", later: { after: 700, say: '⚠️ **Arazi Ustası** 20 dakikadır aynı hatada.', ask: stuckQuestion, then: 'Tamam: {answer}. Seçmeden hiçbir şeyi durdurmadım.' } },
   "Arazi'ye yeniden bak.": { say: 'Bakıyorum.', later: { after: 700, say: '⚠️ **Arazi Ustası** yine takıldı.', ask: { questions: [{ question: 'Şimdi durdurayım mı?', header: 'Arazi Ustası', multiSelect: false, options: [{ label: 'Durdur', description: '' }, { label: 'Bekle', description: '' }] }] }, then: '✅ Arazi Ustası durduruldu.' } },
-  'Hangi ağaç?': { say: '🌲 Sıradaki ağaç için bir tür seçelim.', ask: { questions: [{ question: 'Hangi ağacı yapalım?', header: 'Ağaç', multiSelect: false, options: [{ label: 'Çam (Önerilen)', description: '' }, { label: 'Meşe', description: '' }] }] }, then: 'Tamam: {answer}.' },
+  'Hangi ağaç?': { say: `🌲 Sıradaki ağaç için bir tür seçelim.
+
+${path.join(game, 'Assets', 'Binalar', 'Mese.png')}`, ask: { questions: [{ question: 'Hangi ağacı yapalım?', header: 'Ağaç', multiSelect: false, options: [{ label: 'Çam (Önerilen)', description: '' }, { label: 'Meşe', description: '' }] }] }, then: 'Tamam: {answer}.' },
   'Devam edelim.': { say: '✅ Kaldığım yerden sürüyorum.' },
   'Kod hazır mı?': { say: "Kod hazır, testler geçti. Yerel kurulum için Atölye'nin yeniden başlaması gerekiyor; izin verirsen başlatırım.\n\n👉 Senden beklenen: Yeniden başlatma iznin bekleniyor" },
   'Bitti mi?': { say: '✅ Yapılanlar: Dış düğme eklendi.\n\n👉 Senden beklenen: Yerel kurulumu dene, sonucu söyle' },
@@ -324,6 +326,9 @@ try {
   await tree.getByRole('button', { name: 'Çam' }).waitFor();
   assert.deepEqual(await tree.locator('.beyin-btn').allInnerTexts(), ['Çam', 'Meşe', 'Sonra']);
   assert.equal(await tree.locator('.beyin-btn.pri').innerText(), 'Çam');
+  // The picture written before the question shows in the same bubble, above the choices (2026-12-08).
+  await tree.locator('.beyin-pic img').waitFor();
+  await shot(page, '11-soru-gorselli.png');
   await panel.locator('input').fill('Önce çınar');
   await panel.locator('input').press('Enter');
   await flow.getByText('Tamam: Önce çınar.').waitFor();

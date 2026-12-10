@@ -41,7 +41,7 @@
 :root[data-appearance='mercan'] .hs-tile:first-child .hs-tile-icon { color: var(--accent-on); }
 :root[data-appearance='mercan'] .hs-root .hs-bar { background: var(--card); }
 :root[data-appearance='mercan'] .hs-wall { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
-/* Notes stay paper, like Oyuncu's, but cut from Mercan's own coral, yellow, teal, blue and lilac. */
+/* Notes stay paper, like Neon's, but cut from Mercan's own coral, yellow, teal, blue and lilac. */
 :root[data-appearance='mercan'] .hs-root {
   --hs-rot: .5; --hs-paper-ink: var(--mercan-navy);
   --mercan-paper-sari: #ffd36e; --mercan-paper-pembe: #ffa592; --mercan-paper-mavi: #9cc6f6;

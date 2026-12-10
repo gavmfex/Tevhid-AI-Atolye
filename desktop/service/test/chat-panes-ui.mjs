@@ -31,6 +31,17 @@ try {
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(`${service.urls.workspace}#/sohbetler`);
   const box = page.locator('.ac-input-row textarea');
+  await box.waitFor();
+  const chatArea = page.locator('.agent-main');
+  const chatWidth = (await chatArea.boundingBox()).width;
+  const browserPanel = page.locator('.browser-side');
+  assert.equal(await browserPanel.count(), 0, 'the browser starts closed');
+  await page.getByRole('button', { name: 'Tarayıcı', exact: true }).click();
+  await browserPanel.waitFor();
+  assert.ok((await chatArea.boundingBox()).width < chatWidth, 'the browser narrows the chat');
+  await browserPanel.getByRole('button', { name: 'Tarayıcıyı kapat', exact: true }).click();
+  await browserPanel.waitFor({ state: 'detached' });
+  assert.equal((await chatArea.boundingBox()).width, chatWidth);
   await box.fill('edit-file:Assets/HeroController.cs'); await box.press('Enter');
   await page.locator('.agent-markdown').filter({ hasText: 'Düzelttim' }).waitFor();
 

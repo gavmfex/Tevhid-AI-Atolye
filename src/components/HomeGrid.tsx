@@ -1,16 +1,18 @@
 import type { WorkspaceEntity } from '../types'
 import ProjectCard, { ProjectTile } from '../desktop/ProjectCard'
 import TodayStrip from '../desktop/TodayStrip'
-import TrainingLink from '../desktop/TrainingLink'
 import { PrototypeShelf } from '../desktop/PrototypeShelf'
 import { MockupShelf } from '../desktop/MockupShelf'
 import { CardDialog } from '../desktop/CardDialog'
 import { TaskBoard, TaskDialog } from '../desktop/TaskBoard'
 import { isDesktop } from '../desktop/client'
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import MakCard from './MakCard'
 import BrandLogo from './BrandLogo'
 import { t } from '../i18n'
+
+// The home "Training" link belongs to the owner's own install; the open copy leaves it out (desktop/acik-yayin.json).
+const TrainingLink = Object.values(import.meta.glob<ComponentType<{ entities: WorkspaceEntity[]; className: string }>>('../desktop/TrainingLink.tsx', { eager: true, import: 'default' }))[0] as ComponentType<{ entities: WorkspaceEntity[]; className: string }> | undefined
 
 interface HomeGridProps {
   entities: WorkspaceEntity[]
@@ -64,7 +66,7 @@ export default function HomeGrid({
       </header>
 
       {!searching && <TodayStrip entities={entities} />}
-      {!searching && isDesktop && <TrainingLink entities={entities} className="today-training" />}
+      {!searching && isDesktop && TrainingLink && <TrainingLink entities={entities} className="today-training" />}
       {creating && <CardDialog categories={categories} close={() => setCreating(false)} />}
       {creatingTask && <TaskDialog entities={entities} close={() => setCreatingTask(false)} />}
 

@@ -93,9 +93,8 @@ try {
   assert.equal(boot.voice.configured, false);
   const workspace = await get('/api/workspace');
   assert.ok(workspace.entities.every(item => item.project?.kind === 'workshop' || !item.project));
-  const training = await get('/api/egitim');
-  assert.deepEqual(training.areas, []);
-  assert.equal(training.dub.online, false);
+  // The owner's private parts (the training map with its dubbing link, phone access) are not in the open build.
+  for (const route of ['/api/egitim', '/api/mobile']) assert.equal((await fetch(url.origin + route, filters)).ok, false, `${route} must not exist`);
   child.stdin.end('quit\n');
   const deadline = setTimeout(() => child.kill(), 10_000);
   try { assert.equal((await stopped)[0], 0); } finally { clearTimeout(deadline); }

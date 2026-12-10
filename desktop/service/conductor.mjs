@@ -1,3 +1,4 @@
+import { browserTools } from './browser.mjs';
 import { say } from './util.mjs';
 // The modes Beyin may open a chat with: full access or a limit it sets (gui-chat GUI_MODES, codex-driver CODEX_MODES).
 const OPEN_MODES = { claude: ['bypassPermissions', 'default', 'acceptEdits', 'plan', 'auto'], codex: ['full-access', 'auto', 'read-only'] };
@@ -30,6 +31,8 @@ import { DEFAULT_CODEX_HELPER_MODEL, MAX_CROSS, codexHelperModel } from './cross
 // (or its own) as its helper (run_helper, cross-helpers.mjs), shown under it in Ultra Takip and answering to it. The
 // description only says the default (code to Claude, visual and concept work to Codex); the user's choice in that chat wins.
 // Sub-chats opened before this (openedBy, beyin: false) still show beside their opener.
+// Every chat can leave the user a question without waiting (post_question, 2026-12-09, the user: "sen cevabı beklemeden sohbet
+// akmaya devam etsin, soru yalnız orada listelensin"): pending-questions.mjs keeps it; the answer comes back as a message.
 
 export const CONDUCTOR_SERVER = 'atolye';
 /** The --mcp-config value of the marked chat: only the server's name, nothing secret. */
@@ -84,6 +87,16 @@ export const conductorTools = [
     }, additionalProperties: false } },
     requestId: str('Which panel, when the chat waits on more than one; omit for the first'),
   }, ['id', 'answers']),
+  tool('post_question', "Ask the user a question WITHOUT waiting: it is saved and listed above your chat and in Ultra Takip's Bekleyen sorular, and you carry on at once. The user's answer arrives later as a new message \"Cevap · <header>: <answer>\". Use it when your work can go on meanwhile; use the question panel (AskUserQuestion) only when you cannot continue without the answer. Show the images it is about in images.", {
+    question: str('The question, short, in the user language'),
+    header: str('Very short title (≤ 4 words); the answer message starts with it'),
+    options: { type: 'array', description: 'Choices (up to 8); omit for a free-text question. The user can always write their own answer.', items: { type: 'object', properties: {
+      label: str('Short choice'), description: str('Optional one line on the choice'),
+    }, required: ['label'], additionalProperties: false } },
+    recommended: str('Optional: the label of the option you recommend, exactly as listed'),
+    multiSelect: { type: 'boolean', description: 'true when several options may be chosen' },
+    images: { type: 'array', items: { type: 'string' }, description: 'Optional absolute paths of images the question is about (shown small beside it)' },
+  }, ['question']),
 ];
 
 // A chat's own helper of either agent (cross-helpers.mjs); never a chat of its own.
@@ -98,11 +111,14 @@ export const helperTools = [
   tool('helper_result', 'Wait again (up to about 10 minutes) for a helper run_helper started, and get its answer: result text, and for Codex the images it made (full paths).', { id: str('The helper id run_helper returned') }, ['id']),
 ];
 /** The tools every visual chat gets; the others are only the Beyin chat's. */
-export const WORKER_TOOL_NAMES = ['list_chats', 'read_chat', 'run_helper', 'helper_result'];
+export const WORKER_TOOL_NAMES = ['list_chats', 'read_chat', 'post_question', 'run_helper', 'helper_result'];
 export const workerTools = [...conductorTools.filter(item => WORKER_TOOL_NAMES.includes(item.name)), ...helperTools];
-const knownTools = [...conductorTools, ...helperTools];
+const knownTools = [...conductorTools, ...helperTools, ...browserTools];
 /** The tool list of a chat: all of them for the Beyin chat, the worker set for every other. */
-export const toolsFor = lead => lead ? conductorTools : workerTools;
+export const toolsFor = (lead, browser = false) => {
+  const tools = lead ? conductorTools : workerTools;
+  return browser ? [...tools, ...browserTools] : tools;
+};
 
 /** Why a chat may not use a tool of the other set. */
 const notYours = name => helperTools.some(item => item.name === name) ? say(`${name} is for chats other than Beyin; Beyin opens worker chats.`, `${name} Beyin dışındaki sohbetler içindir; Beyin iş sohbeti açar.`) : say(`${name} is only for the Beyin chat.`, `${name} yalnız Beyin sohbetinindir.`);
@@ -138,7 +154,7 @@ export async function conductorMessage(message, { refusal, run, tools = conducto
  * The tools' work for the marked chat `self`, on the service's own operations (server.mjs passes them).
  * Every chat it opens records who opened it (openedBy), so the lists can show "Beyin açtı".
  */
-export function conductorRunner({ sessions, createChat, briefChat, follow, taskTitle, issues = null, projectList = async () => [], questions = () => [], answerQuestion = null, deleteChat = null, layouts = null, layoutChanged = () => {}, scratch = '', helpers = null }) {
+export function conductorRunner({ sessions, createChat, briefChat, follow, taskTitle, issues = null, projectList = async () => [], questions = () => [], answerQuestion = null, deleteChat = null, layouts = null, layoutChanged = () => {}, scratch = '', helpers = null, postQuestion = null }) {
   const short = text => { const value = String(text || '').replace(/\s+/g, ' ').trim(); return value.length > 200 ? `${value.slice(0, 199)}…` : value; };
   const brief = (issue, prefix, titles) => ({
     key: `${prefix}-${issue.number}`, title: issue.title, status: issue.status, project: issue.projectId ? (titles.get(issue.projectId) || issue.projectId) : '',
@@ -305,6 +321,11 @@ export function conductorRunner({ sessions, createChat, briefChat, follow, taskT
         const answers = questionAnswers(panel.questions, args.answers);
         await answerQuestion(chat, panel.requestId, answers);
         return { answered: true, id: chat.id, requestId: panel.requestId, answers: panel.questions.map(question => ({ question: clip(question.question), answer: answers[question.key] })) };
+      }
+      case 'post_question': {
+        if (!postQuestion) throw new Error(say('Questions cannot be posted here.', 'Buradan soru bırakılamıyor.'));
+        const posted = await postQuestion(sessions.get(String(self.id || '')), args);
+        return { posted: true, id: posted.id, note: say('The question waits in the list; carry on. The answer comes as a new message.', 'Soru listede bekliyor; işe devam et. Cevap yeni bir mesaj olarak gelir.') };
       }
       default: throw new Error(`Unknown tool: ${name}`);
     }

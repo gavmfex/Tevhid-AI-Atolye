@@ -200,3 +200,27 @@
 .chat-pane{transition:opacity var(--t-fast) var(--ease)}
 .chat-pane.faded{opacity:.5}
 .chat-pane.faded:hover{opacity:.7}
+
+.agent-chat > .browser-side{position:relative;inset:auto;z-index:auto;min-width:0;max-width:62%;animation:none}
+@container (max-width:720px){.agent-chat > .browser-side{width:54%!important}}
+.browser-tab-row,.browser-bar,.browser-tab,.browser-site{display:flex;align-items:center;gap:4px}
+.browser-tab-row{padding:4px 6px;border-bottom:1px solid var(--hairline);min-width:0}
+.browser-tabs{display:flex;flex:1;min-width:0;overflow:auto}
+.browser-tab{flex:0 0 auto;border-radius:var(--radius-sm);padding-left:5px;color:var(--text-muted)}
+.browser-tab.active{background:var(--surface-1);color:var(--text-bright)}
+.browser-tab [role=tab]{max-width:124px;color:inherit;border:0;background:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 3px;cursor:pointer}
+.browser-tab [role=tab] .agent-spinner{display:inline-block;margin-right:5px}
+.browser-bar{padding:4px 6px;gap:3px;min-height:34px}
+.chat-browser .desk-icon{flex:0 0 auto}
+.browser-slot{flex:1;min-height:0;background:var(--surface-1)}
+.browser-empty{display:grid;flex:1;place-items:center;text-align:center;padding:16px;color:var(--text-muted)}
+.browser-note{margin:0;padding:6px 10px;color:var(--text-muted);border-bottom:1px solid var(--hairline);font-size:.8rem}
+.browser-error{color:var(--text-bright)}
+.browser-approval{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 0}
+.browser-approval>strong,.browser-site>span{overflow-wrap:anywhere}
+.browser-approval>div{display:flex;flex-wrap:wrap;gap:5px}
+.browser-site{justify-content:space-between;margin:6px 0}
+.browser-approval-wait{color:var(--text-muted);font-size:.8rem}
+.browser-approval-wide{display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:12px}
+.browser-site small{opacity:.7}
+.browser-site-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.browser-site-add>input{flex:1 1 180px;min-width:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--inset);color:var(--ink);padding:7px 9px;font:12px var(--font-mono)}.browser-site-add label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;font-size:12px}.browser-site-add label input{margin:0}

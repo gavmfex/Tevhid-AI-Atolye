@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from 'react'
 import type { WorkspaceEntity } from '../types'
 import type { AgentId, ChatSession, ServiceEvent } from './types'
 import { resolveAppearance } from '../appearance'
@@ -28,11 +28,13 @@ import { APPS, appIsInstalled, openTool, type Inventory } from './WorkSidebar'
 import { useIssueData } from './TodayStrip'
 import NoteBoard, { useHomeNotes } from './NoteBoard'
 import WorkReportCard from './WorkReportCard'
-import TrainingLink from './TrainingLink'
 import { byUrgency, chatLine, dayKey, dayNumber, isUnfinished, lastWritten, readJournalDay, type DayDigest } from './homeWork'
 import { CITIES, nextPrayer } from './prayerTimes'
 import { lang, t } from '../i18n'
 import './home-screen.css'
+
+// The home "Training" link belongs to the owner's own install; the open copy leaves it out (desktop/acik-yayin.json).
+const TrainingLink = Object.values(import.meta.glob<ComponentType<{ entities: WorkspaceEntity[]; className: string }>>('./TrainingLink.tsx', { eager: true, import: 'default' }))[0] as ComponentType<{ entities: WorkspaceEntity[]; className: string }> | undefined
 
 type Toast = { text: string; undo?: () => void }
 type Limits = { at: number; windows: { id: string; utilization: number; resetsAt: number | null }[] } | null
@@ -401,7 +403,7 @@ export default function HomeScreen({ entities, project }: { entities: WorkspaceE
         </div>
         <aside className="hs-side">
           <DayCard sessions={sessions} issues={issueData?.issues ?? []} working={working} firstCount={reds} firstLabel={redMark ? chatMarkName(redMark) : ''} onFirst={() => { setSelected('all'); setFilter('red') }} />
-          <TrainingLink entities={entities} className="hs-training hs-card" />
+          {TrainingLink && <TrainingLink entities={entities} className="hs-training hs-card" />}
           <WorkReportCard />
           <NoteBoard store={notes} toast={showToast} onChat={text => startChat(text)} onTodo={addIssue} />
         </aside>

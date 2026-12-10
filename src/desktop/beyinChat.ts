@@ -44,15 +44,16 @@ export function beyinFlow(all: BeyinMessage[], working: boolean, queue: QueueIte
   // A Workshop notice and its turn stay in the background; only Beyin's last words of it show (beyinNotice.ts).
   const messages = beyinShown(all, { working, tools: true })
   const items: BeyinItem[] = []
-  const part = { text: '', at: '', key: '', self: false, first: true }
+  // `said`: every word of this part; a question shows with all of them, as Beyin wrote its summary before asking (2026-12-08).
+  const part = { text: '', said: [] as string[], at: '', key: '', self: false, first: true }
   let inTurn = false, ended = false
   // An answered request: the message after it comes right after the answer, so it tells when that was.
   let answered: Extract<BeyinItem, { kind: 'bot' }> | undefined
   const flush = (ask: BeyinPermission | null = null, askAt = '', askId = '') => {
     if (!part.text && !ask) return undefined
-    const item: Extract<BeyinItem, { kind: 'bot' }> = { kind: 'bot', key: ask ? askId || ask.requestId : part.key, text: part.text, at: askAt || part.at, self: part.self, first: part.first, ask, answeredAt: '', live: false }
+    const item: Extract<BeyinItem, { kind: 'bot' }> = { kind: 'bot', key: ask ? askId || ask.requestId : part.key, text: ask ? part.said.join('\n\n') : part.text, at: askAt || part.at, self: part.self, first: part.first, ask, answeredAt: '', live: false }
     items.push(item)
-    Object.assign(part, { text: '', key: '', first: false })
+    Object.assign(part, { text: '', said: [], key: '', first: false })
     return item
   }
   const startTurn = (self: boolean) => { Object.assign(part, { self, first: true }); inTurn = true; ended = false }
@@ -67,6 +68,7 @@ export function beyinFlow(all: BeyinMessage[], working: boolean, queue: QueueIte
       if (!inTurn || ended) { flush(); startTurn(ended) }
       const said = lastText(message)
       if (said) Object.assign(part, { text: said, at: message.at || part.at, key: message.id })
+      for (const block of message.blocks || []) if (block.type === 'text' && block.text?.trim()) part.said.push(block.text.trim())
       if (typeof message.seconds === 'number') { flush(); ended = true }
     } else if (message.role === 'permission' && message.permission) {
       if (!inTurn || ended) startTurn(ended)

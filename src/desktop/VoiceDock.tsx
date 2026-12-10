@@ -2,6 +2,8 @@ import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { remarkAppEmoji } from './appEmoji'
+import BeyinPicture from './BeyinPicture'
+import { keepPathSlashes, remarkChatPaths } from './remarkChatPaths'
 import { answerBeyin, BEYIN_BOX_EVENT, beyinAsks, beyinFlow, dayLabel, dayOf, isLater, isRecommended, LATER, pendingAsk, plainLabel, questionKey, questionsOf, sendToBeyin, timeOf, useBeyinChat, visibleStart, type BeyinItem, type BeyinPermission } from './beyinChat'
 import { BeyinFace, type BeyinFaceState } from './BeyinFace'
 import { AskSource, BitenHead, BitenList, linkAsks, useBitenler, type BitenEntry, type BitenFilter } from './Bitenler'
@@ -44,14 +46,14 @@ const writeSet = (key: string, values: Set<string>) => { try { localStorage.setI
 export const Face = ({ state = 'idle', size }: { state?: BeyinFaceState; size?: number }) => <BeyinFace state={state} size={size} />
 
 export const Words = memo(function Words({ text }: { text: string }) {
-  return <div className="beyin-words"><ReactMarkdown remarkPlugins={[remarkGfm, remarkAppEmoji]} urlTransform={chatUrlTransform} components={{
+  return <div className="beyin-words"><ReactMarkdown remarkPlugins={[remarkGfm, remarkChatPaths, remarkAppEmoji]} urlTransform={chatUrlTransform} components={{
     a: ({ href, children }) => {
       const route = href ? workshopRoute(href) : null, web = href ? webHref(href) : null
       return route ? <a href={route}>{children}</a> : web ? <a href={web} target="_blank" rel="noreferrer">{children}</a> : <span className="beyin-path">{children}</span>
     },
     span: ({ node, children, ...props }) => { void node; const emoji = (props as Record<string, unknown>)['data-emoji']; return typeof emoji === 'string' ? <AppEmoji emoji={emoji} /> : <span {...props}>{children}</span> },
-    img: ({ alt }) => <em>{alt}</em>,
-  }}>{text}</ReactMarkdown></div>
+    img: ({ src, alt }) => <BeyinPicture src={typeof src === 'string' ? src : ''} alt={alt} />,
+  }}>{keepPathSlashes(text)}</ReactMarkdown></div>
 })
 
 const Chosen = ({ text, at }: { text: string; at: string }) => <span className="beyin-chosen"><Icon name="check" size={12} />{at ? `${text} · ${timeOf(at)}` : text}</span>

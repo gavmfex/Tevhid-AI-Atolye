@@ -15,6 +15,8 @@ import { openMockups } from './MockupShelf'
 import { relativeTime } from './chatChoices'
 import ChatRewind from './ChatRewind'
 import ChatFind from './ChatFind'
+import { ChatPendingQuestions } from './PendingQuestions'
+import { JUMP_EVENT, takeJump } from './pendingQuestionsStore'
 import { cycleChatView, useChatView, type ChatView } from './chatView'
 import { changesOf, turnsOf, type DiffComment, type Patch, type Turn } from './chatChanges'
 import { ChatSend, chatUrlTransform, copyText, imagePath, nativeFilePath, openInEditor, PathContext, pathStore, type Resolved } from './chatPaths'
@@ -25,6 +27,7 @@ import ChatFile from './ChatFile'
 import ChatTasks, { type ChatTask } from './ChatTasks'
 import ChatTodos, { type Todo } from './ChatTodos'
 import ChatWeb from './ChatWeb'
+import ChatBrowser, { BrowserApprovals, useChatBrowser } from './ChatBrowser'
 import ChatSide from './ChatSide'
 import ChatImage from './ChatImage'
 import RevisionCard from './RevisionCard'
@@ -50,7 +53,7 @@ type Status = { working: boolean; turnStarted: number | null; modelName: string 
 type State = Status & { agent?: string; messages: Message[]; limits: Limits; commands: SlashCommand[] }
 
 // Claude Code's panes beside the chat: what a turn (or the chat) changed, or a file the chat named.
-type Side = { kind: 'diff'; scope: string } | { kind: 'file'; path: string; line: number | null } | { kind: 'tasks' } | { kind: 'web'; url: string } | { kind: 'side'; first: string }
+type Side = { kind: 'diff'; scope: string } | { kind: 'file'; path: string; line: number | null } | { kind: 'tasks' } | { kind: 'web'; url: string } | { kind: 'browser' } | { kind: 'side'; first: string }
 const TODOS_HIDDEN = 'atolye.chat.todosHidden'
 // When each chat was last in view, for the line on what happened meanwhile (after AWAY_MS).
 const SEEN = 'atolye.chat.seen', AWAY_MS = 30 * 60000
@@ -380,21 +383,31 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
   const shownMessages = useMemo(() => beyinShown(messages || [], { working, tools: !!session.conductor }), [messages, working, session.conductor])
   const background = noticeTurnRunning(messages || [], working) && !waiting
   const listed = shownMessages
+  // Bekleyen sorular' "Sohbette aç": the moment of the question to scroll to, newer than the view's own focusAt.
+  const [jump, setJump] = useState<{ at: string; n: number } | null>(() => { const at = takeJump(id); return at ? { at, n: 0 } : null })
+  useEffect(() => {
+    const go = (event: Event) => { const detail = (event as CustomEvent<{ chatId: string; at: string }>).detail; if (detail?.chatId === id) setJump(current => ({ at: detail.at, n: (current?.n || 0) + 1 })) }
+    window.addEventListener(JUMP_EVENT, go)
+    return () => window.removeEventListener(JUMP_EVENT, go)
+  }, [id])
+  const focusTime = jump?.at || focusAt
   const focusId = useMemo(() => {
-    const time = focusAt ? Date.parse(focusAt) : NaN
+    const time = focusTime ? Date.parse(focusTime) : NaN
     if (Number.isNaN(time) || !listed?.length) return null
     let found: string | null = null
     for (const message of listed) if (Date.parse(message.at) <= time) found = message.id
     return found || listed[0].id
-  }, [focusAt, listed])
-  const focused = useRef(false)
+  }, [focusTime, listed])
+  // Scrolled once per focus; a new jump scrolls again.
+  const focused = useRef('')
+  const focusKey = focusId ? `${focusId}:${jump?.n ?? ''}` : ''
   useLayoutEffect(() => {
-    if (!focusId || focused.current) return
+    if (!focusKey || focused.current === focusKey) return
     const row = list.current?.querySelector<HTMLElement>('.agent-focus')
     if (!row) return
-    focused.current = true; stick.current = false
+    focused.current = focusKey; stick.current = false
     row.scrollIntoView({ block: 'center' })
-  }, [focusId])
+  }, [focusKey])
   const view = useChatView()
   // Claude Code's rewind menu: 'list' picks the message (Esc Esc); a message's id opens its choices.
   const [rewinding, setRewinding] = useState<string | null>(null)
@@ -407,6 +420,7 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
   // ↑ in the message box brings back what was sent before, newest first.
   const sent = (state?.messages || []).flatMap(message => message.role === 'user' && message.text && !isNotice(message) ? [message.text] : [])
   const [side, setSide] = useState<Side | null>(null)
+  const browser = useChatBrowser(id)
   const [comments, setComments] = useState<DiffComment[]>([])
   const turns = useMemo(() => turnsOf(shownMessages), [shownMessages])
   const allChanges = useMemo(() => changesOf(shownMessages), [shownMessages])
@@ -450,9 +464,13 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
   useEffect(() => {
     const changes = (event: Event) => { if ((event as CustomEvent<{ id: string }>).detail?.id === id) setSide({ kind: 'diff', scope: 'all' }) }
     const work = (event: Event) => { if ((event as CustomEvent<{ id: string }>).detail?.id === id) setSide({ kind: 'tasks' }) }
+    const toggleBrowser = (event: Event) => {
+      if ((event as CustomEvent<{ id: string }>).detail?.id === id) setSide(current => current?.kind === 'browser' ? null : { kind: 'browser' })
+    }
+    window.addEventListener('atolye-chat-browser', toggleBrowser)
     window.addEventListener('atolye-chat-changes', changes)
     window.addEventListener('atolye-chat-tasks', work)
-    return () => { window.removeEventListener('atolye-chat-changes', changes); window.removeEventListener('atolye-chat-tasks', work) }
+    return () => { window.removeEventListener('atolye-chat-browser', toggleBrowser); window.removeEventListener('atolye-chat-changes', changes); window.removeEventListener('atolye-chat-tasks', work) }
   }, [id])
   const root = useRef<HTMLDivElement>(null)
   const latest = useRef({ working, rewinding, side })
@@ -494,6 +512,7 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
 
   return <div className={`agent-chat${side ? ' has-side' : ''}`} ref={root}>
     <div className="agent-main">
+    <ChatPendingQuestions chatId={id} />
     {finding && <ChatFind list={list} version={state?.messages} close={() => { setFinding(false); input.current?.focus() }} reading={() => { stick.current = false }} />}
     {flash && <p className="agent-flash" role="status">{flash}</p>}
     <ResultAppearance.Provider value={resultAppearance}><PathContext.Provider value={paths}><ChatSend.Provider value={send}>
@@ -506,6 +525,7 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
         {waiting ? (asking ? t('Waiting for your answer') : t('Waiting for your approval')) : t('{agent} is working', { agent: name })} · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
       </p></div>}
     </div>
+    <BrowserApprovals chat={id} approvals={browser.state.approvals} open={() => setSide({ kind: 'browser' })} />
     {pinned?.permission && <section className="agent-pinned-ask" aria-label={pinAsk}><h3><Icon name="help" size={14} />{pinAsk}</h3><QuestionCard key={pinned.id} permission={pinned.permission} answer={answer} agent={agentName(agent) === 'Codex' ? 'Codex' : 'Claude'} /></section>}
     </ChatSend.Provider></PathContext.Provider></ResultAppearance.Provider>
     {!working && !waiting && quick.length > 0 && <div className="agent-suggestions" aria-label={t('Suggested replies')}>
@@ -524,12 +544,13 @@ export default function AgentChat({ session, pinAsk, focusAt, autoFocus = true }
       configure={configure} send={send} suggestion={working || waiting ? null : state?.suggestions?.[0] || null} stop={() => { api(`/gui/${id}/interrupt`, {}).catch(reportError) }} inputRef={input}
       takeBack={state?.takeBack && !working ? () => { api(`/gui/${id}/rewind`, {}).catch(reportError) } : null} history={sent} spinOff={spinOff} />
     </div>
-    {side && <aside className="agent-side" style={{ width: sideWidth }}>
+    {side && <aside className={"agent-side" + (side.kind === "browser" ? " browser-side" : "")} style={{ width: sideWidth }}>
       <div className="agent-side-grip" onPointerDown={resize} title={t('Drag to resize')} />
       {side.kind === 'diff'
         ? <ChatDiff turns={turns} all={allChanges} scope={side.scope === 'all' || turns.some(turn => turn.id === side.scope) ? side.scope : 'all'} setScope={scope => setSide({ kind: 'diff', scope })} cwd={session.cwd}
           comments={comments} setComments={setComments} send={send} openFile={(path, line) => setSide({ kind: 'file', path, line })} close={() => { setSide(null); input.current?.focus() }} />
         : side.kind === 'tasks' ? <ChatTasks session={session} tasks={tasks} close={() => { setSide(null); input.current?.focus() }} />
+        : side.kind === 'browser' ? <ChatBrowser chat={id} {...browser} close={() => { setSide(null); input.current?.focus() }} />
         : side.kind === 'web' ? <ChatWeb key={side.url} url={side.url} close={() => { setSide(null); input.current?.focus() }} />
         : side.kind === 'side' ? <ChatSide key={side.first} chatId={id} first={side.first} close={() => { setSide(null); input.current?.focus() }} />
         : <ChatFile key={`${side.path}:${side.line}`} chatId={id} path={side.path} line={side.line} close={() => { setSide(null); input.current?.focus() }} />}

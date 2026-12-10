@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { api, saveWorkspaceSettings, useDesktop } from './client'
 import type { WorkType } from './types'
 import type { ModelOption } from './AgentComposer'
-import { workTypePermissions } from './workTypes'
+import { WORK_TYPE_AI_PROMPT, WORK_TYPES_ABOUT, workTypePermissions, workTypesEmpty } from './workTypes'
+import { requestNewChat } from './dock'
 import ToolNamesInput from './ToolNamesInput'
 import './work-types.css'
 
-export default function WorkTypesSettings() {
+export default function WorkTypesSettings({ onClose }: { onClose?: () => void }) {
   const { settings } = useDesktop()
   const signature = JSON.stringify(settings.workTypes || [])
   const [seen, setSeen] = useState(signature)
@@ -31,7 +32,24 @@ export default function WorkTypesSettings() {
     catch (error) { setStatus(error instanceof Error ? error.message : String(error)) }
     finally { setBusy(false) }
   }
+  // Adds the five example types that are not in the list yet; nothing is saved until the user saves.
+  const addExamples = async () => {
+    setBusy(true); setStatus('')
+    try {
+      const examples = await api<WorkType[]>('/work-types/examples')
+      const fresh = examples.filter(item => !types.some(type => type.id === item.id)).slice(0, Math.max(0, 40 - types.length))
+      setTypes(list => [...fresh, ...list]); if (fresh[0]) setSelected(fresh[0].id)
+      setStatus(fresh.length ? `${fresh.length} örnek eklendi. Kaydedince yeni sohbet ekranında görünür.` : 'Örnekler zaten listede.')
+    } catch (error) { setStatus(error instanceof Error ? error.message : String(error)) }
+    finally { setBusy(false) }
+  }
+  const askAi = () => { onClose?.(); requestNewChat(undefined, undefined, { text: WORK_TYPE_AI_PROMPT }) }
   return <div className="work-types-settings">
+    {workTypesEmpty(types) && <div className="wt-empty" role="note" aria-label="İş türleri boş">
+      <p>{WORK_TYPES_ABOUT}</p>
+      <p>Doldurmak için: soldan <b>+ İş türü ekle</b> ile el ile ekle, yapay zekâya taslak hazırlat ya da örnekleri ekleyip kendine göre değiştir.</p>
+      <div><button type="button" disabled={busy} onClick={askAi}>Yapay zekâ ile oluştur</button><button type="button" disabled={busy} onClick={() => void addExamples()}>Örnek iş türlerini ekle</button></div>
+    </div>}
     <div className="wt-layout">
       <nav className="wt-list" aria-label="Düzenlenecek iş türü">
         {types.map(type => <button type="button" key={type.id} aria-pressed={type.id === current?.id} onClick={() => setSelected(type.id)}><b>{type.name || 'Adsız tür'}</b><small>{type.description}</small></button>)}
@@ -39,6 +57,7 @@ export default function WorkTypesSettings() {
           const id = `tur-${crypto.randomUUID()}`
           setTypes(list => [...list, { id, name: 'Yeni iş türü', description: '', agent: 'codex', model: 'auto', effort: 'auto', permissionMode: 'full-access', mcp: [], skill: '', message: 'Proje rehberi: {projeRehberi}\n\nTek hedef: ' }]); setSelected(id); setStatus('')
         }}>+ İş türü ekle</button>
+        {!workTypesEmpty(types) && <button type="button" className="wt-ai" disabled={busy} onClick={askAi} title="Yeni bir sohbet açar; ajan taslağı yazar, sen buraya eklersin.">Yapay zekâ ile oluştur</button>}
       </nav>
       {current ? <fieldset className="wt-editor" disabled={busy}>
         <label>Ad<input aria-label="İş türünün adı" value={current.name} maxLength={60} onChange={event => update({ name: event.target.value })} /></label>

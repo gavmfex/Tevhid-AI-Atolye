@@ -104,7 +104,7 @@ try {
   const shotFile = path.join(game, 'ekran.png'), noteFile = path.join(game, 'silinecek.png');
   const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEAQH/7yMK/gAAAABJRU5ErkJggg==', 'base64');
   await writeFile(shotFile, onePixel); await writeFile(noteFile, onePixel);
-  const nativeDrop = paths => asking.evaluate((form, paths) => { const box = form.getBoundingClientRect(); window.dispatchEvent(new CustomEvent('atolye-file-drop', { detail: { phase: 'drop', paths, x: box.left + 40, y: box.top + 40 } })); }, paths);
+  const nativeDrop = paths => asking.evaluate((form, paths) => { const box = form.getBoundingClientRect(); window.dispatchEvent(new CustomEvent('atolye-file-drop', { detail: { phase: 'drop', paths, x: box.left + 40, y: box.bottom - 40 } })); }, paths);
   await nativeDrop([shotFile, noteFile]);
   await asking.locator('.ac-attachment.image').nth(1).waitFor();
   assert.equal(await asking.locator('.cf-chip.on', { hasText: 'Diğer' }).count(), 1, 'a dropped file chooses Other');

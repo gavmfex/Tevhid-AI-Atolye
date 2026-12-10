@@ -208,6 +208,15 @@ export async function renderMarked(url: string, marks: Mark[], width: number, he
 /** The exact text the chat receives with the marked image. */
 export const DRAWN = 'Üzerine çizim yapıldı.'
 export const drawn = (strokes: Stroke[]) => strokes.some(stroke => stroke.mode === 'paint')
+export const MARK_KINDS: Record<Tool, string> = { arrow: 'Ok', circle: 'Daire', rect: 'Alan', pin: 'Not', text: 'Yazı' }
+
+export function annotationNoteLines(marks: Mark[], strokes: Stroke[], note: string) {
+  const lines = marks.map((mark, index) => mark.note.trim() ? `${index + 1}. ${MARK_KINDS[mark.tool]} — ${mark.note.trim()}` : '').filter(Boolean)
+  if (drawn(strokes)) lines.push(DRAWN)
+  if (note.trim()) lines.push(note.trim().replace(/\n\s*\n+/g, '\n'))
+  return lines.join('\n')
+}
+
 export function feedbackMessage({ label, marked, source, task, marks, note, kinds, strokes = [] }: { label: string; marked: string; source: string; task?: string; marks: Mark[]; note: string; kinds: Record<Tool, string>; strokes?: Stroke[] }) {
   const lines = [`Ekran görüntüsü üzerinde geri bildirim: ${label}`, `İşaretli görüntü: ${marked}`, `Kaynak görüntü (değiştirilmedi): ${source}`]
   if (task) lines.push(`Görev: ${task}`)

@@ -41,6 +41,30 @@ test('native activity separates accepted tasks, tool work, final answers and int
   assert.equal(nativeActivity({ type: 'assistant', message: { stop_reason: 'end_turn' } }, 'kimi'), null);
 });
 
+test('terminal questions keep the turn waiting until the matching answer', async () => {
+  const { repo, sessions } = await fixture();
+  const codex = (type, call_id, name) => ({ type: 'response_item', payload: { type, call_id, name } });
+  const claude = (type, item) => ({ type, message: { content: [item] } });
+  const cases = [
+    ['codex', codex('function_call', 'question', 'request_user_input'), codex('function_call_output', 'other'), codex('function_call_output', 'question')],
+    ['claude', claude('assistant', { type: 'tool_use', id: 'question', name: 'AskUserQuestion' }), claude('user', { type: 'tool_result', tool_use_id: 'other' }), claude('user', { type: 'tool_result', tool_use_id: 'question' })],
+  ];
+  try {
+    for (const [agent, question, other, answer] of cases) {
+      const file = path.join(repo, agent + '.jsonl');
+      const events = [];
+      await writeFile(file, [question, other].map(item => JSON.stringify(item)).join('\n') + '\n');
+      const stop = tailNativeFile(file, agent, event => { if (event.kind !== 'helper') events.push(event.kind); });
+      try {
+        await until(() => events.includes('attention'), 10000);
+        await appendFile(file, JSON.stringify(answer) + '\n');
+        await until(() => events.includes('turn-started'), 10000);
+        assert.deepEqual(events, ['attention', 'turn-started']);
+      } finally { stop(); }
+    }
+  } finally { await sessions.close(); }
+});
+
 test('unread answers survive new work and restart; stale acknowledgements and duplicate completions are ignored', async () => {
   const { repo, sessions, item } = await fixture();
   let restored;

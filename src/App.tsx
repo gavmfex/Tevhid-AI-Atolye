@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from '@/lib/product'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import type { WorkspaceEntity } from './types'
 import { useWorkspace, archiveCutoff } from './lib/workspace'
 import { parseHash, entityHash, resolveStep, ASSETS_STEP, CARDS_ID, CHATS_STEP, ENGINE_STEP, PLAN_STEP, REWARDS_STEP, ISSUES_STEP, type Route } from './lib/route'
@@ -22,7 +22,6 @@ import { SOUNDS_ID, soundsFromHash } from './desktop/soundsRoute'
 import { CHAT_LABELS_ID, chatLabelsFromHash } from './desktop/chatLabelsRoute'
 import { PHONE_ID, phoneFromHash } from './desktop/phoneRoute'
 import { REPORT_ID, reportFromHash } from './desktop/workReportRoute'
-import { TRAINING_MAP_ID, trainingFromHash } from './desktop/trainingRoute'
 import { ULTRA_ID, ultraFromHash } from './desktop/ultraRoute'
 import { PLANS_ID, planFromHash } from './desktop/planRoute'
 import { READY_ID, readyFromHash } from './desktop/routes'
@@ -50,7 +49,11 @@ const SoundsScreen = lazy(() => import('./desktop/Sounds'))
 const ChatLabelsScreen = lazy(() => import('./desktop/ChatLabelsPage'))
 const PhoneScreen = lazy(() => import('./desktop/PhoneScreen'))
 const WorkReportScreen = lazy(() => import('./desktop/WorkReport'))
-const TrainingMapScreen = lazy(() => import('./desktop/TrainingMap'))
+// The Eğitim haritası belongs to the owner's own install: the open copy leaves its files out (desktop/acik-yayin.json),
+// so the screen and its route exist only where they are found.
+const trainingRoutes = Object.values(import.meta.glob<{ TRAINING_MAP_ID: string; trainingFromHash: () => boolean }>('./desktop/trainingRoute.ts', { eager: true }))[0]
+const trainingLoader = Object.values(import.meta.glob<{ default: ComponentType<{ entities: WorkspaceEntity[] }> }>('./desktop/TrainingMap.tsx'))[0]
+const TrainingMapScreen = trainingRoutes && trainingLoader ? lazy(trainingLoader) : null
 const UltraScreen = lazy(() => import('./desktop/UltraTakip'))
 const PlansScreen = lazy(() => import('./desktop/Plans'))
 const ReadinessScreen = lazy(() => import('./desktop/Readiness'))
@@ -132,8 +135,8 @@ export default function App() {
   const phoneRoute = isDesktop && route.id === PHONE_ID && !entity && phoneFromHash()
   // #/is-raporu[/<monday>]: İş raporu, the weekly work report Beyin writes each evening.
   const reportRoute = isDesktop && route.id === REPORT_ID && !entity ? reportFromHash() : null
-  // #/egitim-haritasi: Eğitim haritası, the training videos by field with their downloads and Turkish dubs.
-  const trainingRoute = isDesktop && route.id === TRAINING_MAP_ID && !entity && trainingFromHash()
+  // #/egitim-haritasi: Eğitim haritası (owner's install only, see TrainingMapScreen above).
+  const trainingRoute = !!TrainingMapScreen && !!trainingRoutes && isDesktop && route.id === trainingRoutes.TRAINING_MAP_ID && !entity && trainingRoutes.trainingFromHash()
   // #/ultra-takip: many coordinators at a glance (their chats keep running in Chats).
   const ultraRoute = isDesktop && route.id === ULTRA_ID && !entity && ultraFromHash()
   // #/hazirlik[/<project>]: is this computer ready for the user's tools, agents and engines.
@@ -354,7 +357,7 @@ export default function App() {
           ) : reportRoute ? (
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><WorkReportScreen week={reportRoute.week} projects={projectCards} /></Suspense>
           ) : trainingRoute ? (
-            <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><TrainingMapScreen entities={entities} /></Suspense>
+            <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}>{TrainingMapScreen && <TrainingMapScreen entities={entities} />}</Suspense>
           ) : phoneRoute ? (
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><PhoneScreen /></Suspense>
           ) : labelsRoute ? (

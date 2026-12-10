@@ -137,6 +137,9 @@ export const SILENT = /^\s*\[sessiz\]/i;
 /** The Workshop's own chat tools (conductor.mjs), hidden as cards in the Beyin chat. */
 export const isWorkshopTool = name => /^mcp__atolye__/.test(String(name || ''));
 const hasWords = block => block?.type === 'text' && !!String(block.text || '').trim();
+/** A picture a block carries or names by its full path. */
+const PICTURE = /(?:[A-Za-z]:[\\/]|\\\\)[^\n]*?\.(?:png|jpe?g|gif|webp|avif|bmp)\b/i;
+const namesPicture = block => block?.type === 'image' || (hasWords(block) && PICTURE.test(block.text));
 
 /**
  * The messages a chat shows (src/desktop/beyinNotice.ts beyinShown is the same rule). A notice and the turn it started
@@ -158,22 +161,26 @@ export function beyinShown(messages, { working = false, tools = false } = {}) {
       }
       return;
     }
-    const keep = new Map();
-    let words;
+    const keep = new Map(), add = ([message, block]) => keep.set(message, [...(keep.get(message) || []), block]);
+    let part = [];
     for (const message of turn.slice(1)) {
       if (message.role === 'assistant') {
-        const block = (message.blocks || []).findLast(hasWords);
-        if (block) words = [message, block];
+        for (const block of message.blocks || []) if (hasWords(block) || block.type === 'image') part.push([message, block]);
       } else if (message.role === 'permission') {
-        if (words) keep.set(...words);
-        words = undefined;
+        // A question shows with everything Beyin wrote before it in the turn, not only its last words (2026-12-08).
+        part.forEach(add);
+        part = [];
       }
     }
-    if (words && !(last && working)) keep.set(...words);
+    if (!(last && working)) {
+      // The turn's end: its last words, and the pictures it named earlier in the turn.
+      const words = part.findLast(([, block]) => hasWords(block));
+      for (const item of part) if (item === words || namesPicture(item[1])) add(item);
+    }
     for (const message of turn.slice(1)) {
       if (message.role === 'permission' || message.role === 'error') { shown.push(message); continue; }
-      const words = keep.get(message);
-      if (words && !SILENT.test(words.text)) shown.push({ ...message, blocks: [words] });
+      const blocks = (keep.get(message) || []).filter(block => !(hasWords(block) && SILENT.test(block.text)));
+      if (blocks.length) shown.push({ ...message, blocks });
     }
   };
   list.forEach((message, index) => { if ((message.role === 'user' || message.startsTurn) && index > start) { flush(index, false); start = index; } });

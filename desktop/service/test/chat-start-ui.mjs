@@ -61,8 +61,8 @@ try {
   await page.locator('.agent-row.user').filter({ hasText: 'Bana kısa bir şiir yaz' }).waitFor();
   const created = [...service.sessions.items.values()].find(item => !before.has(item.id));
   assert.deepEqual([created.agent, created.view, created.cwd], ['claude', 'gui', scratch]);
-  // A chat the user opens does the job without asking: full access, with bypass to match.
-  assert.deepEqual([created.permissionMode, created.bypass], ['bypassPermissions', true]);
+  // The public build starts new chats asking first (defaultBypass false); full access is a choice in Settings.
+  assert.deepEqual([created.permissionMode, created.bypass], ['default', false]);
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('atolye.newChat') || '{}'));
   assert.equal(kept.modesVersion, 2); assert.deepEqual(kept.modes, {}, 'An unpicked mode is not remembered.');
 

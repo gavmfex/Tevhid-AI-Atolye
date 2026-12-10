@@ -160,3 +160,8 @@
 /* Ultra Takip with its Beyin panel or tree (UltraBeyin.tsx) shows Beyin itself: the pill and its balloon step aside
    there; "Open in the box" still opens the box, with the pill to close it. */
 body:has(.ut-screen[data-beyin]) .voice-dock:not(.panel-open) .voice-controls,body:has(.ut-screen[data-beyin]) .beyin-balloon{display:none}
+
+/* A picture Beyin names (BeyinPicture.tsx): a small preview that opens full size. */
+.beyin-pic{display:block;margin:6px 0;padding:0;border:1px solid var(--line, rgba(0,0,0,.12));border-radius:8px;overflow:hidden;background:none;cursor:zoom-in;max-width:100%}
+.beyin-pic img{display:block;width:100%;max-height:220px;object-fit:contain}
+.beyin-pic.loading{padding:10px;color:var(--ink-3);cursor:default}

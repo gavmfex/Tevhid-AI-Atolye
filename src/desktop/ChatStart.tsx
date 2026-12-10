@@ -7,7 +7,7 @@ import type { NewChatRequest } from './dock'
 import { AgentLogo, BrandMark, Icon } from './Icons'
 import ProjectMark from './ProjectMark'
 import { openTool } from './WorkSidebar'
-import { workTypeMessage } from './workTypes'
+import { WORK_TYPE_AI_PROMPT, WORK_TYPES_ABOUT, WORK_TYPES_HOW, workTypeMessage, workTypesEmpty } from './workTypes'
 import ToolNamesInput from './ToolNamesInput'
 import { PlaceGlyph } from './projectGlyphs'
 import SessionLogo from './SessionLogo'
@@ -329,6 +329,11 @@ export default function ChatStart({ slot, request, close, choose, started, stay 
           <Icon name={({ 'konsept-cizim': 'palette', '3b-modelleme': 'package', 'ui-ux': 'monitor', animasyon: 'play', ses: 'sound', serbest: 'chats' } as Record<string, string>)[type.id] || 'skills'} size={20} /><span><b>{type.name}</b><small>{type.description}</small></span>
         </button>)}</div>
         {workType && <p className="cs-type-note">Seçimine göre doldu; başlamadan önce her alanı değiştirebilirsin.</p>}
+        {workTypesEmpty(settings.workTypes) && <div className="cs-type-empty" role="note" aria-label="İş türleri boş">
+          <p>{WORK_TYPES_ABOUT} {WORK_TYPES_HOW}</p>
+          <div><button type="button" className="cs-link" onClick={() => { sessionStorage.setItem('atolye.settingsSection', 'work-types'); openTool('settings') }}>El ile ekle</button>
+            <button type="button" className="cs-link" disabled={busy} onClick={() => { setWorkType(''); setSkill(''); setMcp(undefined); setDraft(WORK_TYPE_AI_PROMPT); input.current?.focus() }}>Yapay zekâ ile oluştur</button></div>
+        </div>}
       </section>
       <div className="cs-agents" role="radiogroup" aria-label={t('Agent')}>
         {agents.map(item => <button key={item.id} role="radio" aria-checked={agent === item.id} disabled={!item.available} onClick={() => { setAgent(item.id); input.current?.focus() }}

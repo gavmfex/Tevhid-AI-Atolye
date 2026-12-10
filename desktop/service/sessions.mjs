@@ -14,6 +14,7 @@ import { chatTitle, restoredTitle, promptTitle, cleanTitle, automaticName, title
 import { defaultWorkerEffort, workerEfforts } from './effort.mjs';
 import { applyHelper, helperModel, stopHelpers } from './helpers.mjs';
 import { isCustomFlag, isCustomStatus } from './chat-labels.mjs';
+import { isRestartPrompt } from './restart-chats.mjs';
 
 const { Terminal } = headless;
 const TRASH_DAYS = 7;
@@ -272,6 +273,8 @@ export class Sessions extends EventEmitter {
   nativeEvent(session, event) {
     if (event.kind === 'helper') return void this.helperEvent(session, event.event);
     if (event.kind === 'prompt') {
+      if (isRestartPrompt(event.text)) return;
+      if (event.text) this.emit('prompt', session);
       // The first message is what the chat was asked to do; the work net shows it as the chat's goal.
       const opening = !session.firstPrompt && !!event.text;
       if (opening) { session.firstPrompt = String(event.text).trim().slice(0, 4000); this.changed(session); }

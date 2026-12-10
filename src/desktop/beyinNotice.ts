@@ -13,6 +13,9 @@ export const isWorkshopTool = (name?: string) => /^mcp__atolye__/.test(String(na
 type ShownBlock = { type: string; text?: string; name?: string }
 type Shown = { role: string; text?: string; notice?: boolean; startsTurn?: boolean; blocks?: ShownBlock[] }
 const hasWords = (block?: ShownBlock) => block?.type === 'text' && !!String(block.text || '').trim()
+/** A picture a block carries or names by its full path. */
+const PICTURE = /(?:[A-Za-z]:[\\/]|\\\\)[^\n]*?\.(?:png|jpe?g|gif|webp|avif|bmp)\b/i
+const namesPicture = (block?: ShownBlock) => block?.type === 'image' || (hasWords(block) && PICTURE.test(block?.text || ''))
 
 /**
  * What a chat shows (2026-12-06, the user: "diğer sohbetlerden gelen mesajları ve senin onlara gönderdiklerini görmek
@@ -35,23 +38,27 @@ export function beyinShown<T extends Shown>(messages: T[], { working = false, to
       }
       return
     }
-    const keep = new Map<T, ShownBlock>()
-    let words: [T, ShownBlock] | undefined
+    const keep = new Map<T, ShownBlock[]>()
+    const add = ([message, block]: [T, ShownBlock]) => keep.set(message, [...(keep.get(message) || []), block])
+    let part: [T, ShownBlock][] = []
     for (const message of turn.slice(1)) {
       if (message.role === 'assistant') {
-        const blocks = message.blocks || []
-        const block = blocks.filter(hasWords).pop()
-        if (block) words = [message, block]
+        for (const block of message.blocks || []) if (hasWords(block) || block.type === 'image') part.push([message, block])
       } else if (message.role === 'permission') {
-        if (words) keep.set(...words)
-        words = undefined
+        // A question shows with everything Beyin wrote before it in the turn, not only its last words (2026-12-08).
+        part.forEach(add)
+        part = []
       }
     }
-    if (words && !(last && working)) keep.set(...words)
+    if (!(last && working)) {
+      // The turn's end: its last words, and the pictures it named earlier in the turn.
+      const words = part.filter(([, block]) => hasWords(block)).pop()
+      for (const item of part) if (item === words || namesPicture(item[1])) add(item)
+    }
     for (const message of turn.slice(1)) {
       if (message.role === 'permission' || message.role === 'error') { shown.push(message); continue }
-      const words = keep.get(message)
-      if (words && !SILENT.test(words.text || '')) shown.push({ ...message, blocks: [words] })
+      const blocks = (keep.get(message) || []).filter(block => !(hasWords(block) && SILENT.test(block.text || '')))
+      if (blocks.length) shown.push({ ...message, blocks })
     }
   }
   messages.forEach((message, index) => { if ((message.role === 'user' || message.startsTurn) && index > start) { flush(index, false); start = index } })

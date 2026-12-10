@@ -43,16 +43,31 @@ export function nativeActivity(record, agent) {
   return null;
 }
 
+function updateQuestions(record, agent, waiting) {
+  if (agent === 'codex' && record.type === 'response_item') {
+    const item = record.payload;
+    if (item?.type === 'function_call' && item.name === 'request_user_input' && item.call_id) waiting.add(item.call_id);
+    if (item?.type === 'function_call_output') waiting.delete(item.call_id);
+  }
+  if (agent === 'claude' && !record.isSidechain && !record.isMeta && Array.isArray(record.message?.content)) {
+    for (const item of record.message.content) {
+      if (record.type === 'assistant' && item?.type === 'tool_use' && ['AskUserQuestion', 'ExitPlanMode'].includes(item.name) && item.id) waiting.add(item.id);
+      if (record.type === 'user' && item?.type === 'tool_result') waiting.delete(item.tool_use_id);
+    }
+  }
+}
+
 // Only read records appended after this managed session starts. These files belong
 // to the native CLI; the Workshop never modifies them or replaces the user's hooks.
 export function tailNativeFile(file, agent, onEvent, from = 0) {
   let offset = from, partial = '', closed = false, reading = false, decoder = new StringDecoder('utf8');
+  const questions = new Set();
   const tick = async () => {
     if (closed || reading) return;
     reading = true;
     try {
       const info = await stat(file);
-      if (info.size < offset) { offset = 0; partial = ''; decoder = new StringDecoder('utf8'); }
+      if (info.size < offset) { offset = 0; partial = ''; decoder = new StringDecoder('utf8'); questions.clear(); }
       if (info.size === offset) return;
       if (info.size - offset > 4 * 1024 * 1024) { offset = info.size - 4 * 1024 * 1024; partial = ''; decoder = new StringDecoder('utf8'); }
       const handle = await open(file, 'r');
@@ -67,7 +82,13 @@ export function tailNativeFile(file, agent, onEvent, from = 0) {
             const record = JSON.parse(line);
             const prompt = userPrompt(record, agent);
             if (prompt && !closed) onEvent({ kind: 'prompt', text: prompt });
-            const event = nativeActivity(record, agent); if (event && !closed) onEvent(event);
+            let event = nativeActivity(record, agent);
+            const wasWaiting = questions.size > 0;
+            updateQuestions(record, agent, questions);
+            if (event?.kind === 'turn-completed' || event?.kind === 'turn-interrupted') questions.clear();
+            else if (questions.size) event = wasWaiting ? null : { kind: 'attention' };
+            else if (wasWaiting) event = { kind: 'turn-started' };
+            if (event && !closed) onEvent(event);
             for (const item of agent === 'claude' ? helperEvents(record) : agent === 'codex' ? codexHelperEvents(record) : []) if (!closed) onEvent({ kind: 'helper', event: item });
           } catch { /* Partial records are ignored, never guessed. */ }
         }
