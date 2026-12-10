@@ -221,12 +221,8 @@ export class Readiness {
     return list;
   }
 
-  /** The agents' Unity and Blender connections (MCP), for any agent on this computer. */
   async connections(entity) {
-    const servers = (await this.mcp.list().catch(() => null))?.servers || [];
-    const ready = pattern => servers.filter(item => pattern.test(item.name) && item.enabled && ['configured', 'managed', 'approval'].includes(item.readiness));
     const list = [];
-    const unity = ready(/unity/i);
     const kind = entity?.project?.kind || null;
     if (!kind || kind === 'unity') {
       const hub = await this.unityHub().catch(() => null);
@@ -234,13 +230,6 @@ export class Readiness {
         hub ? say('Installed. Unity versions are added from the Hub.', 'Kurulu. Unity sürümleri Hub\'dan eklenir.') : say('Not installed. Unity games open with the Unity version they ask for, installed from the Hub.', 'Kurulu değil. Unity oyunları istedikleri Unity sürümüyle açılır; sürüm Hub\'dan kurulur.'),
         hub ? {} : { fix: 'install-unity-hub', ...(kind === 'unity' ? {} : { optional: true }) }));
     }
-    if (!kind || kind === 'unity') list.push(check('connections', 'unity-mcp', say('Agents can use Unity', 'Ajanlar Unity\'yi kullanabiliyor'), unity.length ? 'ok' : kind === 'unity' ? 'missing' : 'info',
-      unity.length ? unity.map(item => `${item.name} (${item.client === 'codex' ? 'Codex' : 'Claude'})`).join(' · ') : say('No Unity connection (MCP). Add it on the MCP panel, or ask a chat to set Unity MCP up.', 'Unity bağlantısı (MCP) yok. MCP panelinden ekle ya da bir sohbetten Unity MCP kurmasını iste.'), unity.length ? {} : { fix: 'mcp' }));
-    const blender = ready(/blender/i);
-    const app = await this.blender().catch(() => null);
-    list.push(check('connections', 'blender', say('Blender (for 3D work)', 'Blender (3B işler için)'), blender.length && app ? 'ok' : 'info',
-      [app ? say('Blender is installed.', 'Blender kurulu.') : say('Blender was not found in the usual folders.', 'Blender olağan klasörlerde bulunamadı.'), blender.length ? say('Agents can use it.', 'Ajanlar kullanabiliyor.') : say('No Blender connection (MCP) for agents.', 'Ajanlar için Blender bağlantısı (MCP) yok.')].join(' '),
-      { optional: true, ...(!app ? { fix: 'install-blender' } : !blender.length ? { fix: 'mcp' } : {}) }));
     return list;
   }
 

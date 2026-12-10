@@ -11,7 +11,6 @@ import { LookPicker } from './SidebarEditor'
 import { autoGlyph } from './projectGlyphs'
 import { setProjectStyle, useSidebarPrefs } from './sidebar-prefs'
 import { requestNewChat } from './dock'
-import { showAppScreen, type AppKind } from './LiveScreens'
 import { useIssueData } from './TodayStrip'
 import { openChat } from './nets'
 import { projectOf } from './chatProject'
@@ -24,7 +23,6 @@ import { t } from '../i18n'
 import { buildingHash, leadVersion, topLevelAssets, versionOwner } from './buildingRecords'
 import './project-home.css'
 
-const liveApp = (entity: WorkspaceEntity): AppKind | null => entity.project?.kind === 'unity' ? 'unity' : entity.project?.kind === 'expo' || entity.project?.kind === 'react-native' ? 'emulator' : null
 
 /** The way back: a button, then every level above this screen; Esc also goes one level up. */
 export function Trail({ items, escape = true }: { items: { label: string; href?: string }[]; escape?: boolean }) {
@@ -103,7 +101,6 @@ export default function ProjectHome({ entity, entities, engine }: { entity: Work
   const approved = assets.filter(item => item.asset.status === 'onayli').length
   const tagline = showcase?.tagline || doc?.plan.summary || (entity.description && !entity.description.startsWith(kindOf(entity)) ? entity.description : '')
   const cover = showcase?.cover ? projectFile(records?.base ?? entity.folder, showcase.cover) : doc?.plan.cover ? planImage(doc.id, doc.plan.cover) : ''
-  const app = liveApp(entity)
   const shelfEntries = showcase?.shelf.length ? showcase.shelf : pages.map(page => ({ page: page.id, asset: topLevelAssets(page).find(a => a.cover)?.id }))
   const shelf = shelfEntries.flatMap(item => {
     const page = pages.find(p => p.id === item.page)
@@ -142,7 +139,6 @@ export default function ProjectHome({ entity, entities, engine }: { entity: Work
         {!!showcase?.facts.length && <div className="ph-pills">{showcase.facts.map(fact => <span key={fact}>{fact}</span>)}</div>}
         <div className="ph-actions">
           <button type="button" className="ph-btn ph-primary" onClick={() => requestNewChat(path)}><Icon name="plus" size={14} />{t('Start a chat')}</button>
-          {app && <button type="button" className="ph-ghost" onClick={() => showAppScreen(app)}><Icon name="screens" size={14} />{t('Open the live screen')}</button>}
           <button type="button" className="ph-ghost" onClick={() => setEditing(true)}><Icon name="edit" size={14} />{t('Edit')}</button>
         </div>
       </div>

@@ -107,7 +107,7 @@ try {
 
   assert.deepEqual(await projectRows.allTextContents(), ['Macera', '🚀Yıldız Oyunu']);
   assert.equal(await bar.locator('.ws-row', { hasText: 'Ana sayfa' }).count(), 0, 'Home row is hidden');
-  assert.deepEqual(await bar.locator('.ws-app span').allTextContents(), ['Unity', 'Blender', 'Emülatör']);
+  assert.deepEqual(await bar.locator('.ws-app span').allTextContents(), ['Blender']);
   assert.match(await bar.locator('.ws-mark-emoji').first().getAttribute('style'), /background/);
 
   // Fold a heading; it stays folded after a reload.

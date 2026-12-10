@@ -179,10 +179,10 @@ function AssetDetail({ entity, asset, close, reload }: { entity: WorkspaceEntity
       </div>
       <label className="desk-field">{t('Note')}<input value={note} onChange={event => setNote(event.target.value)} maxLength={400} /></label>
       <div className="asset-grid three">
-        <label className="desk-field">{t('Made with')}<input value={origin.tool} onChange={event => setOrigin({ ...origin, tool: event.target.value })} maxLength={60} list="asset-tools" placeholder="fal.ai, Higgsfield, Blender…" /></label>
+        <label className="desk-field">{t('Made with')}<input value={origin.tool} onChange={event => setOrigin({ ...origin, tool: event.target.value })} maxLength={60} list="asset-tools" placeholder="Claude, Codex, Blender…" /></label>
         <label className="desk-field">{t('Job number')}<input value={origin.job} onChange={event => setOrigin({ ...origin, job: event.target.value })} maxLength={120} /></label>
       </div>
-      <datalist id="asset-tools">{['fal.ai', 'Higgsfield', 'Blender', 'Unity', 'Claude', 'Codex', 'Aseprite', 'Photoshop'].map(name => <option key={name} value={name} />)}</datalist>
+      <datalist id="asset-tools">{['Claude', 'Codex', 'Blender', 'Unity', 'Aseprite', 'Photoshop'].map(name => <option key={name} value={name} />)}</datalist>
       <label className="desk-field">{t('Prompt')}<textarea value={origin.prompt} onChange={event => setOrigin({ ...origin, prompt: event.target.value })} maxLength={2000} rows={2} /></label>
       {error && <p className="desk-error-inline" role="alert">{error}</p>}
       <button className="desk-primary" disabled={!!busy || !file.trim()}>{busy === 'add' ? t('Checking…') : t('Record')}</button>

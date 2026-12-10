@@ -20,7 +20,7 @@ const kasaba = path.join(base, 'TevhidKasabasi'), cocuk = path.join(base, 'Tevhi
 await mkdir(path.join(repo, 'workspace'), { recursive: true });
 await mkdir(kasaba, { recursive: true }); await mkdir(cocuk, { recursive: true });
 const card = (id, title, folder) => ({ id, title, folder: id, category: 'Proje', status: 'active', created: '2026-11-01', updated: '2026-11-01', steps: [], project: { kind: 'game', path: folder } });
-await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Oyun', kasaba), card('proje-cocuk', 'Örnek Oyun', cocuk)] }));
+await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Kasaba', kasaba), card('proje-cocuk', 'Örnek Çocuk', cocuk)] }));
 
 let service, browser;
 try {
@@ -64,7 +64,7 @@ try {
   // The chat list's groups are loaded before the map first places its chats.
   await page.goto(`${service.urls.workspace}#/sohbetler`);
   // Projects are one line until opened (concept C, 2026-11-28); the Kasaba project stays open from here on.
-  const kasabaLine = page.locator('.side-project').filter({ has: page.locator('.side-group-toggle', { hasText: 'Örnek Oyun' }) });
+  const kasabaLine = page.locator('.side-project').filter({ has: page.locator('.side-group-toggle', { hasText: 'Örnek Kasaba' }) });
   if (await kasabaLine.evaluate(element => element.classList.contains('folded'))) await kasabaLine.locator('> h3 .side-group-toggle').click();
   await page.locator('.side-folder').first().waitFor();
   await page.evaluate(() => { window.location.hash = '#/ultra-takip' });
@@ -181,7 +181,7 @@ try {
 
   // The chat list shows the same icon for the Ses group.
   await page.goto(`${service.urls.workspace}#/sohbetler`);
-  const cocukLine = page.locator('.side-project').filter({ has: page.locator('.side-group-toggle', { hasText: 'Örnek Oyun' }) });
+  const cocukLine = page.locator('.side-project').filter({ has: page.locator('.side-group-toggle', { hasText: 'Örnek Çocuk' }) });
   if (await cocukLine.evaluate(element => element.classList.contains('folded'))) await cocukLine.locator('> h3 .side-group-toggle').click();
   const sesFolder = page.locator('.side-folder').filter({ has: page.locator('.side-group-toggle', { hasText: 'Ses' }) });
   await sesFolder.locator('.ws-mark[data-glyph="speaker"]').waitFor();

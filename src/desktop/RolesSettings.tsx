@@ -48,7 +48,7 @@ function McpAllow({ servers, saved }: { servers: string[]; saved: string[] | nul
   }
   return <div className="mcp-allow">
     <h4>{t('Tools in chats (MCP)')}</h4>
-    <p className="settings-hint">{t('Only the switched-on tools start in Workshop chats. Everything else, including claude.ai connectors such as Higgsfield and Notion, stays off and costs no tokens.')}</p>
+    <p className="settings-hint">{t('Only the switched-on tools start in Workshop chats. Everything else, including claude.ai connectors such as Notion, stays off and costs no tokens.')}</p>
     {servers.map(name => <label className="setting-row" key={name}>
       <span><b>{name}</b></span>
       <input type="checkbox" role="switch" aria-label={name} checked={saved == null || has(saved, name)} disabled={busy} onChange={event => toggle(name, event.target.checked)} />

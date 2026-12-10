@@ -11,8 +11,6 @@ export interface Route {
 export const ASSETS_STEP = -2
 /** A project's Engine Room (rules and algorithms behind its games): #/<entityId>/motor. */
 export const ENGINE_STEP = -3
-/** A project's Reward Map (what stars and tasks unlock): #/<entityId>/odul. */
-export const REWARDS_STEP = -4
 /** A project's to-do list (issues sent to the AIs): #/<entityId>/yapilacaklar. */
 export const ISSUES_STEP = -5
 /** A project's plan: its roadmap, diagram and sections: #/<entityId>/plan. */
@@ -29,13 +27,13 @@ export function parseHash(): Route {
   const step = Number(stepRaw)
   return {
     id: (() => { try { return decodeURIComponent(id) } catch { return id } })(),
-    step: stepRaw === 'varliklar' ? ASSETS_STEP : stepRaw === 'motor' ? ENGINE_STEP : stepRaw === 'odul' ? REWARDS_STEP : stepRaw === 'yapilacaklar' ? ISSUES_STEP : stepRaw === 'plan' ? PLAN_STEP : stepRaw === 'sohbetler' ? CHATS_STEP : Number.isInteger(step) && step >= 0 ? step : -1,
+    step: stepRaw === 'varliklar' ? ASSETS_STEP : stepRaw === 'motor' ? ENGINE_STEP : stepRaw === 'yapilacaklar' ? ISSUES_STEP : stepRaw === 'plan' ? PLAN_STEP : stepRaw === 'sohbetler' ? CHATS_STEP : Number.isInteger(step) && step >= 0 ? step : -1,
   }
 }
 
 export function entityHash(id: string, step = -1): string {
   const base = `#/${encodeURIComponent(id)}`
-  return step === ASSETS_STEP ? `${base}/varliklar` : step === ENGINE_STEP ? `${base}/motor` : step === REWARDS_STEP ? `${base}/odul` : step === ISSUES_STEP ? `${base}/yapilacaklar` : step === PLAN_STEP ? `${base}/plan` : step === CHATS_STEP ? `${base}/sohbetler` : step >= 0 ? `${base}/${step}` : base
+  return step === ASSETS_STEP ? `${base}/varliklar` : step === ENGINE_STEP ? `${base}/motor` : step === ISSUES_STEP ? `${base}/yapilacaklar` : step === PLAN_STEP ? `${base}/plan` : step === CHATS_STEP ? `${base}/sohbetler` : step >= 0 ? `${base}/${step}` : base
 }
 
 /** One of a project's registered asset pages, also addressable from agent replies. */

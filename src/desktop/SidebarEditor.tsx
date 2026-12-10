@@ -11,9 +11,7 @@ import {
 import { t } from '../i18n'
 
 const APP_IDS = [
-  { id: 'unity-hub', icon: 'unity', label: 'Unity' },
   { id: 'blender', icon: 'blender', label: 'Blender' },
-  { id: 'emulator', icon: 'phone', label: 'Emulator' },
   { id: 'aseprite', icon: 'pixel', label: 'Aseprite' },
 ] as const
 const BLOCK_INFO: Record<string, { icon: string; label: string; hint?: string }> = {

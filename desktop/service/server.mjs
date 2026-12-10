@@ -16,7 +16,6 @@ import { AssetCatalog } from './asset-catalog.mjs';
 import { AssetPages } from './asset-pages.mjs';
 import { MAX_UPLOAD, ProjectShowcase } from './project-showcase.mjs';
 import { EngineRoom } from './engine-room.mjs';
-import { RewardMap } from './reward-map.mjs';
 import { TaskGraphs } from './task-graph.mjs';
 import { ContextPacks } from './context-pack.mjs';
 import { Production } from './production.mjs';
@@ -34,7 +33,6 @@ import { Mockups } from './mockups.mjs';
 import { answerToast, attentionToast, linkTarget } from './toast.mjs';
 import { Screenshots } from './screenshots.mjs';
 import { EmojiSets } from './emoji.mjs';
-import { SoundLibrary } from './sounds.mjs';
 import { Plans } from './plans.mjs';
 import { Files, serveFile } from './files.mjs';
 import { ImageDownloads } from './image-downloads.mjs';
@@ -66,7 +64,6 @@ import { QuickActions } from './quick-actions.mjs';
 import { defaultVoiceStyle, voiceSession } from './voice-profile.mjs';
 import { NativeSettings } from './native-settings.mjs';
 import { McpInventory } from './mcp.mjs';
-import { Connections } from './connections.mjs';
 import { Features } from './features.mjs';
 import { Radar } from './radar.mjs';
 import { Defter } from './defter.mjs';
@@ -75,7 +72,6 @@ import { AssetNews } from './asset-news.mjs';
 import { AssetFindings } from './asset-findings.mjs';
 import { AssetWatch } from './asset-watch.mjs';
 import { addUnityScript, suggestRecipe } from './build-presets.mjs';
-import { BlenderBridge } from './blender-bridge.mjs';
 import { Readiness } from './readiness.mjs';
 import { Updates } from './updates.mjs';
 import { Learning } from './learning.mjs';
@@ -113,7 +109,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const attachments = new Attachments(repo);
   const library = new ContextLibrary(repo);
   const mcp = new McpInventory(repo, mcpOptions);
-  const connections = new Connections({ repo, stateDir });
   const features = new Features({ repo, mcp, home: mcpOptions?.home });
   const sessions = new Sessions(repo, stateDir);
   const leftovers = new ChatLeftovers({ repo, sessions, viewUrl: file => files.url(file), ...leftoverOptions });
@@ -261,12 +256,8 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   const catalog = new AssetCatalog({ projects, files });
   // Kontrol uyarıları: the catalogue's files against the project's mobile limits (asset-findings.mjs).
   const assetFindings = new AssetFindings({ stateDir });
-  // Blender → Unity: a Unity game's Blender exports, measured and copied into its Assets (blender-bridge.mjs).
-  const blenderBridge = new BlenderBridge({ stateDir, projects, findings: (projectId, root, items) => assetFindings.apply(projectId, root, items) });
   // A project's Engine Room: plain-language rules checked against the game's own code (no AI).
   const engine = new EngineRoom({ projects, repo });
-  // A project's Reward Map: what stars and tasks unlock, read from the game's catalogs (no AI).
-  const rewards = new RewardMap({ projects, repo });
   // A project's asset pages (Rozetlerim, İsimlikler…): HTML pages listed in its folder's varliklar.json.
   const assetPages = new AssetPages({ repo, projects, workspace, trash: path.join(stateDir, 'varlik-cop') });
   const showcase = new ProjectShowcase({ pages: assetPages });
@@ -314,9 +305,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   // Screenshots: the images and recordings the Workshop saves under inbox/attachments, to look through and delete.
   const screenshots = await new Screenshots({ repo, viewUrl: file => files.url(file) }).init();
   screenshots.on('changed', () => broadcast('screenshots', {}));
-  // Oyun Sesleri: the shared sound library of every game (ses-kutuphanesi/sesler.json), watched; read only.
-  const sounds = new SoundLibrary({ repo, viewUrl: file => files.url(file) }).init();
-  sounds.on('changed', () => broadcast('sounds', {}));
   // Emojiler: the emoji sets the chat draws in place of Unicode emojis (workspace/emoji); "ask in a chat" opens one with the emoji-olustur skill.
   const emoji = await new EmojiSets({ repo, viewUrl: file => files.url(file), chat: async ({ agent, name, prompt }) => {
     const session = await createChat({ agent, view: 'gui', cwd: repo, name });
@@ -1150,10 +1138,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (projectRoute && method === 'DELETE' && !projectRoute[2]) return json(response, 200, await projects.remove(projectRoute[1]));
         if (projectRoute && method === 'POST' && projectRoute[2] === 'refresh') return json(response, 200, await projects.refresh(projectRoute[1]));
         if (projectRoute && method === 'POST' && projectRoute[2] === 'editor') return json(response, 200, await projects.openEditor(projectRoute[1]));
-        const bridgeRoute = /^\/api\/projects\/([\w-]+)\/blender(?:\/(source|bring))?$/.exec(url.pathname);
-        if (bridgeRoute && method === 'GET' && !bridgeRoute[2]) return json(response, 200, await blenderBridge.list(bridgeRoute[1]));
-        if (bridgeRoute && method === 'POST' && bridgeRoute[2] === 'source') return json(response, 200, await blenderBridge.setSource(bridgeRoute[1], data.source));
-        if (bridgeRoute && method === 'POST' && bridgeRoute[2] === 'bring') return json(response, 200, await blenderBridge.bring(bridgeRoute[1], Array.isArray(data.names) ? data.names : []));
         // Hazır tarif: a ready build recipe for the project's kind, and Unity's build script added once.
         const presetRoute = /^\/api\/projects\/([\w-]+)\/recipe\/(suggest|unity-script)$/.exec(url.pathname);
         if (presetRoute) {
@@ -1293,7 +1277,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
           return json(response, 200, { chat: session.id });
         }
         if (method === 'GET' && url.pathname === '/api/screenshots') return json(response, 200, await screenshots.list());
-        if (method === 'GET' && url.pathname === '/api/sounds') return json(response, 200, await sounds.list());
         if (method === 'POST' && url.pathname === '/api/screenshots/delete') return json(response, 200, await screenshots.remove(data.paths));
         if (method === 'GET' && url.pathname === '/api/mockups') return json(response, 200, await mockups.list());
         if (method === 'POST' && url.pathname === '/api/mockups') return json(response, 201, await mockups.create(data));
@@ -1342,8 +1325,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (pageDataRoute) return json(response, 200, await assetPages.saveData(pageDataRoute[1], pageDataRoute[2], data.name, data.data));
         if (pagesRoute && method === 'POST' && pagesRoute[2] === 'order') return json(response, 200, await assetPages.order(pagesRoute[1], data.ids));
         if (pagesRoute && method === 'DELETE' && pagesRoute[2] && !['order', 'html'].includes(pagesRoute[2])) { const value = await assetPages.remove(pagesRoute[1], pagesRoute[2], { files: url.searchParams.get('files') === '1' }); broadcast('workspace-changed', {}); return json(response, 200, value); }
-        const rewardsRoute = method === 'GET' && /^\/api\/projects\/([\w-]+)\/rewards$/.exec(url.pathname);
-        if (rewardsRoute) return json(response, 200, await rewards.get(rewardsRoute[1]));
         const engineRoute = /^\/api\/projects\/([\w-]+)\/engine(?:\/(try|questions|stamp))?$/.exec(url.pathname);
         if (engineRoute && method === 'GET' && !engineRoute[2]) return json(response, 200, await engine.get(engineRoute[1], { summary: url.searchParams.get('summary') === '1' }));
         if (engineRoute && method === 'GET' && engineRoute[2] === 'questions') return json(response, 200, await engine.questions(engineRoute[1], url.searchParams.get('tester') || '', url.searchParams.get('q') || ''));
@@ -1418,9 +1399,6 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         }
         if (method === 'POST' && url.pathname === '/api/mcp/copy') return json(response, 200, await mcp.copyTo(data.id, { backupDir: path.join(stateDir, 'mcp-yedek') }));
         // Yapay zeka bağlantıları: the key goes to .env and the MCP entries to both agents; a list never holds a key.
-        if (method === 'GET' && url.pathname === '/api/connections') return json(response, 200, await connections.list());
-        if (method === 'POST' && url.pathname === '/api/connections/connect') return json(response, 200, await connections.connect(String(data.id || ''), data));
-        if (method === 'POST' && url.pathname === '/api/connections/disconnect') return json(response, 200, await connections.disconnect(String(data.id || '')));
         if (method === 'GET' && url.pathname === '/api/mcp/apps') return json(response, 200, await screens.apps());
         if (method === 'POST' && url.pathname === '/api/native/settings') return json(response, 200, await nativeSettings.set(data.winKey));
         if (method === 'GET' && url.pathname === '/api/history') return json(response, 200, history(url.searchParams.get('q') || ''));
@@ -1880,7 +1858,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         assetWatch.close();
         if (closing) return; closing = true;
         if (restoreSessions) await restartChats.capture().catch(error => sessions.emit('service-error', error));
-        radar.close(); defter.close(); prototypes.close(); mockups.close(); screenshots.close(); sounds.close(); issues.close(); issueQueue.close(); perf.close(); learning.close(); journal.close(); bitenler.close(); workReports.close(); clearInterval(handoffSweep); const screensClosed = screens.close(); await builds.close(); mcp.close(); nativeSettings.close(); screenKeys?.stop(); await files.writes.catch(() => {});
+        radar.close(); defter.close(); prototypes.close(); mockups.close(); screenshots.close(); issues.close(); issueQueue.close(); perf.close(); learning.close(); journal.close(); bitenler.close(); workReports.close(); clearInterval(handoffSweep); const screensClosed = screens.close(); await builds.close(); mcp.close(); nativeSettings.close(); screenKeys?.stop(); await files.writes.catch(() => {});
       watcher?.close(); clearTimeout(sweepTimer); clearTimeout(restoreTimer); clearTimeout(leftoverTitlesTimer); clearTimeout(netsTimer); coordinator.close(); clearTimeout(settingsTimer); await saveSettings(); await transcriptSave; await quick.saves; await workspace.writes.catch(() => {}); await chatLayouts.writes.catch(() => {});
       for (const ws of wss.clients) ws.terminate();
       wss.close(); await sessions.close(); await screensClosed;

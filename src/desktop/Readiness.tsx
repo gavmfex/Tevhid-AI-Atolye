@@ -8,7 +8,7 @@ import AiConnections from './AiConnections'
 import './readiness.css'
 
 // Hazırlık (2026-10-20): "is my computer ready for my own work?" One list of checks
-// (desktop/service/readiness.mjs): the tools, the sign-ins, Unity and the agents' connections.
+// (desktop/service/readiness.mjs): the tools, the sign-ins and Unity.
 // What can be put right here has a button; the rest says what to do.
 // 2026-10-24: the Workshop is a personal place again; team work (GitHub tasks, hand-in) was taken out.
 // Bağlantılar (2026-10-23): the screen after the installer. Install and Sign in buttons open a PowerShell
@@ -22,7 +22,7 @@ const GROUPS: { id: Check['group']; label: string }[] = [
   { id: 'accounts', label: 'Your accounts' },
   { id: 'tools', label: 'This computer' },
   { id: 'game', label: 'The game' },
-  { id: 'connections', label: 'Unity, Blender and agent connections' },
+  { id: 'connections', label: 'Game engine' },
 ]
 // In each group what is missing comes first, then what to look at; ready rows stay quiet below.
 const ORDER: Record<State, number> = { missing: 0, warn: 1, info: 2, ok: 3 }

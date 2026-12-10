@@ -46,7 +46,7 @@ const miniKey = 'atolye.screens.mini'
 /** Short tab name in the small window: the app for a window, the device model for Android. */
 const sourceTitle = (source: Source) => source.kind === 'window' ? source.process.replace(/^\w/, letter => letter.toUpperCase()) : source.label
 const kindLabel: Record<WindowInfo['kind'], string> = { unity: 'Unity', blender: 'Blender', emulator: 'Android Emulator', 'android-studio': 'Android Studio', other: 'Other windows' }
-const kindOrder: WindowInfo['kind'][] = ['unity', 'blender', 'emulator', 'android-studio', 'other']
+const kindOrder: WindowInfo['kind'][] = ['blender', 'android-studio', 'other']
 
 // ── Uzunluk önekli kare akışı okuyucu ──
 async function readFrames(path: string, signal: AbortSignal, onFrame: (type: number, payload: Uint8Array) => void) {
@@ -321,30 +321,20 @@ function SourcePicker({ inventory, active, onPick, onRefresh }: { inventory: Inv
   const groups = kindOrder.map(kind => ({ kind, items: inventory.windows.filter(item => item.kind === kind) })).filter(group => group.items.length)
   return <div className="screen-picker">
     <header><strong>{t('Add a screen')}</strong><button className="desk-icon" onClick={onRefresh} title={t('Refresh')}><Icon name="refresh" size={15} /></button></header>
-    {inventory.android.length > 0 && <section><h4>{t('Android devices (interactive)')}</h4>{inventory.android.map(device => {
-      const source: Source = { kind: 'android', serial: device.serial, label: device.model }
-      const state = device.state === 'booting' ? t('Starting…') : device.state === 'device' ? (device.embedded ? t('in the Studio') : device.serial) : device.state
-      return <button key={device.serial} disabled={!['device', 'booting'].includes(device.state) || active.has(sourceKey(source))} onClick={() => onPick(source)}><Icon name="play" size={13} /><span>{device.model}</span><small>{state}</small></button>
-    })}</section>}
     {groups.map(group => <section key={group.kind}><h4>{t(kindLabel[group.kind])}</h4>{group.items.map(item => {
       const source: Source = { kind: 'window', hwnd: item.hwnd, label: item.title, process: item.process }
       return <button key={item.hwnd} disabled={active.has(sourceKey(source))} onClick={() => onPick(source)} title={item.title}><Icon name="screens" size={13} /><span>{item.title}</span><small>{item.minimized ? t('minimized') : `${item.width}×${item.height}`}</small></button>
     })}</section>)}
-    {!groups.length && !inventory.android.length && <p className="desk-muted">{t('No windows to show. Open Unity, Blender or an emulator first.')}</p>}
+    {!groups.length && <p className="desk-muted">{t('No windows to show. Open Blender or another app first.')}</p>}
   </div>
 }
 
 function LaunchBar({ inventory, onLaunched }: { inventory: Inventory | null; onLaunched: () => void }) {
-  const [avd, setAvd] = useState('')
-  // The emulator opens in its own window; a stream is added only on request, as it costs CPU while the emulator renders in software.
   const launch = (data: Record<string, string>) => api<{ serial?: string }>('/screens/launch', data).then(result => {
     if (result.serial) onLaunched(); else window.setTimeout(onLaunched, 6000)
   }).catch(reportError)
   if (!inventory) return null
-  const selected = avd || inventory.avds[0] || ''
   return <div className="screen-launch">
-    {inventory.avds.length > 0 && <span className="launch-avd"><select value={selected} onChange={event => setAvd(event.target.value)} aria-label={t('Virtual device')}>{inventory.avds.map(name => <option key={name} value={name}>{name.split('_').join(' ')}</option>)}</select><button onClick={() => void launch({ app: 'emulator', avd: selected })} title={t('Opens the emulator in its own window. It shuts down when the Studio closes; emulators opened outside keep running.')}><Icon name="play" size={13} />{t('Start emulator')}</button></span>}
-    {inventory.tools.unityHub && <button onClick={() => void launch({ app: 'unity-hub' })}>Unity Hub</button>}
     {inventory.tools.blender && <button onClick={() => void launch({ app: 'blender' })}>Blender</button>}
     {inventory.tools.androidStudio && <button onClick={() => void launch({ app: 'android-studio' })}>Android Studio</button>}
   </div>
@@ -484,7 +474,7 @@ export default function LiveScreens({ side = false }: { side?: boolean } = {}) {
     </header>
     {missingNote}
     {picking && <SourcePicker inventory={inventory} active={active} onRefresh={() => void refresh()} onPick={source => { bringUp(source); setPicking(false) }} />}
-    {sources.length === 0 ? <div className="live-empty"><Icon name="screens" size={30} /><p>{t('Add Unity, Blender or an Android emulator.')}</p><button className="desk-primary" onClick={() => { setPicking(true); void refresh() }}>{t('Add screen')}</button></div>
+    {sources.length === 0 ? <div className="live-empty"><Icon name="screens" size={30} /><p>{t('Add Blender or another app window.')}</p><button className="desk-primary" onClick={() => { setPicking(true); void refresh() }}>{t('Add screen')}</button></div>
       : <div className="live-grid count-1">{shown.map(source => <ScreenTile key={sourceKey(source)} source={source} fps={shownFps} onClose={() => close(source)} />)}</div>}
   </div>
   return <div className="live-screens">
@@ -502,7 +492,7 @@ export default function LiveScreens({ side = false }: { side?: boolean } = {}) {
     </header>
     {missingNote}
     {picking && <SourcePicker inventory={inventory} active={active} onRefresh={() => void refresh()} onPick={source => { setSources(current => [...current, source].slice(-4)); setPicking(false) }} />}
-    {sources.length === 0 ? <div className="live-empty"><Icon name="screens" size={44} /><h2>{t('See your tools next to your chats')}</h2><p>{t('Add Unity, Blender or an Android emulator. Emulators are interactive: click to tap, drag to swipe, right-click for Back. "Show to AI" saves the current frame and adds it to the selected chat.')}</p><button className="desk-primary" onClick={() => { setPicking(true); void refresh() }}>{t('Add screen')}</button></div>
+    {sources.length === 0 ? <div className="live-empty"><Icon name="screens" size={44} /><h2>{t('See your tools next to your chats')}</h2><p>{t('Add Blender or another app window. "Show to AI" saves the current frame and adds it to the selected chat.')}</p><button className="desk-primary" onClick={() => { setPicking(true); void refresh() }}>{t('Add screen')}</button></div>
       : <div className={`live-grid count-${sources.length}`}>{sources.map(source => <ScreenTile key={sourceKey(source)} source={source} fps={shownFps} onClose={() => setSources(current => current.filter(item => sourceKey(item) !== sourceKey(source)))} />)}</div>}
   </div>
 }

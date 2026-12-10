@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '@/lib/product'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import type { WorkspaceEntity } from './types'
 import { useWorkspace, archiveCutoff } from './lib/workspace'
-import { parseHash, entityHash, resolveStep, ASSETS_STEP, CARDS_ID, CHATS_STEP, ENGINE_STEP, PLAN_STEP, REWARDS_STEP, ISSUES_STEP, type Route } from './lib/route'
+import { parseHash, entityHash, resolveStep, ASSETS_STEP, CARDS_ID, CHATS_STEP, ENGINE_STEP, PLAN_STEP, ISSUES_STEP, type Route } from './lib/route'
 import BrandLogo from './components/BrandLogo'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
@@ -18,7 +18,6 @@ import { SCREENSHOTS_ID, screenshotFromHash } from './desktop/screenshotRoute'
 import { WORKNET_ID, workNetFromHash } from './desktop/workNetRoute'
 import { EMOJIS_ID, emojiFromHash } from './desktop/emojiRoute'
 import { FEATURES_ID, featuresFromHash } from './desktop/featuresRoute'
-import { SOUNDS_ID, soundsFromHash } from './desktop/soundsRoute'
 import { CHAT_LABELS_ID, chatLabelsFromHash } from './desktop/chatLabelsRoute'
 import { PHONE_ID, phoneFromHash } from './desktop/phoneRoute'
 import { REPORT_ID, reportFromHash } from './desktop/workReportRoute'
@@ -37,7 +36,6 @@ const ProjectChats = lazy(() => import('./desktop/ProjectHome').then(module => (
 const ProjectAssets = lazy(() => import('./desktop/ProjectAssets'))
 const ProjectPlan = lazy(() => import('./desktop/ProjectAssets').then(module => ({ default: module.ProjectPlan })))
 const EngineRoom = lazy(() => import('./desktop/EngineRoom'))
-const RewardMap = lazy(() => import('./desktop/RewardMap'))
 const IssuesScreen = lazy(() => import('./desktop/Issues'))
 const PrototypesScreen = lazy(() => import('./desktop/Prototypes'))
 const MockupsScreen = lazy(() => import('./desktop/Mockups'))
@@ -45,7 +43,6 @@ const ScreenshotsScreen = lazy(() => import('./desktop/Screenshots'))
 const ChatsScreen = lazy(() => import('./desktop/ChatDock'))
 const EmojisScreen = lazy(() => import('./desktop/Emojis'))
 const FeaturesScreen = lazy(() => import('./desktop/Features'))
-const SoundsScreen = lazy(() => import('./desktop/Sounds'))
 const ChatLabelsScreen = lazy(() => import('./desktop/ChatLabelsPage'))
 const PhoneScreen = lazy(() => import('./desktop/PhoneScreen'))
 const WorkReportScreen = lazy(() => import('./desktop/WorkReport'))
@@ -111,7 +108,6 @@ export default function App() {
   const assetsView = projectTabs && route.step === ASSETS_STEP
   const projectPlanView = projectTabs && route.step === PLAN_STEP
   const projectChatsView = projectTabs && route.step === CHATS_STEP
-  const rewardsView = projectTabs && route.step === REWARDS_STEP
   const issuesView = projectTabs && route.step === ISSUES_STEP
   // #/prototipler[/<id>]: the Prototypes screen, which is not a card.
   const prototypeId = isDesktop && route.id === PROTOTYPES_ID && !entity ? prototypeFromHash() : null
@@ -127,8 +123,6 @@ export default function App() {
   const emojiRoute = isDesktop && route.id === EMOJIS_ID && !entity ? emojiFromHash() : null
   // #/ozellikler[/<group>[/<item>]]: the Features screen (what the Workshop has and uses).
   const featuresRoute = isDesktop && route.id === FEATURES_ID && !entity ? featuresFromHash() : null
-  // #/oyun-sesleri[?kategori=<id>]: the shared sound library of every game (ses-kutuphanesi).
-  const soundsRoute = isDesktop && route.id === SOUNDS_ID && !entity ? soundsFromHash() : null
   // #/etiketler: the chat labels and how they look.
   const labelsRoute = isDesktop && route.id === CHAT_LABELS_ID && !entity && chatLabelsFromHash()
   // #/telefon: Telefon Ekranı, the connected phone's screenshots and their shortcut.
@@ -171,16 +165,16 @@ export default function App() {
   const menuProject = workProject ?? projectCards.find(item => item.id === chosenProject && item.status !== 'archived') ?? null
   const workEngine = useEngineAvailable(workProject?.id ?? null, isDesktop && !!workProject)
   const menuEngine = useEngineAvailable(menuProject?.id ?? null, isDesktop && !!menuProject)
-  const workSection = engineView ? 'engine' as const : assetsView || rewardsView ? 'assets' as const : issuesView ? 'issues' as const
+  const workSection = engineView ? 'engine' as const : assetsView ? 'assets' as const : issuesView ? 'issues' as const
     : (prototypeProject || mockupProject) && workProject ? 'assets' as const : null
   // The project's tabs over its own Prototypes and Mockups lists and group pages; an open prototype or
   // mockup keeps the whole height for itself.
   const sideBar = workProject && !entity && ((prototypeProject && prototypeId === '') || (mockupProject && !mockupRoute?.key)) ? workProject : null
   // Varlıklar's tabs over the game's files, the prototype and mockup lists, screenshots and emojis;
   // an open prototype or mockup keeps the whole height for itself.
-  const assetTab: AssetTab | null = !isDesktop ? null : rewardsView && entity ? 'files'
+  const assetTab: AssetTab | null = !isDesktop ? null
     : prototypeId === '' ? 'prototypes' : mockupRoute && !mockupRoute.key ? 'mockups' : screenshotRoute ? 'screenshots' : emojiRoute ? 'emojis' : null
-  const assetTabs = assetTab && <AssetTabs project={assetTab === 'files' ? entity : menuProject} active={assetTab} />
+  const assetTabs = assetTab && <AssetTabs project={menuProject} active={assetTab} />
   const stepIndex = entity && !(projectTabs && route.step < 0)
     ? resolveStep(entity.steps.length, route.step, entity.defaultStep)
     : -1
@@ -256,7 +250,7 @@ export default function App() {
   const q = query.trim().toLowerCase()
   const searching = q.length > 0
   // The Home page, unless the left bar is searching (its results list the cards).
-  const homeScreen = isDesktop && !searching && !cardsPage && !entity && prototypeId === null && mockupRoute === null && screenshotRoute === null && workNetRoute === null && emojiRoute === null && featuresRoute === null && soundsRoute === null && !labelsRoute && !phoneRoute && reportRoute === null && !trainingRoute && !ultraRoute && readyRoute === null && planRoute === null
+  const homeScreen = isDesktop && !searching && !cardsPage && !entity && prototypeId === null && mockupRoute === null && screenshotRoute === null && workNetRoute === null && emojiRoute === null && featuresRoute === null && !labelsRoute && !phoneRoute && reportRoute === null && !trainingRoute && !ultraRoute && readyRoute === null && planRoute === null
   const cutoff = archiveCutoff()
   // An explicit `archived` status always wins, so a card can be put away by hand
   // while it is still inside the 7-day window. Otherwise it is the date rule,
@@ -299,7 +293,7 @@ export default function App() {
         prototypes={prototypeId !== null}
         mockups={mockupRoute !== null}
         screenshots={screenshotRoute !== null}
-        home={!entity && !cardsPage && prototypeId === null && mockupRoute === null && screenshotRoute === null && workNetRoute === null && emojiRoute === null && featuresRoute === null && soundsRoute === null && !labelsRoute && !phoneRoute && reportRoute === null && !trainingRoute && !ultraRoute && readyRoute === null && planRoute === null}
+        home={!entity && !cardsPage && prototypeId === null && mockupRoute === null && screenshotRoute === null && workNetRoute === null && emojiRoute === null && featuresRoute === null && !labelsRoute && !phoneRoute && reportRoute === null && !trainingRoute && !ultraRoute && readyRoute === null && planRoute === null}
         query={query}
         onQuery={setQuery}
         searchRef={searchRef}
@@ -343,11 +337,11 @@ export default function App() {
           // On the desktop a project's sections and summary are tabs in the
           // project bar, so the top bar keeps only the way back.
           hideSteps={!!entity?.project && isDesktop}
-          section={workSection === 'engine' ? t('Engine Room') : workSection === 'assets' ? (rewardsView ? t('Reward Map') : t('Assets')) : workSection === 'issues' ? t('To-do') : null}
+          section={workSection === 'engine' ? t('Engine Room') : workSection === 'assets' ? t('Assets') : workSection === 'issues' ? t('To-do') : null}
         />}
 
         <div className={`content${((entity?.project && !(overview || assetsView || projectPlanView || projectChatsView)) || entity?.task || entity?.parent || sideBar || assetTab) && isDesktop ? ' with-project-bar' : ''}`}>
-          <ReportBoundary key={ultraRoute ? 'ultra' : phoneRoute ? 'phone' : reportRoute ? 'is-raporu' : trainingRoute ? 'egitim-haritasi' : planRoute ? `plans-${planRoute.plan}` : readyRoute ? `ready-${readyRoute.project}` : featuresRoute ? `features-${featuresRoute.group}` : soundsRoute ? 'sounds' : workNetRoute ? 'worknet' : screenshotRoute ? `screenshots-${screenshotRoute.day}` : mockupRoute ? `mockups-${mockupRoute.group}` : prototypeId !== null ? `prototypes-${prototypeId}` : issuesView && entity ? `issues-${entity.id}` : engineView && entity ? `engine-${entity.id}` : rewardsView && entity ? `rewards-${entity.id}` : assetsView && entity ? `assets-${entity.id}` : overview && entity ? `project-${entity.id}` : projectPlanView && entity ? `plan-${entity.id}` : projectChatsView && entity ? `chats-${entity.id}` : reportUrl || 'home'} onHome={goHome}>
+          <ReportBoundary key={ultraRoute ? 'ultra' : phoneRoute ? 'phone' : reportRoute ? 'is-raporu' : trainingRoute ? 'egitim-haritasi' : planRoute ? `plans-${planRoute.plan}` : readyRoute ? `ready-${readyRoute.project}` : featuresRoute ? `features-${featuresRoute.group}` : workNetRoute ? 'worknet' : screenshotRoute ? `screenshots-${screenshotRoute.day}` : mockupRoute ? `mockups-${mockupRoute.group}` : prototypeId !== null ? `prototypes-${prototypeId}` : issuesView && entity ? `issues-${entity.id}` : engineView && entity ? `engine-${entity.id}` : assetsView && entity ? `assets-${entity.id}` : overview && entity ? `project-${entity.id}` : projectPlanView && entity ? `plan-${entity.id}` : projectChatsView && entity ? `chats-${entity.id}` : reportUrl || 'home'} onHome={goHome}>
           {ultraRoute ? (
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><UltraScreen /></Suspense>
           ) : planRoute ? (
@@ -364,8 +358,6 @@ export default function App() {
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><ChatLabelsScreen /></Suspense>
           ) : featuresRoute ? (
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><FeaturesScreen group={featuresRoute.group} item={featuresRoute.item} /></Suspense>
-          ) : soundsRoute ? (
-            <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><SoundsScreen category={soundsRoute.category} /></Suspense>
           ) : emojiRoute ? (
             <>{assetTabs}<Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><EmojisScreen set={emojiRoute.set} /></Suspense></>
           ) : workNetRoute ? (
@@ -386,8 +378,6 @@ export default function App() {
             <><ProjectBar entity={entity} categories={categories} section="engine" engine={engineAvailable} /><Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><EngineRoom key={entity.id} entity={entity} /></Suspense></>
           ) : entity && issuesView ? (
             <><ProjectBar entity={entity} categories={categories} section="issues" engine={engineAvailable} /><Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><IssuesScreen entity={entity} entities={entities} /></Suspense></>
-          ) : entity && rewardsView ? (
-            <><ProjectBar entity={entity} categories={categories} section="assets" engine={engineAvailable} />{assetTabs}<Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><RewardMap key={entity.id} entity={entity} /></Suspense></>
           ) : entity && assetsView ? (
             <Suspense fallback={<div className="boot"><BrandLogo size={56} animated={false} /></div>}><ProjectAssets key={entity.id} entity={entity} entities={entities} engine={engineAvailable} /></Suspense>
           ) : entity && reportUrl && step?.viewer === 'compare3d' ? (

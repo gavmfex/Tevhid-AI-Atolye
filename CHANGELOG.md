@@ -1,0 +1,22 @@
+# Değişiklikler / Changelog
+
+Yayımlanan her sürüm [GitHub sürümleri](https://github.com/gavmfex/Tevhid-AI-Atolye/releases) sayfasında da durur.
+
+## Yayımlanmamış / Unreleased
+
+- Yeni uygulama ikonu (v5).
+- Sadeleştirilmiş açık sürüm: oyun stüdyosuna özel bölümler çıkarıldı (Oyun Sesleri, Ödül Haritası, Blender → Unity köprüsü, Unity ve emülatör canlı ekranları). Bağlantılar ekranındaki yapay zekâ bölümü yalnızca Claude ve Codex hesaplarını gösterir; fal.ai, OpenAI anahtarı ve "MCP ile başka yapay zekâ ekle" kaldırıldı. Bağlantılar listesinde Unity ve Blender ajan bağlantısı (MCP) denetimleri yok.
+- Güncelleme denetimi GitHub girişi (`gh`) olmadan çalışır: herkese açık GitHub API'si kullanılır, kurulum dosyası doğrudan indirilir.
+- README'ye kısa bir İngilizce bölüm eklendi.
+
+---
+
+- New app icon (v5).
+- A simpler open edition: game-studio-only sections were removed (Game Sounds, Reward Map, the Blender → Unity bridge, the Unity and emulator live screens). The AI part of the Connections screen shows only the Claude and Codex accounts; the fal.ai and OpenAI keys and "add another AI over MCP" are gone, and so are the Unity and Blender agent connection (MCP) checks.
+- The update check works without a GitHub sign-in (`gh`): it reads the public GitHub API and downloads the setup directly.
+- A short English section in the README.
+
+## 0.5.15
+
+- Bekleyen sorular, dahili tarayıcı ve site onayı, kesilen sohbetleri sürdürme; iş türleri yeni kurulumda yalnız Serbest ile başlar; uygulamanın içindeki kısa adı "Atölye" oldu.
+- Açık sürümde olmayanlar: telefondan uzaktan erişim ve Eğitim haritası.

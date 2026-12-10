@@ -10,7 +10,6 @@ import AssetGallery, { ModelStage } from './AssetGallery'
 import AssetImagePreview from './AssetImagePreview'
 import AssetChain from './AssetsPanel'
 import AssetHistory from './AssetHistory'
-import BlenderBridge from './BlenderBridge'
 import { PickBar, PickMark, PickToggle } from './AssetDelete'
 import { deleteAssetFiles, useAssetPick } from './assetRemoval'
 import type { AssetPick } from './assetRemoval'
@@ -19,7 +18,7 @@ import { PageEditor, PageRemove, PageView, pageUrl, useAssetPages } from './Asse
 import type { AssetPage, AssetPageList, PageKind } from './AssetPages'
 import { bytes, onTileSound, stopTileSound, toggleTileSound } from './galleryMedia'
 import { t } from '../i18n'
-import { assetPageFromHash, assetPageHash, entityHash, REWARDS_STEP } from '../lib/route'
+import { assetPageFromHash, assetPageHash } from '../lib/route'
 import './assets-screen.css'
 
 // A project's Assets screen (the "Assets" tab beside "Cards"), drawn in the same language as the
@@ -60,7 +59,7 @@ interface NewsBy { chat: string; name: string; agent: string; at: string; item: 
 interface News { since: string; added: { path: string; by?: NewsBy }[]; changed: { path: string; by?: NewsBy }[]; removed: string[]; total: number }
 type Fresh = { kind: 'added' | 'changed'; by?: NewsBy }
 
-type Tab = 'catalog' | 'files' | 'chain' | 'blender'
+type Tab = 'catalog' | 'files' | 'chain'
 type Shape = 'round' | 'portrait' | 'contain' | 'wide'
 interface Theme { label: string; icon: string; color: string; lead: string; shape?: Shape; sub?: (item: CatalogItem) => [string, string] }
 
@@ -261,7 +260,7 @@ export default function AssetsScreen({ entity }: { entity: WorkspaceEntity; enti
   }, [openPage, editing, removing, selectPage])
   // A project the catalogue cannot sort (the Workshop itself) opens on All files, as before, unless it has asset pages.
   const tab: Tab = chosenTab ?? (catalog && !catalog.supported && pages.list && !pages.list.pages.length ? 'files' : 'catalog')
-  const tabs: { id: Tab; label: string }[] = [{ id: 'catalog', label: t(catalog && !catalog.supported ? 'Asset pages' : 'By game and category') }, { id: 'files', label: t('All files') }, { id: 'chain', label: t('Version chain') }, ...(entity.project?.kind === 'unity' ? [{ id: 'blender' as const, label: t('Blender → Unity') }] : [])]
+  const tabs: { id: Tab; label: string }[] = [{ id: 'catalog', label: t(catalog && !catalog.supported ? 'Asset pages' : 'By game and category') }, { id: 'files', label: t('All files') }, { id: 'chain', label: t('Version chain') }]
   // The app's own rounded typeface (Baloo) for headings, when the project ships it.
   const pagesBlock = <PagesBlock list={pages.list} error={pages.error} kinds={kinds} onOpen={selectPage} onAdd={() => setEditing('new')} onOrder={pages.order} />
   const display = catalog?.items.find(item => item.kind === 'font' && /baloo.*(?:extra)?bold/i.test(item.name))
@@ -286,13 +285,11 @@ export default function AssetsScreen({ entity }: { entity: WorkspaceEntity; enti
                 <h2 className="ap-block-head">{'\u{1F5C2}\u{FE0F}'} {t('Files')}</h2>
                 <div className="as-tiles">
                   <Tile color="#94A3B8" icon={'\u{1F5C3}\u{FE0F}'} title={t('All files')} meta={t('Every picture, model and sound in the project folder')} onOpen={() => setTab('files')} />
-                  {entity.project?.kind === 'unity' && <Tile color="#93C5FD" icon={'\u{1F9CA}'} title={t('Blender → Unity')} meta={t('Models waiting to go into Unity')} onOpen={() => setTab('blender')} />}
                 </div>
               </section>}
         </div>)}
     {tab === 'files' && <div className="as-plain"><h1 className="as-h1">{'\u{1F5C3}\u{FE0F}'} {t('All files')}</h1><AssetGallery entity={entity} /></div>}
     {tab === 'chain' && <div className="as-plain"><h1 className="as-h1">{'\u{1F517}'} {t('Version chain')}</h1><AssetChain entity={entity} /></div>}
-    {tab === 'blender' && <div className="as-plain"><h1 className="as-h1">{'\u{1F9CA}'} {t('Blender → Unity')}</h1><BlenderBridge projectId={entity.id} /></div>}
     {editing && pages.list && <PageEditor projectId={entity.id} list={pages.list} page={editing === 'new' ? undefined : editing} kinds={kinds} onSave={pages.save} onClose={() => setEditing(null)} />}
     {removing && <PageRemove page={removing} onRemove={files => pages.remove(removing.id, files).then(() => { if (pageId === removing.id) selectPage(null) })} onClose={() => setRemoving(null)} />}
   </div>
@@ -430,8 +427,8 @@ function CatalogView({ project, catalog: raw, loading, reload, pagesBlock }: { p
         </div>
         {full.truncated && <p className="as-note">{t('This project has more files than the catalogue lists. Search to narrow it down.')}</p>}
         {needle ? <CardGrid ctx={ctx} items={found} showGame empty={t('Nothing matches this search.')} />
-          : view === 'game' ? <div className="as-tiles groups">{newsTile}{catalog.groups.map(group => <GroupTile key={group.id} ctx={ctx} group={group} onOpen={() => setShelf(group.id)} />)}<RewardTile project={project} />{checksTile}{unusedTile}</div>
-            : <div className="as-tiles">{newsTile}<RewardTile project={project} />{[...new Set(catalog.groups.flatMap(group => group.categories.map(category => category.id)))].sort((a, b) => Object.keys(THEMES).indexOf(a) - Object.keys(THEMES).indexOf(b)).map(id => <CategoryTile key={id} category={id} items={catalog.items.filter(item => item.category === id)} color={themeOf(id).color} engine={catalog.engine} onOpen={() => setPage({ category: id, game: null })} />)}{checksTile}{unusedTile}</div>}
+          : view === 'game' ? <div className="as-tiles groups">{newsTile}{catalog.groups.map(group => <GroupTile key={group.id} ctx={ctx} group={group} onOpen={() => setShelf(group.id)} />)}{checksTile}{unusedTile}</div>
+            : <div className="as-tiles">{newsTile}{[...new Set(catalog.groups.flatMap(group => group.categories.map(category => category.id)))].sort((a, b) => Object.keys(THEMES).indexOf(a) - Object.keys(THEMES).indexOf(b)).map(id => <CategoryTile key={id} category={id} items={catalog.items.filter(item => item.category === id)} color={themeOf(id).color} engine={catalog.engine} onOpen={() => setPage({ category: id, game: null })} />)}{checksTile}{unusedTile}</div>}
       </>}
     <PickBar pick={pick} shown={shownPaths} busy={deleting} onDelete={() => void remove([...pick.picked])} onSend={() => sendToChat([...pick.picked].map(path => joinPath(catalog.root, path)))} />
     {open && opened && <AssetDetail projectId={project.id} by={fresh.get(opened.path)?.by} item={opened} root={full.root} games={games} engine={catalog.engine} list={openList} review={states[opened.path]?.state} onReview={state => void setState(opened.path, state)} onRename={to => edit(opened, to)} onDelete={() => void removeOpened(opened, openList)} onStep={path => setOpen(value => value && { ...value, path })} onClose={() => setOpen(null)} />}
@@ -470,19 +467,6 @@ function GroupTile({ ctx, group, onOpen }: { ctx: Ctx; group: CatalogGroup; onOp
 function GroupMark({ ctx, group }: { ctx: Ctx; group: CatalogGroup }) {
   const cover = group.cover ? ctx.byPath.get(group.cover)?.url : undefined
   return <span className={`as-shelf-mark${group.kind === 'game' ? ' cover' : ''}`} aria-hidden="true">{cover ? <img src={cover} alt="" draggable={false} /> : <Swatch group={group} />}</span>
-}
-
-/** The Reward Map lives inside Assets (layout B has no tab for it): one button, shown only when
- * the project has a reward map. */
-function RewardTile({ project }: { project: WorkspaceEntity }) {
-  const [available, setAvailable] = useState(false)
-  useEffect(() => {
-    let live = true
-    api<{ available: boolean }>(`/projects/${encodeURIComponent(project.id)}/rewards`).then(value => { if (live) setAvailable(!!value.available) }, () => {})
-    return () => { live = false }
-  }, [project.id])
-  if (!available) return null
-  return <Tile color="#f2a03d" icon={'\u{1F5FA}\u{FE0F}'} title={t('Reward Map')} meta={t('What stars and tasks unlock')} onOpen={() => { location.hash = entityHash(project.id, REWARDS_STEP) }} />
 }
 
 /** Files nothing refers to, gathered on one page so they can be checked; the page only lists them. */

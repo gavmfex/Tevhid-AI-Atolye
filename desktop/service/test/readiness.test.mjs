@@ -44,7 +44,7 @@ test('a ready computer shows every tool ready', async () => {
   const pc = machine({ agents: ['claude', 'codex'], hub: 'C:/Unity Hub.exe', servers: [{ name: 'unityMCP', client: 'claude', enabled: true, readiness: 'configured' }] });
   const ready = new Readiness({ ...pc, projects: { included: async () => [] }, blender: async () => null });
   const result = await ready.check();
-  assert.deepEqual(states(result), { git: 'ok', lfs: 'ok', 'git-name': 'ok', gh: 'ok', claude: 'ok', codex: 'ok', 'unity-hub': 'ok', 'unity-mcp': 'ok', blender: 'info' });
+  assert.deepEqual(states(result), { git: 'ok', lfs: 'ok', 'git-name': 'ok', gh: 'ok', claude: 'ok', codex: 'ok', 'unity-hub': 'ok' });
   assert.ok(result.checks.filter(check => check.state === 'ok').every(check => !check.fix), 'nothing to do on a ready row');
 });
 
@@ -58,7 +58,7 @@ test('missing tools are said, with a fix where the Workshop can put it right', a
   // Without any agent both are needed and both can be installed from here.
   assert.equal(by('claude').state, 'missing'); assert.equal(by('claude').fix, 'install-claude');
   assert.equal(by('codex').state, 'missing'); assert.equal(by('codex').fix, 'install-codex');
-  assert.equal(by('unity-hub').fix, 'install-unity-hub'); assert.equal(by('blender').fix, 'install-blender');
+  assert.equal(by('unity-hub').fix, 'install-unity-hub');
   // Without Git nothing about names is asked; missing tools get an Install button.
   const bare = new Readiness({ ...machine({ git: false, ghInstalled: false, login: null }), projects: { included: async () => [] }, blender: async () => null });
   const plain = await bare.check();
@@ -130,12 +130,12 @@ test('the game: its Unity version and settings, and no team checks', async () =>
   const by = id => result.checks.find(check => check.id === id);
   assert.equal(by('unity').state, 'missing'); assert.match(by('unity').detail, /6000\.5\.1f1/);
   assert.equal(by('unity-settings').state, 'missing', 'scenes are not saved as text');
-  assert.equal(by('unity-mcp').state, 'missing', 'a Unity game needs the Unity connection');
+  assert.equal(by('unity-mcp'), undefined, 'the open copy has no agent connection checks');
   for (const id of ['repo', 'branch', 'behind', 'large', 'locks', 'guide']) assert.equal(by(id), undefined, `${id} was a team check`);
   const { projects: bare } = await game({ unity: false });
   const other = await new Readiness({ ...machine(), projects: bare, blender: async () => null }).check('oyun');
   assert.equal(states(other).unity, undefined);
-  assert.equal(states(other)['unity-mcp'], undefined, 'an Expo game does not ask for Unity');
+  assert.equal(states(other)['unity-hub'], undefined, 'an Expo game does not ask for Unity');
 });
 
 test('the screen is new until it was seen once, and stays seen', async () => {

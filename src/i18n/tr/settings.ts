@@ -87,7 +87,7 @@ const dict: Record<string, string> = {
   'Starts with: {names}': 'Başlayanlar: {names}',
   // Sohbetlerdeki araçlar (MCP)
   'Tools in chats (MCP)': 'Sohbetlerdeki araçlar (MCP)',
-  'Only the switched-on tools start in Workshop chats. Everything else, including claude.ai connectors such as Higgsfield and Notion, stays off and costs no tokens.': 'Atölye sohbetlerinde yalnızca açık olan araçlar başlar. Geri kalan her şey, Higgsfield ve Notion gibi claude.ai bağlayıcıları da kapalı kalır ve token harcamaz.',
+  'Only the switched-on tools start in Workshop chats. Everything else, including claude.ai connectors such as Notion, stays off and costs no tokens.': 'Atölye sohbetlerinde yalnızca açık olan araçlar başlar. Geri kalan her şey, Notion gibi claude.ai bağlayıcıları da kapalı kalır ve token harcamaz.',
   'No MCP server is set up on this computer.': 'Bu bilgisayarda kurulu MCP sunucusu yok.',
   'Blender has no MCP server here; agents run the Blender program itself, so nothing needs to be on.': 'Blender için burada MCP sunucusu yok; ajanlar Blender programını doğrudan çalıştırır, açılacak bir şey yok.',
   'No limit': 'Sınır yok',

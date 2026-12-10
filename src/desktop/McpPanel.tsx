@@ -37,30 +37,12 @@ export default function McpPanel({ onClose }: { onClose: () => void }) {
     const timer = window.setInterval(onFocus, 30000)
     return () => { invalidate(); window.removeEventListener('focus', onFocus); clearInterval(timer) }
   }, [refresh, invalidate])
-  const [apps, setApps] = useState<{ unity: boolean; blender: boolean; android: string[] } | null>(null)
   const [switched, setSwitched] = useState('')
-  useEffect(() => {
-    const load = () => api<{ unity: boolean; blender: boolean; android: string[] }>('/mcp/apps').then(setApps).catch(() => {})
-    void load(); const timer = window.setInterval(load, 15000)
-    return () => clearInterval(timer)
-  }, [])
   const setEnabled = async (server: Server, enabled: boolean) => {
     setBusy(value => new Set([...value, server.id])); setError('')
     try { await api('/mcp/enabled', { id: server.id, enabled }); setSwitched(server.id); await refresh() }
     catch (error) { setError(error instanceof Error ? error.message : String(error)) }
     finally { setBusy(value => { const next = new Set(value); next.delete(server.id); return next }) }
-  }
-  /** Check the Unity or Blender servers of every agent (two at a time). */
-  const checkApp = async (pattern: RegExp) => {
-    for (const server of (inventory?.servers || []).filter(item => item.canCheck && pattern.test(item.name)).slice(0, 2)) void check(server)
-  }
-  const appState = (pattern: RegExp) => {
-    const servers = (inventory?.servers || []).filter(item => item.enabled && pattern.test(item.name))
-    if (!servers.length) return t('No MCP server')
-    if (servers.some(item => busy.has(item.id))) return t('Checking…')
-    if (servers.some(item => item.connection?.status === 'available' && !item.connection.stale)) return t('MCP responds')
-    if (servers.some(item => item.connection)) return t('MCP not responding')
-    return t('MCP not checked')
   }
   /** Give the other agent the same server (written to its user configuration). */
   const copy = async (server: Server) => {
@@ -84,10 +66,6 @@ export default function McpPanel({ onClose }: { onClose: () => void }) {
     <button className="desk-icon" onClick={onClose} aria-label={t('Close MCP')}><Icon name="close" size={17} /></button>
   </div></header>
     <div className="mcp-summary"><strong>{inventory ? t('{count} enabled connections', { count: inventory.servers.filter(server => server.enabled).length }) : t('Reading configurations…')}</strong><p>{t('Tools available to your agents. Check a server to see whether it responds now.')}</p></div>
-    <div className="mcp-apps">
-      {([['Unity', /unity/i, apps?.unity], ['Blender', /blender/i, apps?.blender]] as const).map(([name, pattern, open]) => <div key={name} className="mcp-app"><i className={open ? 'on' : ''} /><span><strong>{name}</strong><small>{open ? t('Editor open') : t('Editor closed')} · {appState(pattern)}</small></span><button onClick={() => void checkApp(pattern)} disabled={!inventory || busy.size >= 2}>{t('Check')}</button></div>)}
-      <div className="mcp-app"><i className={apps?.android.length ? 'on' : ''} /><span><strong>{t('Android')}</strong><small>{apps?.android.length ? apps.android.join(', ') : t('No device connected')}</small></span></div>
-    </div>
     <div className="mcp-filters"><label>{t('Agent')}<select aria-label={t('Filter MCP by agent')} value={client} onChange={event => setClient(event.target.value)}><option value="all">{t('All agents')}</option>{Object.entries(clients).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label><label>{t('Stored in')}<select aria-label={t('Filter MCP by scope')} value={scope} onChange={event => setScope(event.target.value)}><option value="all">{t('All locations')}</option><option value="project">{t('This project')}</option><option value="global">{t('Global')}</option><option value="plugin">{t('Plugins')}</option></select></label></div>
     <div className="file-filter"><Icon name="search" size={14} /><input aria-label={t('Find MCP')} placeholder={t('Find a server…')} value={query} onChange={event => setQuery(event.target.value)} /></div>
     <div className="mcp-scroll">

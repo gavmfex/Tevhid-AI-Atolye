@@ -15,7 +15,6 @@ import type { AssetRecords } from './projectData'
 import { CHAT_LABELS_ID } from './chatLabelsRoute'
 import { ULTRA_ID } from './ultraRoute'
 import { FEATURES_ID } from './featuresRoute'
-import { SOUNDS_ID } from './soundsRoute'
 import { MOCKUPS_ID } from './MockupShelf'
 import { PLANS_ID } from './planRoute'
 import { PROTOTYPES_ID } from './PrototypeShelf'
@@ -346,7 +345,6 @@ export default function HomeScreen({ entities, project }: { entities: WorkspaceE
     { name: t('Mockups'), line: '', icon: 'mockup', hash: `#/${MOCKUPS_ID}` },
     { name: t('Prototypes'), line: '', icon: 'play', hash: `#/${PROTOTYPES_ID}` },
     { name: t('Screenshots'), line: '', icon: 'camera', hash: `#/${SCREENSHOTS_ID}` },
-    { name: t('Game Sounds'), line: '', icon: 'sound', hash: `#/${SOUNDS_ID}` },
     { name: t('Notebook'), line: '', icon: 'defter', run: () => openTool('defter') },
     { name: t('Files'), line: '', icon: 'folder', run: () => openTool('files') },
     { name: t('Skills'), line: '', icon: 'skills', run: () => openTool('skills') },

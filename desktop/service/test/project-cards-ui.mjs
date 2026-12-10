@@ -61,9 +61,6 @@ try {
   await page.locator('.markdown-document').waitFor();
   await page.evaluate(() => { location.hash = '#/proje-oyun/motor' });
   await page.locator('.engine-room').getByText('henüz Motor Odası yok', { exact: false }).waitFor();
-  await page.evaluate(() => { location.hash = '#/proje-oyun/odul' });
-  await page.locator('.reward-map').getByText('henüz Ödül Haritası yok', { exact: false }).waitFor();
-  await assetTabs.filter({ hasText: 'Oyun dosyaları' }).click();
 
   await page.evaluate(() => { location.hash = '#/proje-oyun/varliklar?dosyalar=1' });
   await card.click();

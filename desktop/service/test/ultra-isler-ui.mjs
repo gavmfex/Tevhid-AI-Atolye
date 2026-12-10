@@ -20,7 +20,7 @@ const kasaba = path.join(base, 'kasaba'), cocuk = path.join(base, 'cocuk');
 await mkdir(path.join(repo, 'workspace'), { recursive: true });
 await mkdir(kasaba, { recursive: true }); await mkdir(cocuk, { recursive: true });
 const card = (id, title, folder) => ({ id, title, folder: id, category: 'Proje', status: 'active', created: '2026-11-01', updated: '2026-11-01', steps: [], project: { kind: 'game', path: folder } });
-await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Oyun', kasaba), card('proje-cocuk', 'Örnek Oyun', cocuk)] }));
+await writeFile(path.join(repo, 'workspace/workspace.json'), JSON.stringify({ entities: [card('proje-kasaba', 'Örnek Kasaba', kasaba), card('proje-cocuk', 'Örnek Çocuk', cocuk)] }));
 
 let service, browser;
 try {
@@ -99,9 +99,9 @@ try {
 
   // By project, with the map's project names; each chat its job's symbol and its label with the agent inside.
   const projects = await page.locator('.uj-project').evaluateAll(items => items.map(item => ({ title: item.querySelector('h2').firstChild?.nextSibling?.textContent || '', rows: [...item.querySelectorAll('.uj-row')].map(row => row.dataset.chatId) })));
-  assert.deepEqual(projects.map(item => item.title).sort(), ['Örnek Oyun', 'Örnek Oyun'].sort());
-  assert.deepEqual(projects.find(item => item.title === 'Örnek Oyun').rows.sort(), [mescit.id, manav.id, anim.id].sort());
-  assert.deepEqual(projects.find(item => item.title === 'Örnek Oyun').rows.sort(), [anasayfa.id, menu.id].sort());
+  assert.deepEqual(projects.map(item => item.title).sort(), ['Örnek Kasaba', 'Örnek Çocuk'].sort());
+  assert.deepEqual(projects.find(item => item.title === 'Örnek Kasaba').rows.sort(), [mescit.id, manav.id, anim.id].sort());
+  assert.deepEqual(projects.find(item => item.title === 'Örnek Çocuk').rows.sort(), [anasayfa.id, menu.id].sort());
   assert.match(await page.locator('.uj-project h2').first().innerText(), /\d sohbet/);
   assert.equal(await row(mescit.id).locator('.uj-icon svg').count(), 1, 'the job symbol');
   assert.equal(await row(mescit.id).locator('.uj-pill .uj-name').innerText(), 'Mescit 3D modeli');

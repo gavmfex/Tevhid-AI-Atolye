@@ -48,7 +48,6 @@ try {
   const routes = [
     ['#/proje-oyun/varliklar?dosyalar=1', '.as-h1', ['.as-h1', '.ap-block-head', '.as-tile-body strong', '.as-lead']],
     ['#/proje-oyun/motor', '.engine-room .as-h1', ['.as-h1', '.as-lead', '.as-note']],
-    ['#/proje-oyun/odul', '.reward-map .as-h1', ['.as-h1', '.as-lead', '.as-note']],
     ['#/proje-oyun/yapilacaklar', '.lin-root', ['.lin-title', '.lin-empty-note']],
     ['#/plan-agi', '.pl-screen .pt-hero h1', ['.pt-hero h1', '.pt-empty h2']],
     ['#/prototipler', '.pt-hero h1', ['.pt-hero h1', '.pt-empty h2']],

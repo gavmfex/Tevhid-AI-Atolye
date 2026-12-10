@@ -1,7 +1,7 @@
 import { PRODUCT_NAME } from '@/lib/product'
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { WorkspaceEntity } from '../types'
-import { entityHash, ASSETS_STEP, CHATS_STEP, ENGINE_STEP, ISSUES_STEP, PLAN_STEP, REWARDS_STEP } from '../lib/route'
+import { entityHash, ASSETS_STEP, CHATS_STEP, ENGINE_STEP, ISSUES_STEP, PLAN_STEP } from '../lib/route'
 import { api, useDesktop } from './client'
 import { Icon } from './Icons'
 import ProjectMark from './ProjectMark'
@@ -18,7 +18,6 @@ import { useIssueData } from './TodayStrip'
 import { kindOf, useAssetRecords, useProjectTone } from './projectData'
 import { emojiFromHash } from './emojiRoute'
 import { FEATURES_ID, featuresFromHash } from './featuresRoute'
-import { soundsFromHash, soundsHash } from './soundsRoute'
 import { CHAT_LABELS_ID, chatLabelsFromHash } from './chatLabelsRoute'
 import { PHONE_ID, phoneFromHash } from './phoneRoute'
 import { ULTRA_ID, ultraFromHash } from './ultraRoute'
@@ -80,7 +79,7 @@ export default function WorkSidebar({ entities, project, engine, prototypes, moc
   // Bağlantılar is about game projects; the Workshop's own project leaves it on its default.
   const readyProject = project && project.project?.kind !== 'workshop' ? project.id : undefined
   // Prototypes, mockups, screenshots and emojis are tabs of Varlıklar (AssetTabs.tsx) since 2026-10-29.
-  const assets = hash.split('?')[0].endsWith('/varliklar') || hash.split('?')[0].endsWith('/odul') || prototypes || mockups || screenshots || !!emojiFromHash()
+  const assets = hash.split('?')[0].endsWith('/varliklar') || prototypes || mockups || screenshots || !!emojiFromHash()
   const mockupRoute = mockupFromHash()
   const mockupsActive = !!mockupRoute && !mockupRoute.project
   const shown = (id: string) => !prefs.hidden.includes(id)
@@ -99,8 +98,6 @@ export default function WorkSidebar({ entities, project, engine, prototypes, moc
       {!inProject && !railScreen && <a className={`ws-row${planFromHash() ? ' active' : ''}`} href={`#/${PLANS_ID}`} aria-current={planFromHash() ? 'page' : undefined} title={t('Plan Net')}><Icon name="tree" size={16} /><span>{t('Plan Net')}</span></a>}
       {/* Maketler: every screen mockup group (src/desktop/Mockups.tsx); a project's own Mockups tab (?proje=) stays under its Varlıklar. */}
       <a className={`ws-row${mockupsActive ? ' active' : ''}`} href={mockupHash()} aria-current={mockupsActive ? 'page' : undefined} title={t('Mockups')}><Icon name="mockup" size={16} /><span>{t('Mockups')}</span></a>
-      {/* Oyun Sesleri: the shared sound library of every game (src/desktop/Sounds.tsx). */}
-      <a className={`ws-row${soundsFromHash() ? ' active' : ''}`} href={soundsHash()} aria-current={soundsFromHash() ? 'page' : undefined} title={t('Game Sounds')}><Icon name="sound" size={16} /><span>{t('Game Sounds')}</span></a>
       {/* Telefon Ekranı: the connected phone's screenshots and their shortcut (src/desktop/PhoneScreen.tsx). */}
       <a className={`ws-row${phoneFromHash() ? ' active' : ''}`} href={`#/${PHONE_ID}`} aria-current={phoneFromHash() ? 'page' : undefined} title={t('Phone screen')}><Icon name="phone-shot" size={16} /><span>{t('Phone screen')}</span></a>
       {/* Etiketler: the chat labels and how they look (src/desktop/ChatLabelsPage.tsx). */}
@@ -202,7 +199,6 @@ function switchHref(id: string, hash: string) {
   const path = hash.split('?')[0]
   if (path.endsWith('/yapilacaklar')) return entityHash(id, ISSUES_STEP)
   if (path.endsWith('/varliklar')) return entityHash(id, ASSETS_STEP)
-  if (path.endsWith('/odul')) return entityHash(id, REWARDS_STEP)
   if (path.endsWith('/plan')) return entityHash(id, PLAN_STEP)
   if (path.endsWith('/sohbetler')) return entityHash(id, CHATS_STEP)
   if (path === `#/${PROTOTYPES_ID}`) return prototypeHash(undefined, id)
@@ -238,15 +234,13 @@ function ProjectSwitcher({ projects, current, onLeave }: { projects: WorkspaceEn
 
 export type Inventory = { windows: { process: string }[]; android: { state: string }[]; avds: string[]; tools: Record<string, boolean> }
 export const APPS = [
-  { id: 'unity-hub', screen: 'unity', label: 'Unity', icon: 'unity', running: (inv: Inventory) => inv.windows.some(item => /^unity( |$)/i.test(item.process) || /^unity hub$/i.test(item.process)), tool: 'unityHub' },
   { id: 'blender', screen: 'blender', label: 'Blender', icon: 'blender', running: (inv: Inventory) => inv.windows.some(item => /^blender$/i.test(item.process)), tool: 'blender' },
-  { id: 'emulator', screen: 'emulator', label: 'Emulator', icon: 'phone', running: (inv: Inventory) => inv.android.some(item => item.state === 'device'), tool: 'emulator' },
   { id: 'aseprite', screen: 'aseprite', label: 'Aseprite', icon: 'pixel', running: (inv: Inventory) => inv.windows.some(item => /^aseprite$/i.test(item.process)), tool: 'aseprite' },
 ] satisfies { id: string; screen: AppKind; label: string; icon: string; running: (inv: Inventory) => boolean; tool: string }[]
 
-export const appIsInstalled = (app: typeof APPS[number], inv: Inventory) => app.id === 'emulator' ? inv.avds.length > 0 && !!inv.tools.emulator : !!inv.tools[app.tool]
+export const appIsInstalled = (app: typeof APPS[number], inv: Inventory) => !!inv.tools[app.tool]
 
-/** Unity, Blender, the emulator and Aseprite: a lamp shows what is open; a click shows its live screen
+/** Blender and Aseprite: a lamp shows what is open; a click shows its live screen
  * in the Workshop (beside the chat on the Chats screen). An app without a window is not opened by the
  * click: agents often use Unity and Blender in the background, so the panel says so and offers to open it. */
 function AppShortcuts() {
@@ -279,7 +273,7 @@ const TOOLS = [
   { id: 'defter', icon: 'defter', label: 'Notebook', hint: 'Project trees, git and search' },
   { id: 'files', icon: 'folder', label: 'Files', hint: 'Workshop folders' },
   { id: 'skills', icon: 'skills', label: 'Skills', hint: 'What the agents know how to do' },
-  { id: 'mcp', icon: 'mcp', label: 'MCP', hint: 'Unity, Blender and other servers' },
+  { id: 'mcp', icon: 'mcp', label: 'MCP', hint: 'Servers your agents use' },
   { id: 'projects', icon: 'projects', label: 'Projects', hint: 'Add or refresh project folders' },
 ] as const
 

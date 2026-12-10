@@ -30,6 +30,17 @@ Tarayıcıda servisin yazdırdığı yerel çalışma alanı adresini açın. Ka
 
 Kurulum paketi oluşturmak için Windows x64'te `npm run desktop:build -- --bundles nsis`, macOS'ta `npm run desktop:build -- --bundles app,dmg` komutunu kendi işletim sisteminizde çalıştırın.
 
+## English
+
+Tevhid AI Atölye is a desktop workshop for building games with AI agents. It keeps your Claude Code and Codex chats, plans, to-do lists, mockups, prototypes and assets together on your own computer.
+
+- **Download**: pick the file for your system from the [latest release](https://github.com/gavmfex/Tevhid-AI-Atolye/releases/latest) (`Windows-x64-setup.exe`, or `macOS-arm64.dmg` / `macOS-x64.dmg`). The installers are not code-signed or notarised; check the SHA-256 on the release page.
+- **First run**: an empty workspace is created in your Documents folder. Sign in to Claude Code and/or Codex with your own accounts on the Connections screen, then add your project folders.
+- **Updates**: the app checks the public GitHub releases by itself; no GitHub sign-in is needed.
+- **From source**: see the build steps above (Node.js 22.20+, current stable Rust). Run the tests with `npm test`.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). Licensed under [MIT](LICENSE).
+
 ## Lisans
 
 Tevhid AI Atölye [MIT lisansı](LICENSE) ile sunulur. Üçüncü taraf bileşenleri için [lisans bildirimlerine](THIRD_PARTY_NOTICES.md) bakın.

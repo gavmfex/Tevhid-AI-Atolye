@@ -18,7 +18,7 @@ const layout: Record<string, string> = {
   'Project trees, git and search': 'Proje ağaçları, git ve arama',
   'Workshop folders': 'Atölye klasörleri',
   'What the agents know how to do': 'Ajanların bildiği işler',
-  'Unity, Blender and other servers': 'Unity, Blender ve diğer sunucular',
+  'Servers your agents use': 'Ajanlarının kullandığı sunucular',
   'Add or refresh project folders': 'Proje klasörü ekle ya da yenile',
   'How the Workshop works': 'Atölye nasıl çalışır',
   'Summary': 'Özet',
@@ -28,7 +28,7 @@ const layout: Record<string, string> = {
   '{count} chat': '{count} sohbet',
   '{count} chats': '{count} sohbet',
   'An agent is working': 'Bir ajan çalışıyor',
-  'Add Unity, Blender or an Android emulator.': 'Unity, Blender ya da bir Android emülatörü ekle.',
+  'Add Blender or another app window.': 'Blender ya da başka bir uygulama penceresi ekle.',
   // Kişiselleştirilebilir sol çubuk
   'Edit the menu': 'Menüyü düzenle',
   'Widen the menu': 'Menüyü genişlet',

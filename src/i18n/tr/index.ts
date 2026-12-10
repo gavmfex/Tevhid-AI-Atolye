@@ -22,7 +22,6 @@ import perf from './perf'
 import learning from './learning'
 import taskgraph from './taskgraph'
 import engine from './engine'
-import rewards from './rewards'
 import issues from './issues'
 import prototypes from './prototypes'
 import mockups from './mockups'
@@ -39,10 +38,9 @@ import chatLabels from './chat-labels'
 import home from './home'
 import ultra from './ultra'
 import workReport from './work-report'
-import sounds from './sounds'
 import pendingQuestions from './pending-questions'
 
-const tr: Record<string, string> = { ...home, ...common, ...chats, ...voice, ...files, ...mcp, ...settings, ...workspace, ...screens, ...projects, ...agentchat, ...checkpoints, ...radar, ...defter, ...tasks, ...builds, ...assets, ...production, ...chatflow, ...perf, ...learning, ...taskgraph, ...engine, ...rewards, ...issues, ...prototypes, ...mockups, ...screenshots, ...layout, ...worknet }
+const tr: Record<string, string> = { ...home, ...common, ...chats, ...voice, ...files, ...mcp, ...settings, ...workspace, ...screens, ...projects, ...agentchat, ...checkpoints, ...radar, ...defter, ...tasks, ...builds, ...assets, ...production, ...chatflow, ...perf, ...learning, ...taskgraph, ...engine, ...issues, ...prototypes, ...mockups, ...screenshots, ...layout, ...worknet }
 Object.assign(tr, emojis) // Emojiler
 Object.assign(tr, chatLabels) // Sohbet etiketleri
 Object.assign(tr, features) // Özellikler
@@ -53,7 +51,6 @@ Object.assign(tr, plans) // Plan Ağı
 Object.assign(tr, projectHome) // Projenin kendi ekranları
 Object.assign(tr, ultra) // Ultra Takip
 Object.assign(tr, workReport) // İş raporu
-Object.assign(tr, sounds) // Oyun Sesleri
 Object.assign(tr, pendingQuestions) // Bekleyen sorular
 // Dictionaries of parts that only the owner's own install has (desktop/acik-yayin.json): the Eğitim haritası and the
 // phone settings. The open copy leaves their files out, so they are picked up only where they exist.
