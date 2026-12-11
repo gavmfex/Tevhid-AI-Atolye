@@ -74,14 +74,14 @@ function AddChats({ close }: { close: () => void }) {
   return <div className="ut-pop ut-add" role="dialog" aria-label={t('Add from Chats')}>
     <label className="ut-add-search"><Icon name="search" size={14} /><input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Search chats…')} aria-label={t('Search chats…')} /></label>
     <div className="ut-add-list">
-      {list.map(chat => <button key={chat.id} type="button" className="ut-pick" data-agent={chat.agent} data-state={ultraState(chat)} onClick={() => { followChat(chat.id); close() }} title={t('Follow in Ultra Tracking')}>
+      {list.map(chat => <button key={chat.id} type="button" className="ut-pick" data-agent={chat.agent} data-state={ultraState(chat)} onClick={() => { followChat(chat.id); close() }} title={t('Follow in Command Center')}>
         <span className="ut-pick-logo" style={{ color: agents.find(agent => agent.id === chat.agent)?.color }}><SessionLogo session={chat} size={17} /></span>
         <span className="ut-pick-text"><b>{chat.name}</b><small><em>{chatStatusLine(chat)}</em> · {placeOf(chat.cwd, projects, repo, scratch).title}</small></span>
         <span className="ut-pick-add"><Icon name="plus" size={14} /></span>
       </button>)}
       {!list.length && <p>{query ? t('No chat with this name.') : t('There is no other chat to add.')}</p>}
     </div>
-    <p className="ut-add-hint">{t('In Chats, the Ultra Tracking button on a chat’s top bar adds it too.')}</p>
+    <p className="ut-add-hint">{t('In Chats, the Command Center button on a chat’s top bar adds it too.')}</p>
   </div>
 }
 
@@ -312,7 +312,7 @@ export default function UltraTakip() {
 
   return <div className="ut-screen" data-view={view} data-beyin={beyin ? '' : undefined} data-beyin-chat={sideOpen ? 'open' : undefined}>
     <header className="ut-top">
-      <div className="ut-title"><Icon name="net-down" size={22} /><h1>{t('Ultra Tracking')}</h1></div>
+      <div className="ut-title"><Icon name="net-down" size={22} /><h1>{t('Command Center')}</h1></div>
       <div className="ut-seg" role="group" aria-label={t('View')}>
         <button type="button" className={view === 'free' ? 'on' : ''} data-view="free" aria-pressed={view === 'free'} onClick={() => pickView('free')}><Icon name="map" size={15} />{t('Map')}</button>
         <button type="button" className={view === 'jobs' ? 'on' : ''} data-view="jobs" aria-pressed={view === 'jobs'} onClick={() => pickView('jobs')}><Icon name="list" size={15} />{t('Jobs')}</button>

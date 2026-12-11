@@ -150,7 +150,7 @@ function ChatRow({ item, selected, faded, agentLabel, agentColor, choose, menuOp
       <hr />
       <button role="menuitem" onClick={startRename}>{t('Rename chat')}</button>
       <button role="menuitem" onClick={() => patch({ pinned: !item.pinned })}>{item.pinned ? t('Unpin') : t('Pin')}</button>
-      {item.agent !== 'shell' && (followsChat(item.id) ? <button role="menuitem" onClick={() => unfollowChat(item.id)}>{t('Remove from Ultra Tracking')}</button> : <button role="menuitem" onClick={() => followChat(item.id)}>{t('Follow in Ultra Tracking')}</button>)}
+      {item.agent !== 'shell' && (followsChat(item.id) ? <button role="menuitem" onClick={() => unfollowChat(item.id)}>{t('Remove from Command Center')}</button> : <button role="menuitem" onClick={() => followChat(item.id)}>{t('Follow in Command Center')}</button>)}
       {canBeBeyin(item) && <button role="menuitem" onClick={() => patch({ conductor: !item.conductor })}>{item.conductor ? t('Remove the Beyin mark') : t('Make this the Beyin chat')}</button>}
       {arrange}
       <button role="menuitem" onClick={() => void (inWindow ? bringChatBack(item.id) : openChatWindow(item.id))}>{inWindow ? t('Bring back to the Workshop') : t('Open in its own window')}</button>

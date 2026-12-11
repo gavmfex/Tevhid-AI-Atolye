@@ -15,7 +15,7 @@ const APP_IDS = [
   { id: 'aseprite', icon: 'pixel', label: 'Aseprite' },
 ] as const
 const BLOCK_INFO: Record<string, { icon: string; label: string; hint?: string }> = {
-  nav: { icon: 'home', label: 'Navigation', hint: 'Home, Chats, Ultra Tracking, Mockups, Phone screen and Labels' },
+  nav: { icon: 'home', label: 'Navigation', hint: 'Home, Chats, Command Center, Mockups, Phone screen and Labels' },
   projects: { icon: 'projects', label: 'My projects', hint: 'On the home page' },
 }
 export const EMOJIS = ['🎮', '🕹️', '👾', '🧩', '🎲', '🚀', '🏰', '🐉', '⚔️', '🛡️', '🌙', '⭐', '🔥', '💎', '🎯', '🎨', '🧸', '🐱', '🦊', '🐻', '🌳', '🌊', '🏁', '🚗', '⚽', '📚', '🕌', '📿', '🤲', '🧠', '🍎', '🎵']

@@ -7,7 +7,7 @@
 // A word of the name matches a stem when it starts with it ("Sesler", "Mescidi"); the first rule that matches wins.
 const RULES = [
   ['speaker', '#3fa7c9', ['ses', 'müzik', 'muzik', 'dublaj', 'seslendirme', 'efekt', 'audio', 'sound', 'music', 'voice']],
-  ['radar', '#e5534b', ['ultra', 'takip', 'izleme', 'radar', 'tracking', 'monitor']],
+  ['radar', '#e5534b', ['ultra', 'takip', 'komuta', 'izleme', 'radar', 'tracking', 'monitor']],
   ['mosque', '#e0b13a', ['mescid', 'mescit', 'cami', 'minare', 'mosque']],
   ['tree', '#4cb782', ['arazi', 'harita', 'zemin', 'orman', 'ağaç', 'agac', 'bahçe', 'bahce', 'terrain']],
   ['town', '#4cb782', ['kasaba', 'köy', 'bina', 'town', 'house']],

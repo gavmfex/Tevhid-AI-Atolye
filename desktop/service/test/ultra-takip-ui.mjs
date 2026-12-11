@@ -110,13 +110,13 @@ try {
   // And from the chat list's own menu.
   await unfold();
   await row('Manav dokuları').click({ button: 'right' });
-  await page.locator('.side-menu [role=menuitem]', { hasText: 'Ultra Takip’e ekle' }).click();
+  await page.locator('.side-menu [role=menuitem]', { hasText: 'Komuta Merkezi’ne ekle' }).click();
   for (const name of ['Karakter animasyonları', 'Ana sayfa ekranı']) {
     await row(name).click({ button: 'right' });
-    await page.locator('.side-menu [role=menuitem]', { hasText: 'Ultra Takip’e ekle' }).click();
+    await page.locator('.side-menu [role=menuitem]', { hasText: 'Komuta Merkezi’ne ekle' }).click();
   }
   await row('Manav dokuları').click({ button: 'right' });
-  assert.equal(await page.locator('.side-menu [role=menuitem]', { hasText: 'Ultra Takip’ten çıkar' }).count(), 1, 'an added chat offers leaving');
+  assert.equal(await page.locator('.side-menu [role=menuitem]', { hasText: 'Komuta Merkezi’nden çıkar' }).count(), 1, 'an added chat offers leaving');
   await page.keyboard.press('Escape');
   await page.goto(`${service.urls.workspace}#/ultra-takip`);
 
@@ -463,7 +463,7 @@ try {
 
   // The Home page offers the screen.
   await page.evaluate(() => { window.location.hash = '' });
-  await page.locator('.hs-root').getByText('Ultra Takip', { exact: true }).waitFor();
+  await page.locator('.hs-root').getByText('Komuta Merkezi', { exact: true }).waitFor();
   await page.screenshot({ path: path.join(shots, 'ultra-ana-sayfa.png') });
 
   assert.deepEqual(errors, []);

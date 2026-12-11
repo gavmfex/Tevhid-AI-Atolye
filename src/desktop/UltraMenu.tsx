@@ -80,6 +80,6 @@ export default function UltraMenu({ chat, x, y, icon, anchor, close, makeBeyin }
       : makeBeyin && <button type="button" role="menuitem" className="chat-mark-item ut-menu-beyin" onClick={() => { close(); makeBeyin() }}><BeyinFace size={15} /><span>{t('Make this the Beyin chat')}</span></button>)}
     <hr />
     {followed ? item('close', t('Stop following (the chat stays)'), () => { close(); unfollowChat(chat.id) })
-      : item('plus', t('Follow in Ultra Tracking'), () => { close(); followChat(chat.id) })}
+      : item('plus', t('Follow in Command Center'), () => { close(); followChat(chat.id) })}
   </div>, document.body)
 }

@@ -61,7 +61,7 @@ export const conductorTools = [
     group: str("Optional group of the chat list inside the chat's project (e.g. Mescid); made when missing. Omit to leave the chat outside groups"),
   }, ['agent', 'name']),
   tool('send_to_chat', 'Send a message to a chat. A visual chat keeps it in its queue while it works. A terminal chat gets it typed in at once, even mid-task, and refuses it for a moment while the user is typing there: send to a working terminal chat only when it should read the message now. Read the chat first.', { id: str('Exact chat ID'), text: str('Message in the user language') }, ['id', 'text']),
-  tool('follow_chat', 'Add a chat to Ultra Takip, the screen where the user follows chats.', { id: str('Exact chat ID') }, ['id']),
+  tool('follow_chat', 'Add a chat to Komuta Merkezi, the screen where the user follows chats.', { id: str('Exact chat ID') }, ['id']),
   tool('interrupt_chat', 'Stop the current work of a chat. Only when the user asks or the chat is clearly stuck.', { id: str('Exact chat ID') }, ['id']),
   tool('rename_chat', 'Rename a chat.', { id: str('Exact chat ID'), name: str('New name') }, ['id', 'name']),
   tool('set_chat_group', "Move a chat into a group of the chat list inside its own project (made when missing), or out of its group with an empty group. Never deletes a group.", {
@@ -74,7 +74,7 @@ export const conductorTools = [
     ids: { type: 'array', items: { type: 'string' }, description: 'Exact chat IDs the user approved' },
     confirmed: { type: 'boolean', description: 'true only when the user approved this list; anything else deletes nothing' },
   }, ['ids', 'confirmed']),
-  tool('unlink_chat', 'Cut the link between a chat and you: it sends you no more [Atölye bildirimi] notices and stays on Ultra Takip. Use it when the user says they will talk to that chat themselves.', { id: str('Exact chat ID') }, ['id']),
+  tool('unlink_chat', 'Cut the link between a chat and you: it sends you no more [Atölye bildirimi] notices and stays on Komuta Merkezi. Use it when the user says they will talk to that chat themselves.', { id: str('Exact chat ID') }, ['id']),
   tool('link_chat', 'Link a chat to you again (or any chat for the first time): its finished turns and questions reach you as [Atölye bildirimi] notices.', { id: str('Exact chat ID') }, ['id']),
   tool('list_issues', 'List to-do items (Yapılacaklar): key, title, status, project, short description. Without status: all but done and canceled.', {
     project: str('Project card id or title; "workshop" for items without a project; omit for all'),
@@ -91,7 +91,7 @@ export const conductorTools = [
     }, additionalProperties: false } },
     requestId: str('Which panel, when the chat waits on more than one; omit for the first'),
   }, ['id', 'answers']),
-  tool('post_question', "Ask the user a question WITHOUT waiting: it is saved and listed above your chat and in Ultra Takip's Bekleyen sorular, and you carry on at once. The user's answer arrives later as a new message \"Cevap · <header>: <answer>\". Use it when your work can go on meanwhile; use the question panel (AskUserQuestion) only when you cannot continue without the answer. Show the images it is about in images.", {
+  tool('post_question', "Ask the user a question WITHOUT waiting: it is saved and listed above your chat and in Komuta Merkezi's Bekleyen sorular, and you carry on at once. The user's answer arrives later as a new message \"Cevap · <header>: <answer>\". Use it when your work can go on meanwhile; use the question panel (AskUserQuestion) only when you cannot continue without the answer. Show the images it is about in images.", {
     question: str('The question, short, in the user language'),
     header: str('Very short title (≤ 4 words); the answer message starts with it'),
     options: { type: 'array', description: 'Choices (up to 8); omit for a free-text question. The user can always write their own answer.', items: { type: 'object', properties: {
@@ -104,7 +104,7 @@ export const conductorTools = [
 ];
 
 // A chat's own helper of either agent (cross-helpers.mjs); never a chat of its own.
-const HELPER_ROUTING = 'Default: concept/visual work (images, concept art, textures, mockups) → Codex, code → Claude. When the user asked for another agent in this chat, use that one. No separate visible chat is opened; the work runs as your helper (shown under your chat in Ultra Takip) and you bring its result to the user.';
+const HELPER_ROUTING = 'Default: concept/visual work (images, concept art, textures, mockups) → Codex, code → Claude. When the user asked for another agent in this chat, use that one. No separate visible chat is opened; the work runs as your helper (shown under your chat in Komuta Merkezi) and you bring its result to the user.';
 export const helperTools = [
   tool('run_helper', `Run Claude or Codex as your own helper on one task, in your folder, with your permission mode. ${HELPER_ROUTING} ${CODEX_HELPER_GUIDANCE} It waits for the answer (up to about 10 minutes); if the helper is still working you get its id, then call helper_result. At most ${MAX_CROSS} of your helpers work at once.`, {
     agent: { type: 'string', enum: ['claude', 'codex'] },
@@ -259,7 +259,7 @@ export function conductorRunner({ sessions, createChat, briefChat, follow, taskT
       }
       case 'follow_chat': {
         const chat = sessions.get(String(args.id || ''));
-        if (chat.agent === 'shell') throw new Error(say('Ultra Takip follows agent chats.', 'Ultra Takip ajan sohbetlerini izler.'));
+        if (chat.agent === 'shell') throw new Error(say('Komuta Merkezi follows agent chats.', 'Komuta Merkezi ajan sohbetlerini izler.'));
         await follow(chat.id);
         return { following: true, id: chat.id };
       }

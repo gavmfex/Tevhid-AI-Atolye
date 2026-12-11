@@ -789,7 +789,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     options = await roleOptions(options);
     if (options.mcpAllow !== undefined) options.mcpAllow = normalizeAllow(options.mcpAllow);
     const session = await sessions.create({ ...options, view: options.view ?? (options.agent === 'claude' ? settings.claudeView : options.agent === 'codex' ? settings.codexView : 'terminal'), bypass: options.bypass ?? settings.defaultBypass });
-    if (session.agent !== 'shell') await followInUltra(session.id).catch(error => process.stderr.write(`Ultra Takip: ${error.message}
+    if (session.agent !== 'shell') await followInUltra(session.id).catch(error => process.stderr.write(`Komuta Merkezi: ${error.message}
 `));
     return session;
   };

@@ -339,7 +339,7 @@ export default function HomeScreen({ entities, project }: { entities: WorkspaceE
     { name: t('Live screens'), line: t('Game screens'), icon: 'screens', color: '#ff9a3d', run: () => toggleLiveScreens(true) },
   ]
   const minis: Destination[] = [
-    { name: t('Ultra Tracking'), line: '', icon: 'net-down', hash: `#/${ULTRA_ID}` },
+    { name: t('Command Center'), line: '', icon: 'net-down', hash: `#/${ULTRA_ID}` },
     { name: t('Plan Net'), line: '', icon: 'tree', hash: `#/${PLANS_ID}` },
     { name: t('Cards'), line: '', icon: 'workspace', hash: `#/${CARDS_ID}` },
     { name: t('Mockups'), line: '', icon: 'mockup', hash: `#/${MOCKUPS_ID}` },

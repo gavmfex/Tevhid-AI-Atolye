@@ -2,6 +2,14 @@
 
 Yayımlanan her sürüm [GitHub sürümleri](https://github.com/gavmfex/Tevhid-AI-Atolye/releases) sayfasında da durur.
 
+## Yayımlanmamış
+
+- "Ultra Takip" ekranının adı "Komuta Merkezi" oldu; Özellikler listesinde Atölye Beyni kaydı.
+
+---
+
+- The "Ultra Takip" screen is now called "Command Center" (Komuta Merkezi); the Features list has a Workshop Brain (Beyin) entry.
+
 ## 0.5.15
 
 - Yeni uygulama ikonu (v5).
