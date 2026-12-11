@@ -442,7 +442,8 @@ export default function AgentComposer({ session, settings, modelName, models, wo
   const contextFraction = context?.window ? context.used / context.window : null
   const skills = commands.filter(item => !item.builtin)
   const openMcpPanel = () => { setMenu(null); if (surface !== 'workspace') void windowAction('workspace'); window.dispatchEvent(new CustomEvent('atolye-rail-panel', { detail: 'mcp' })) }
-  // Windows voice typing (Win+H) writes into the focused box and never sends.
+  // The system's voice typing writes into the focused box and never sends: Windows voice typing (Win+H)
+  // or macOS Dictation (Edit › Start Dictation).
   const dictate = () => { inputRef.current?.focus(); api('/dictate', {}).catch(reportError) }
 
   return <div className={`ac-wrap${working ? ' working' : ''}`} ref={root} data-composer={session.id}>
@@ -544,7 +545,7 @@ export default function AgentComposer({ session, settings, modelName, models, wo
         {menu === 'shots' && <ScreenshotShelf attached={attachments.map(item => item.path)} add={paths => { setMenu(null); addPaths(paths).catch(reportError) }} />}
       </div>
       <button className="ac-tool" onMouseDown={event => event.preventDefault()} onClick={dictate}
-        title={t('Dictate into this box with Windows voice typing · Win+H; click again to stop')} aria-label={t('Voice')}><Icon name="mic" size={15} /></button>
+        title={/Mac/.test(navigator.userAgent) ? t('Dictate into this box with macOS Dictation · press Fn twice; press Fn again to stop') : t('Dictate into this box with Windows voice typing · Win+H; click again to stop')} aria-label={t('Voice')}><Icon name="mic" size={15} /></button>
 
       <div className={`ac-anchor${menu === 'mode' ? ' open' : ''}`}>
         <button className={`ac-pill${settings.permissionMode === dangerMode ? ' danger' : ''}${menu === 'mode' ? ' active' : ''}`} onClick={() => toggle('mode')} title={`${t('Permission mode')} · Ctrl+Shift+M`}>

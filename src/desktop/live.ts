@@ -66,7 +66,12 @@ export class LiveVoice {
       this.sessionId = result.session.id
       this.startTimer = window.setTimeout(() => this.fail(t('OpenAI did not start the voice session. Press the voice button to try again.')), 25000)
       await peer.setRemoteDescription({ type: 'answer', sdp: result.transport.sdp })
-    } catch (error) { if (generation === this.generation) this.fail(error instanceof Error ? error.message : String(error)) }
+    } catch (error) {
+      if (generation !== this.generation) return
+      // A refused microphone (the system or the user said no) gets a hint instead of WebKit's or WebView2's wording.
+      const refused = error instanceof DOMException && error.name === 'NotAllowedError'
+      this.fail(refused ? t('The microphone is not allowed. On a Mac, allow the Workshop in System Settings › Privacy & Security › Microphone, then press the voice button again.') : error instanceof Error ? error.message : String(error))
+    }
   }
   private receive(event: LiveEvent, generation: number) {
     if (event.type === 'session.started') {

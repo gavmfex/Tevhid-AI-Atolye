@@ -78,6 +78,7 @@ const dict: Record<string, string> = {
   // Canlı ses bağlantısı (live.ts)
   'Voice connection ended. Press the voice button to reconnect.': 'Ses bağlantısı sona erdi. Yeniden bağlanmak için ses düğmesine basın.',
   'Invalid voice event received.': 'Geçersiz bir ses olayı alındı.',
+  'The microphone is not allowed. On a Mac, allow the Workshop in System Settings › Privacy & Security › Microphone, then press the voice button again.': 'Mikrofon izni yok. Mac’te Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon’da Atölye’yi aç, sonra ses düğmesine yine bas.',
   'Voice disconnected before final confirmation.': 'Ses, son onay gelmeden kesildi.',
   'Microphone connection timed out': 'Mikrofon bağlantısı zaman aşımına uğradı',
   'OpenAI did not start the voice session. Press the voice button to try again.': 'OpenAI sesli oturumu başlatmadı. Yeniden denemek için ses düğmesine basın.',

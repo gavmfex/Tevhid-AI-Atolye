@@ -143,6 +143,7 @@ const dict: Record<string, string> = {
   'Needs sign-in': 'Giriş gerekli',
   'Off': 'Kapalı',
   'Dictate into this box with Windows voice typing · Win+H; click again to stop': 'Konuş, Windows bu kutuya yazsın · Win+H; durdurmak için yine tıkla',
+  'Dictate into this box with macOS Dictation · press Fn twice; press Fn again to stop': 'Konuş, macOS Dikte bu kutuya yazsın · Fn tuşuna iki kez bas; durdurmak için yine Fn',
   'Permission mode': 'İzin modu',
   'Mode': 'Mod',
   'Manual': 'Manuel',

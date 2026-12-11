@@ -3887,6 +3887,7 @@ name = "tevhid-atolyesi"
 version = "0.5.15"
 dependencies = [
  "drag",
+ "objc2",
  "rfd",
  "serde",
  "serde_json",

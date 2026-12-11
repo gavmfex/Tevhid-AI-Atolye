@@ -430,6 +430,9 @@ fn main() {
                         },
                         #[cfg(windows)]
                         "dictate" => win_key::voice_typing(),
+                        // macOS Dictation writes into the focused chat box, as Edit › Start Dictation does.
+                        #[cfg(target_os = "macos")]
+                        "dictate" => { let _ = app_handle.run_on_main_thread(start_dictation); },
                         #[cfg(windows)]
                         "drag-files" => {
                             if let Some(paths) = event["paths"].as_array() {
@@ -555,5 +558,16 @@ fn main() {
             }
         }),
         Err(error) => { rfd::MessageDialog::new().set_title(format!("{DISPLAY_NAME} başlatılamadı")).set_description(error.to_string()).show(); }
+    }
+}
+
+/// Starts macOS Dictation in the focused text box (the first responder), like Edit › Start Dictation.
+#[cfg(target_os = "macos")]
+fn start_dictation() {
+    use objc2::{class, msg_send, runtime::AnyObject, sel};
+    unsafe {
+        let app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+        let none: *mut AnyObject = std::ptr::null_mut();
+        let _: bool = msg_send![app, sendAction: sel!(startDictation:), to: none, from: none];
     }
 }
