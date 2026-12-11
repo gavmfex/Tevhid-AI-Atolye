@@ -1,22 +1,38 @@
-/* İlk açılış tanıtımı (Onboarding.tsx): one dialog over the Workshop, a step at a time. */
-.desk-scrim.ob-scrim { position: fixed; z-index: 220; }
-.desk-dialog.ob-dialog { width: 600px; display: flex; flex-direction: column; gap: 14px; padding: 20px 24px; }
+/* İlk açılış tanıtımı (Onboarding.tsx): a card that walks the screens, beside a ring around the row or button it is about. */
+.ob-tour { position: fixed; inset: 0; z-index: 220; pointer-events: none; }
+.ob-shade { position: absolute; inset: 0; background: rgb(0 0 0 / .38); pointer-events: auto; }
+.ob-ring { position: fixed; border-radius: 12px; box-shadow: 0 0 0 2px var(--accent-fill), 0 0 0 6px color-mix(in srgb, var(--accent-fill) 28%, transparent), 0 0 0 9999px rgb(0 0 0 / .32); transition: left .25s var(--ease-out), top .25s var(--ease-out), width .25s var(--ease-out), height .25s var(--ease-out); animation: ob-pulse 1.8s ease-in-out infinite; }
+@keyframes ob-pulse { 50% { box-shadow: 0 0 0 2px var(--accent-fill), 0 0 0 10px color-mix(in srgb, var(--accent-fill) 14%, transparent), 0 0 0 9999px rgb(0 0 0 / .32); } }
+@media (prefers-reduced-motion: reduce) { .ob-ring { animation: none; transition: none; } }
+.ob-card { position: fixed; width: 380px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 16px; background: var(--popover); box-shadow: var(--shadow-overlay), inset 0 0 0 1px var(--line-strong); color: var(--ink); pointer-events: auto; transition: left .25s var(--ease-out), top .25s var(--ease-out); }
+.ob-card.wide { width: 460px; box-shadow: var(--shadow-overlay), inset 0 0 0 1.5px var(--accent-fill); }
 .ob-head { display: flex; align-items: center; justify-content: space-between; }
-.ob-dots { display: inline-flex; gap: 6px; }
-.ob-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line-strong); transition: background var(--t-quick) var(--ease-out), width var(--t-quick) var(--ease-out); }
+.ob-count { font-size: 11.5px; color: var(--ink-3); }
+.ob-dots { display: inline-flex; gap: 5px; }
+.ob-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--line-strong); transition: background var(--t-quick) var(--ease-out), width var(--t-quick) var(--ease-out); }
 .ob-dots i.done { background: color-mix(in srgb, var(--accent-fill) 55%, transparent); }
-.ob-dots i.on { width: 20px; background: var(--accent-fill); }
+.ob-dots i.on { width: 16px; background: var(--accent-fill); }
 .ob-skip { background: none; border: 0; padding: 4px 6px; font-size: 12px; color: var(--ink-3); cursor: pointer; border-radius: var(--radius-control); }
 .ob-skip:hover { color: var(--ink); background: var(--hover); }
-.ob-dialog h2 { margin: 0; font: 600 20px var(--font-display); letter-spacing: -.2px; color: var(--ink); }
-.ob-body { min-height: 210px; display: flex; flex-direction: column; gap: 10px; }
-.ob-hero { display: flex; justify-content: center; padding: 8px 0 4px; }
+.ob-card h2 { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 18px var(--font-display); letter-spacing: -.2px; color: var(--ink); }
+.ob-tag { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: 0; background: var(--accent-fill); color: var(--accent-on); }
+.ob-body { display: flex; flex-direction: column; gap: 9px; }
+.ob-hero { display: flex; justify-content: center; padding: 4px 0 2px; }
 .ob-lead { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
-.ob-muted { margin: 0; font-size: 12px; color: var(--ink-3); }
-.ob-foot { display: flex; align-items: center; gap: 8px; }
+.ob-lead b { color: var(--ink); font-weight: 600; }
+.ob-muted { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
+.ob-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .ob-gap { flex: 1; }
+.ob-inline { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 6px; margin-left: -6px; font-size: 12.5px; font-weight: 550; color: var(--accent-fill); cursor: pointer; border-radius: var(--radius-control); }
+.ob-inline:hover { background: var(--hover); }
 
-/* Step 2: one compact row per agent, the commands under it. */
+/* Beyin: its face beside the lead, then what it does, one line each. */
+.ob-beyin-head { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.ob-beyin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ob-beyin-list li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: center; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.ob-beyin-list i { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--inset); color: var(--accent-fill); }
+
+/* Connections: one compact row per agent, the commands under it. */
 .ob-agents { display: flex; flex-direction: column; gap: 8px; }
 .ob-agent { padding: 10px 12px; border-radius: var(--radius-control); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
 .ob-agent.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, #22c55e 45%, var(--line)); }
@@ -32,17 +48,24 @@
 .ob-refresh { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; border-radius: var(--radius-control); }
 .ob-refresh:hover { background: var(--hover); color: var(--ink); }
 
-/* Step 3: one line and an icon per screen. */
-.ob-screens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
-.ob-screens li { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px; border-radius: var(--radius-control); }
-.ob-screens li i { grid-row: span 2; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--inset); color: var(--accent-fill); }
-.ob-screens b { font-size: 13px; font-weight: 600; }
-.ob-screens span { font-size: 11.5px; line-height: 1.35; color: var(--ink-3); }
-
-/* Last step: two compact button cards (knowledge/kart-tasarim-dili.md). */
-.ob-start { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.ob-start-btn { display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; transition: box-shadow var(--t-quick) var(--ease-out), transform var(--t-quick) var(--ease-out); }
+/* Last step: two compact button cards, one under the other (knowledge/kart-tasarim-dili.md). */
+.ob-start { display: grid; gap: 8px; }
+.ob-start-btn { display: grid; grid-template-columns: 38px 1fr; grid-template-rows: auto auto; column-gap: 11px; align-items: center; text-align: left; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; transition: box-shadow var(--t-quick) var(--ease-out), transform var(--t-quick) var(--ease-out); }
 .ob-start-btn:hover { box-shadow: inset 0 0 0 1px var(--accent-fill); transform: translateY(-1px); }
-.ob-start-btn i { grid-row: span 2; width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--popover); color: var(--accent-fill); }
+.ob-start-btn i { grid-row: span 2; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--popover); color: var(--accent-fill); }
 .ob-start-btn b { font-size: 13.5px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ob-start-btn span { font-size: 12px; color: var(--ink-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* The first tour (2026-12-11): set up, then Beyin. The road on the welcome card, a done mark, and the message to Beyin. */
+.ob-road { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ob-road li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.ob-road i { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); font: 600 12px var(--font-display); font-style: normal; color: var(--accent-fill); }
+.ob-done { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0; background: color-mix(in srgb, #22c55e 16%, transparent); color: color-mix(in srgb, #22c55e 70%, var(--ink)); }
+.ob-ok { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 550; color: color-mix(in srgb, #22c55e 70%, var(--ink)); }
+.ob-dots i.ok { background: #22c55e; }
+.ob-inline.quiet { color: var(--ink-3); font-weight: 500; }
+.ob-inline.quiet:hover { color: var(--ink); }
+.ob-ask { display: grid; grid-template-columns: 22px 1fr 16px; gap: 10px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; text-align: left; background: var(--accent-fill); color: var(--accent-on); cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-fill) 30%, transparent); transition: transform var(--t-quick) var(--ease-out), box-shadow var(--t-quick) var(--ease-out); }
+.ob-ask b { font-size: 14px; font-weight: 600; }
+.ob-ask:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent-fill) 38%, transparent); }
+.ob-ask:disabled { opacity: .55; cursor: default; }

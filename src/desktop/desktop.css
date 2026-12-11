@@ -392,6 +392,7 @@
 .settings-scroll .setting-row small{margin-top:2px;font-size:11px;line-height:1.5;color:var(--ink-3)}
 .settings-scroll .setting-row select{width:200px;flex-shrink:0;padding:7px}.setting-row input[type=checkbox]{accent-color:hsl(var(--accent-h) var(--accent-s) calc(78.4% + var(--accent-l)));flex-shrink:0;width:16px;height:16px}
 .settings-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.settings-block h4{font:600 12px var(--font-body);color:var(--ink-2);margin:0 0 10px}
+.settings-actions{display:flex;flex-wrap:wrap;gap:8px}
 .settings-danger{margin-top:16px;padding:4px 12px;border:1px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--red) 6%,transparent)}.settings-danger h4{font:600 11px var(--font-body);color:var(--red);margin:8px 0 0}
 .settings-scroll .setting-row.danger{border-top:0}.setting-row.danger input[type=checkbox]{accent-color:var(--red)}
 .settings-scroll p.settings-note{margin:-4px 0 8px;font-size:11px}

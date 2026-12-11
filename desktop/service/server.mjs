@@ -74,6 +74,7 @@ import { AssetFindings } from './asset-findings.mjs';
 import { AssetWatch } from './asset-watch.mjs';
 import { addUnityScript, suggestRecipe } from './build-presets.mjs';
 import { Readiness } from './readiness.mjs';
+import { FirstBeyin } from './first-beyin.mjs';
 import { Updates } from './updates.mjs';
 import { Learning } from './learning.mjs';
 import { Journal } from './journal.mjs';
@@ -96,7 +97,7 @@ const listen = server => new Promise((resolve, reject) => { server.once('error',
 /** The native window of one chat on its own. */
 const CHAT_WINDOW = /^chat-[\w-]{1,80}$/;
 
-export async function createService({ repo, uiDir, stateDir, token = secret(), native = () => {}, restoreSessions = false, mcpOptions, projectOptions = {}, buildDevice, ensureWorkshopCard = false, leftoverOptions = {}, guiBinary, codexGuiBinary, toasts = { show: async () => false }, titler = null, summarizer = null, suggester = null, recapper = null, plainer: plainWriter = null, journaler = null, profiler = null, screenKeys = null, regionCapture = null, phoneAdb = null, githubOptions = {}, mobileOptions = {}, trainingOptions = {}, scratchDir, downloadDir, helperWaitMs, nativeBrowser = false }) {
+export async function createService({ repo, uiDir, stateDir, token = secret(), native = () => {}, restoreSessions = false, mcpOptions, projectOptions = {}, buildDevice, ensureWorkshopCard = false, leftoverOptions = {}, guiBinary, codexGuiBinary, toasts = { show: async () => false }, titler = null, summarizer = null, suggester = null, recapper = null, plainer: plainWriter = null, journaler = null, profiler = null, screenKeys = null, regionCapture = null, phoneAdb = null, githubOptions = {}, readinessOptions = {}, mobileOptions = {}, trainingOptions = {}, scratchDir, downloadDir, helperWaitMs, nativeBrowser = false }) {
   repo = await realpath(repo);
   stateDir ||= path.join(repo, '.atolye-durum');
   // Chats without a project work here: outside every project, so no project's CLAUDE.md or files come along.
@@ -232,7 +233,7 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
   // The user's own GitHub sign-in (`gh`), for the Bağlantılar screen, review marks and updates.
   const github = new GitHub(githubOptions);
   // Bağlantılar: is this computer ready to work on games (tools, sign-in, the game's engine, connections).
-  const readiness = new Readiness({ github, projects, mcp, stateDir });
+  const readiness = new Readiness({ github, projects, mcp, stateDir, ...readinessOptions });
   // Güncelleme: a newer release of the Workshop on GitHub, installed with one button (runtime/version.json).
   const updates = new Updates({ versionFile: fileURLToPath(new URL('../version.json', import.meta.url)), developerFile: process.env.APPDATA ? path.join(process.env.APPDATA, 'com.tevhidmedya.atolye', 'developer.json') : null, gh: () => github.ghFile(), native });
   // Self-improving skills: proposal files agents drop in .atolye/oneriler/, reviewed by the user (no AI here).
@@ -808,6 +809,9 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
     const result = await sessions.input(to.id, relayText({ from, text, by: 'user' }), { coordinator: true, submit: true, manual: true });
     return { id: to.id, name: to.name, ...(result && typeof result === 'object' ? result : {}) };
   };
+  // İlk Beyin: the first run opens a Beyin chat by itself, once (first-beyin.mjs).
+  const firstBeyin = new FirstBeyin({ sessions, agents: async () => (await readiness.agents()).agents, create: createChat, mark: (id, on) => sessions.setConductor(id, on), stateDir,
+    send: async (session, text) => { if (!session.open) await sessions.resume(session.id); await gui.send(session, text); } });
   const conductorRun = conductorRunner({ sessions, createChat, briefChat, follow: followInUltra, taskTitle, issues, projectList, layouts: chatLayouts, layoutChanged: () => broadcast('chat-layout-changed', {}), scratch: scratchDir, helpers: crossHelpers,
     deleteChat, questions: session => session.view === 'gui' ? gui.waitingQuestions(session) : [], answerQuestion: (session, requestId, answers) => gui.answer(session, requestId, 'answer', { answers, by: 'beyin' }),
     postQuestion: (session, args) => pendingQuestions.add(session, args) });
@@ -1366,6 +1370,11 @@ export async function createService({ repo, uiDir, stateDir, token = secret(), n
         if (method === 'GET' && url.pathname === '/api/readiness/agents') return json(response, 200, await readiness.agents());
         if (method === 'GET' && url.pathname === '/api/readiness/tour') return json(response, 200, await readiness.tourSeen());
         if (method === 'POST' && url.pathname === '/api/readiness/tour') return json(response, 200, await readiness.markTourSeen());
+        if (method === 'POST' && url.pathname === '/api/beyin/first') {
+          // `introduce`: the tour's Beyin step, once only (first-beyin.mjs); otherwise open the first Beyin if allowed.
+          if (typeof data.introduce === 'string' && data.introduce.trim() && data.introduce.length <= 200) return json(response, 200, await firstBeyin.introduce(data.introduce.trim()));
+          return json(response, 200, await firstBeyin.ensure({ ask: data.ask === true, waiting: data.waiting === true }));
+        }
         if (method === 'GET' && url.pathname === '/api/update') return json(response, 200, await updates.check({ fresh: url.searchParams.has('fresh') }));
         if (method === 'POST' && url.pathname === '/api/update/install') return json(response, 200, await updates.install());
         if (method === 'POST' && url.pathname === '/api/update/restart') return json(response, 200, await updates.restart());

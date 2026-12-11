@@ -12,7 +12,7 @@ export default function AiConnections({ accounts = [], busy: working = '', onFix
     <h4>{t('AI services')}</h4>
     <p className="tm-muted">{t('The chats run on these two agents, each signed in with your own account.')}</p>
     <div className="ai-grid">
-      {accounts.map(account => <div key={account.id} className={`ai-card${account.state === 'ok' ? ' on' : ''}`}>
+      {accounts.map(account => <div key={account.id} className={`ai-card${account.state === 'ok' ? ' on' : ''}`} data-agent={account.id}>
         <div className="ai-top">
           <i className="ai-dot" title={account.state === 'ok' ? t('Connected') : t('Not connected')} />
           <div className="ai-text"><b>{account.title}</b><span title={account.detail}>{t(ACCOUNT_LINE[account.id] ?? account.id)}</span></div>

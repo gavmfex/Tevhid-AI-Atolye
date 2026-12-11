@@ -6,11 +6,13 @@ Yayımlanan her sürüm [GitHub sürümleri](https://github.com/gavmfex/Tevhid-A
 
 - "Ultra Takip" ekranının adı "Komuta Merkezi" oldu; Özellikler listesinde Atölye Beyni kaydı.
 - Beyin ilk mesajından itibaren tam yönergesini alır: rolü, araçları, sohbetleri nasıl dağıtıp takip edeceği; Claude ve Codex Beyin'i aynı metni görür.
+- İlk açılış: animasyonlu tanıtım ve dört adımlık tur (Claude ve Codex'i bağla, Komuta Merkezi, Beyin). Claude bağlanınca ilk Beyin sohbeti kendiliğinden açılır ve "Bana Atölye'yi tanıt" mesajı bir kez kendiliğinden gider. Ayarlar'da "Ekranları gez" her ekranı tek tek açar.
 
 ---
 
 - The "Ultra Takip" screen is now called "Command Center" (Komuta Merkezi); the Features list has a Workshop Brain (Beyin) entry.
 - Beyin gets its whole operating guide from the first message (role, tools, how to hand out and follow chats), in Claude and Codex alike.
+- First run: an animated intro and a four-step tour (connect Claude and Codex, Command Center, Beyin). Once Claude signs in, the first Beyin chat opens by itself and asks for the Workshop introduction once. "Tour the screens" in Settings opens each screen in turn.
 
 ## 0.5.15
 
