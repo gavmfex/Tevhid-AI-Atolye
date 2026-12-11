@@ -95,12 +95,22 @@ test('a mockup an AI saves is reported once for its group, also from a linked ap
     await mockups.create({ title: 'Uygulama', source: app });
     const events = [];
     mockups.on('changed', event => events.push(event));
+    const files = () => events.filter(event => event.id === 'uygulama').flatMap(event => event.files);
+    // macOS starts a watcher a moment late and misses what is written before (more so under a full
+    // test run): write a probe into both folders until both are heard, then the files themselves.
+    const until = async (done, ms = 10000) => { for (const end = Date.now() + ms; !done() && Date.now() < end;) await new Promise(resolve => setTimeout(resolve, 100)); };
+    for (const end = Date.now() + 10000; !(files().includes('deneme.html') && files().includes('@deneme.html')) && Date.now() < end;) {
+      await writeFile(path.join(repo, 'workspace', 'maketler', 'uygulama', 'deneme.html'), String(Date.now()));
+      await writeFile(path.join(app, 'deneme.html'), String(Date.now()));
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    await until(() => !mockups.pending.size);
+    events.length = 0;
     await writeFile(path.join(repo, 'workspace', 'maketler', 'uygulama', 'yeni.html'), '<p>1</p>');
     await writeFile(path.join(app, 'anasayfa.html'), '<p>2</p>');
-    await new Promise(resolve => setTimeout(resolve, 900));
-    const files = events.filter(event => event.id === 'uygulama').flatMap(event => event.files);
-    assert.ok(files.includes('yeni.html'), JSON.stringify(events));
-    assert.ok(files.includes('@anasayfa.html'), JSON.stringify(events));
+    await until(() => files().includes('yeni.html') && files().includes('@anasayfa.html'));
+    assert.ok(files().includes('yeni.html'), JSON.stringify(events));
+    assert.ok(files().includes('@anasayfa.html'), JSON.stringify(events));
   } finally { mockups.close(); }
 });
 

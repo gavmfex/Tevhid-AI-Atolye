@@ -30,6 +30,9 @@ test('a new asset in a followed project says changed once, after a quiet time', 
     await mkdir(path.join(moved, 'Assets'), { recursive: true });
     entity.project = { path: moved };
     assert.deepEqual((await watch.follow('proje-oyun')).sort(), [path.join(moved, 'Assets'), path.join(repo, 'workspace', 'projeler', 'oyun')].sort());
+    // macOS (FSEvents) reports the just-made Assets folder to its new watcher right after it starts;
+    // let that settle past the quiet time before watching for the old folder.
+    await new Promise(resolve => setTimeout(resolve, 400));
     seen.length = 0;
     await writeFile(path.join(game, 'assets', 'avatars', 'eski.png'), 'x');
     await new Promise(resolve => setTimeout(resolve, 400));
