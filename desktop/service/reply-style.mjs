@@ -3,6 +3,7 @@
 // in their own folder, so this is the one place the rule always applies. Keep the text free
 // of quote marks: terminal chats pass it through PowerShell and a TOML literal string.
 import path from 'node:path';
+import { beyinGuide } from './beyin-guide.mjs';
 
 export const REPLY_STYLE = `How to write replies to the user (this is the rule of the user and outranks other formatting habits):
 - A short summary, not an explanation. Give detail only when the user asks for it.
@@ -42,18 +43,19 @@ export const WORKSHOP_LINKS = `Links to work inside the Workshop (the rule of th
 - Project overview: atolye://<project-card-id>. Project assets: atolye://<project-card-id>/varliklar. One asset page: atolye://<project-card-id>/varliklar?sayfa=<page-id> (page ids are in varliklar.json in the project card folder).
 - Report or card tab: atolye://<card-id>/<step-index> (zero-based index in workspace/workspace.json steps). Project to-do list: atolye://<project-card-id>/yapilacaklar. Engine rules: atolye://<project-card-id>/motor.
 - Mockup: atolye://maketler/<group-id>/<encoded-file-key>. Prototype: atolye://prototipler/<prototype-id>. Project mockups or prototypes: atolye://maketler?proje=<project-card-id> or atolye://prototipler?proje=<project-card-id>.
-- Connections: atolye://hazirlik/<project-card-id>. Feature: atolye://ozellikler/<group-id>/<feature-id>. Screenshots: atolye://ekran-goruntuleri. Chats: atolye://sohbetler. Ultra Takip: atolye://ultra-takip. Chat labels: atolye://etiketler.
+- Connections: atolye://hazirlik/<project-card-id>. Feature: atolye://ozellikler/<group-id>/<feature-id>. Screenshots: atolye://ekran-goruntuleri. Chats: atolye://sohbetler. Komuta Merkezi: atolye://ultra-takip. Chat labels: atolye://etiketler.
 - Encode special characters in path segments and query values. If no matching screen exists, say so briefly and link an existing parent screen only when it helps. A link is an invitation to review; never navigate the user away automatically.`;
 
 /** Everything every chat is told, including stable navigation links in any project folder. */
 export const chatInstructions = (root, automatic = false) => [REPLY_STYLE, WORKSHOP_LINKS, ...(root ? [workshopRecords(root, automatic)] : [])].join('\n\n');
 
 /**
- * The extra line a visual Codex chat gets while it is the marked Beyin chat (2026-11-30): its rules live in the
- * Workshop root's beyin folder, as a Claude Beyin finds them in its CLAUDE.md. It waits for the Workshop's notices
- * (beyin-notify.mjs) instead of polling. Visual chats only (JSON-RPC), so the quote marks are safe here.
+ * What the marked Beyin chat is told on top of chatInstructions, Claude (gui-chat.mjs) and Codex (codex-driver.mjs)
+ * alike (2026-12-11): its whole operating guide (beyin-guide.mjs), so it knows its role and tools from the first
+ * message on a new computer too. It waits for the Workshop's notices (beyin-notify.mjs) instead of polling.
+ * No quote marks: Claude gets it as a command-line argument.
  */
-export const beyinInstructions = root => `Sen Atölye'nin Beyin'isin. Kurallar: ${path.join(root, 'beyin', 'AGENTS.md')} (ilk iş oku). İşi kendin yapma, görevliye ver; yoklama yapma, [Atölye bildirimi] mesajını bekle. ${BEYIN_QUIET}`;
+export const beyinInstructions = root => [beyinGuide(root), `Büyük işi kendin yapma, görevliye ver; yoklama yapma, [Atölye bildirimi] mesajını bekle. ${BEYIN_QUIET}`].join('\n\n');
 
 /**
  * The line every marked Beyin chat gets, Claude and Codex (2026-12-06, beyin-notify.mjs beyinShown): the user does not

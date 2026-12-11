@@ -10,7 +10,7 @@ import { answerTail, saveJson, say } from './util.mjs';
 import { CodexDriver, CODEX_EFFORTS, CODEX_MODES } from './codex-driver.mjs';
 import { claudeServers } from './roles.mjs';
 import { helperEvents, stopHelpers } from './helpers.mjs';
-import { BEYIN_QUIET, chatInstructions } from './reply-style.mjs';
+import { beyinInstructions, chatInstructions } from './reply-style.mjs';
 import { beyinShown, isNoticeMessage, lastNoticeTurn, noticeLines } from './beyin-notify.mjs';
 import { forgetToolImages, messageContent, saveToolImages } from './chat-images.mjs';
 import { suggestionsFrom } from './ai-title.mjs';
@@ -197,7 +197,7 @@ export class GuiChats extends EventEmitter {
     const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--permission-prompt-tool', 'stdio', '--permission-mode', settings.permissionMode, '--chrome'];
     // Lets the chat switch to Skip permissions while it runs; Claude Code refuses that switch otherwise.
     args.push('--allow-dangerously-skip-permissions');
-    args.push('--append-system-prompt', [chatInstructions(this.repo, this.records()), ...(this.conductor?.marked?.(session) ? [BEYIN_QUIET] : [])].join('\n\n'));
+    args.push('--append-system-prompt', [chatInstructions(this.repo, this.records()), ...(this.conductor?.marked?.(session) ? [beyinInstructions(this.repo)] : [])].join('\n\n'));
     if (settings.model !== 'auto') args.push('--model', settings.model);
     if (settings.effort !== 'auto') args.push('--effort', settings.effort);
     for (const folder of settings.addDirs) args.push('--add-dir', folder);

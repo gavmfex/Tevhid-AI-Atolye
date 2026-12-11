@@ -5,6 +5,7 @@ import path from 'node:path';
 import { BeyinNotices, beyinNotice, beyinShown, isNoticeMessage, lastNoticeTurn, linkedToBeyin, noticeLines } from '../beyin-notify.mjs';
 import { codexInstructions } from '../codex-driver.mjs';
 import { BEYIN_QUIET, chatInstructions } from '../reply-style.mjs';
+import { beyinGuide } from '../beyin-guide.mjs';
 import { sleep } from '../util.mjs';
 
 /** A small stand-in for sessions.mjs: its items and the events the notices listen to. */
@@ -138,12 +139,13 @@ test('notice lines are read back for the views; a message is a notice by its mar
   assert.ok(!isNoticeMessage({ role: 'assistant', text }) && !isNoticeMessage({ role: 'user', text: 'Bitti' }));
 });
 
-test('a Codex Beyin chat is told where its rules are; other Codex chats are not', () => {
+test('a Codex Beyin chat is told its guide; other Codex chats are not', () => {
   const root = path.join('C:', 'Atolye kok');
   const gui = marked => ({ repo: root, records: () => false, conductor: { marked: () => marked } });
   const lead = codexInstructions({ id: 'x' }, gui(true));
   assert.ok(lead.startsWith(chatInstructions(root, false)));
-  assert.ok(lead.includes(`Sen Atölye'nin Beyin'isin. Kurallar: ${path.join(root, 'beyin', 'AGENTS.md')} (ilk iş oku).`));
+  assert.ok(lead.includes(beyinGuide(root)), 'Its whole guide, from the first turn.');
+  assert.ok(lead.includes(path.join(root, 'beyin')), 'It is told where the user may keep extra Beyin rules.');
   assert.ok(lead.includes('yoklama yapma, [Atölye bildirimi] mesajını bekle.') && lead.endsWith(BEYIN_QUIET));
   assert.match(BEYIN_QUIET, /\[sessiz\]/);
   assert.doesNotMatch(BEYIN_QUIET, /["']/, 'No quote marks: it reaches Claude as an argument.');
