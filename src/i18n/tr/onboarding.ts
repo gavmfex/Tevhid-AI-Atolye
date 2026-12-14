@@ -96,5 +96,12 @@ const tr: Record<string, string> = {
   'Completed': 'Tamamlandı',
   'Let\'s start': 'Başlayalım',
   'Parts of the introduction': 'Tanıtım bölümleri',
+  // Etiketler ve kısayollar adımı (2026-12-14).
+  'Labels and shortcuts': 'Etiketler ve kısayollar',
+  'Labels and the first shortcuts': 'Etiketler ve ilk kısayollar',
+  'Labels keep your chats in order: give one a priority, a kind of work or a note of your own. They show as small icons on the chat\'s row, and the list filters by them. Groups and labels are arranged on this page.': 'Etiketler sohbetlerini düzende tutar: bir sohbete öncelik, iş türü ya da kendi notunu ver. Sohbetin satırında küçük ikonlar olarak görünür, liste onlara göre süzülür. Grupları ve etiketleri bu sayfada düzenlersin.',
+  'Search, or write a new job': 'Ara ya da yeni işi yaz',
+  'Label the open chat': 'Açık sohbete etiket ekle',
+  'All shortcuts (in Chats)': 'Bütün kısayollar (Sohbetler\'de)',
 }
 export default tr

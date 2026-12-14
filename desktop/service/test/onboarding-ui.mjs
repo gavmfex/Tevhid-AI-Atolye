@@ -75,7 +75,7 @@ try {
   await film.waitFor({ state: 'detached' });
   await dialog.waitFor();
   assert.match(await dialog.locator('h2').innerText(), /hoş geldin/);
-  assert.equal(await dialog.locator('.ob-road li').count(), 3, 'the welcome card shows the road: connect, Command Center, Beyin');
+  assert.equal(await dialog.locator('.ob-road li').count(), 4, 'the welcome card shows the road: connect, labels and shortcuts, Command Center, Beyin');
   assert.equal(await dialog.locator('[data-onboarding-hero]').count(), 1, 'the welcome card keeps a place for the animated introduction');
   if (shots) await page.screenshot({ path: path.join(shots, 'tur-1-hos-geldin.png') });
   await page.waitForTimeout(400);
@@ -107,6 +107,14 @@ try {
   assert.equal(await dialog.locator('.ob-dots i.ok').count(), 1, 'Claude\'s dot is green');
   await button('Şimdilik geç').click();
 
+  // Labels and the first shortcuts, on the Labels page, before Beyin.
+  assert.equal(await title(), 'Etiketler ve kısayollar');
+  await page.waitForFunction(() => location.hash === '#/etiketler'); assert.ok(await ringed());
+  assert.equal(await dialog.locator('[data-onboarding-keys] kbd').count(), 5, 'the first five shortcuts');
+  assert.match(await dialog.innerText(), /Ctrl\+Shift\+L/);
+  if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(shots, 'tur-3-etiketler-kisayollar.png') }); }
+  await next();
+
   // Set up done: Beyin's step on the Command Center, its chat open beside the card and the introduction sent by itself.
   assert.match(await title(), /En etkili\s*Beyin ile tanış/);
   assert.ok(await dialog.evaluate(element => element.classList.contains('wide')), 'Beyin\'s step stands out');
@@ -117,7 +125,7 @@ try {
   await page.locator('#ultra-beyin-chat').getByText('Bana Atölye\'yi tanıt').first().waitFor();
   const firstBeyinFile = JSON.parse(await readFile(path.join(repo, '.atolye-durum', 'first-beyin.json'), 'utf8'));
   assert.equal(firstBeyinFile.id, first[0].id); assert.ok(firstBeyinFile.introduced, 'the introduction is remembered');
-  if (shots) { await page.waitForTimeout(1200); await page.screenshot({ path: path.join(shots, 'tur-3-beyin-tanitiyor.png') }); }
+  if (shots) { await page.waitForTimeout(1200); await page.screenshot({ path: path.join(shots, 'tur-4-beyin-tanitiyor.png') }); }
   await button('Bitir').click();
   await dialog.waitFor({ state: 'detached' });
   assert.equal((await tour()).seen, true, 'finishing is remembered by the service');
@@ -140,7 +148,7 @@ try {
   };
   const before = (await chats()).length;
   await again();
-  await next(); await next(); await button('Şimdilik geç').click(); // Codex is still not signed in
+  await next(); await next(); await button('Şimdilik geç').click(); await next(); // Codex is still not signed in; past labels
   assert.match(await title(), /Beyin ile tanış/);
   await dialog.locator('[data-onboarding-ask]').waitFor();
   await page.waitForTimeout(500);
@@ -154,7 +162,7 @@ try {
   // The user takes the mark away: the tour does not force a Beyin back, it offers one.
   await call(`/sessions/${first[0].id}`, { conductor: false }, 'PATCH');
   await again();
-  await next(); await next(); await button('Şimdilik geç').click(); // Codex is still not signed in
+  await next(); await next(); await button('Şimdilik geç').click(); await next(); // Codex is still not signed in; past labels
   await dialog.locator('[data-onboarding-beyin]').waitFor();
   await page.waitForTimeout(500);
   assert.equal((await beyins()).length, 0, 'a Beyin the user took away is not opened again by itself');
@@ -166,7 +174,7 @@ try {
   // The screens one by one: a second tour from the last step.
   await dialog.getByRole('button', { name: 'Ekranları tek tek gezmek istiyorum' }).click();
   assert.equal(await title(), 'Ana sayfa'); assert.ok(await ringed());
-  assert.match(await dialog.locator('.ob-count').innerText(), /Ekranlar · 1 \/ 9/);
+  assert.match(await dialog.locator('.ob-count').innerText(), /Ekranlar · 1 \/ 10/);
   await next(); assert.equal(await title(), 'Sohbetler')
   await page.waitForFunction(() => location.hash === '#/sohbetler'); assert.ok(await ringed())
   await next(); assert.match(await title(), /En etkili\s*Atölye Beyni/)
@@ -175,6 +183,7 @@ try {
   await button('Geri').click(); assert.equal(await title(), 'Sohbetler')
   await next(); await next(); assert.equal(await title(), 'Komuta Merkezi')
   await page.waitForFunction(() => location.hash === '#/ultra-takip')
+  await next(); assert.equal(await title(), 'Etiketler ve kısayollar'); await page.waitForFunction(() => location.hash === '#/etiketler')
   await next(); assert.equal(await title(), 'Yapılacaklar')
   assert.match(await dialog.innerText(), /Bir proje ekleyince/, 'without a project the step only explains')
   await next(); assert.equal(await title(), 'Plan Ağı'); await page.waitForFunction(() => location.hash === '#/plan-agi')
@@ -189,7 +198,7 @@ try {
   await page.getByRole('dialog', { name: 'Ayarlar' }).getByRole('button', { name: 'Ekranları gez' }).click();
   await dialog.waitFor();
   assert.equal(await title(), 'Ana sayfa'); assert.ok(await ringed());
-  assert.match(await dialog.locator('.ob-count').innerText(), /Ekranlar · 1 \/ 9/);
+  assert.match(await dialog.locator('.ob-count').innerText(), /Ekranlar · 1 \/ 10/);
   await dialog.getByRole('button', { name: 'Atla' }).click();
   await dialog.waitFor({ state: 'detached' });
   assert.deepEqual(errors, []);

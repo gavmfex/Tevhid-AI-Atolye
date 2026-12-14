@@ -11,6 +11,7 @@ import { showBeyinReport } from './beyinTeam'
 import { requestNewChat } from './dock'
 import { ONBOARDING_EVENT } from './onboardingEvent'
 import { WORKNET_ID } from './workNetRoute'
+import { CHAT_LABELS_ID } from './chatLabelsRoute'
 import { ULTRA_ID } from './ultraRoute'
 import { PLANS_ID } from './planRoute'
 import { PROTOTYPES_ID, prototypeHash } from './PrototypeShelf'
@@ -19,6 +20,8 @@ import IntroAnimation from './IntroAnimation'
 import { t } from '../i18n'
 import './onboarding.css'
 
+// Etiketler ve kısayollar (2026-12-14): a short step before Beyin, on the Labels page, in both tours: what labels are
+// for and the few keys worth knowing on day one; Ctrl+/ in Chats shows the rest (ChatKeys.tsx).
 // İlk açılış (2026-12-11): the first tour is Welcome → Connect Claude → Connect Codex → Meet Beyin. The first Beyin
 // opens by itself as soon as an agent is signed in (first-beyin.mjs), and Beyin's step, on the Command Center with
 // its chat open, sends it "Bana Atölye'yi tanıt" by itself, once: the user learns the Workshop from Beyin's answer.
@@ -157,6 +160,23 @@ const BEYIN_DOES = [
   { icon: 'doc', text: 'Writes the work report every evening.' },
 ]
 
+/** The keys worth knowing on day one; the full list is Ctrl+/ in Chats (ChatKeys.tsx). Ctrl on every system. */
+const FIRST_KEYS: [string, string][] = [
+  ['Ctrl+K', 'Search, or write a new job'],
+  ['Ctrl+Shift+T', 'New chat'],
+  ['Ctrl+Shift+L', 'Label the open chat'],
+  ['Esc', 'Stop the agent'],
+  ['Ctrl+/', 'All shortcuts (in Chats)'],
+]
+
+/** Labels and the first shortcuts: one short step in both tours, on the Labels page. */
+function labelsStep(): Step {
+  return { key: 'labels', title: t('Labels and shortcuts'), route: `#/${CHAT_LABELS_ID}`, target: [row(`#/${CHAT_LABELS_ID}`)], body: <>
+    <p className="ob-lead">{t('Labels keep your chats in order: give one a priority, a kind of work or a note of your own. They show as small icons on the chat\'s row, and the list filters by them. Groups and labels are arranged on this page.')}</p>
+    <dl className="ob-keys" data-onboarding-keys>{FIRST_KEYS.map(([combo, label]) => <div key={combo}><dt>{t(label)}</dt><dd><kbd>{combo}</kbd></dd></div>)}</dl>
+  </> }
+}
+
 /** The screens one by one (the tour of 2026-12-10), now a second tour the last step of the first one offers. */
 function screenSteps(project: Project | null, close: () => void): Step[] {
   const noProject = !project && <p className="ob-muted">{t('Add a project and it shows in the left menu, under the project.')}</p>
@@ -170,6 +190,7 @@ function screenSteps(project: Project | null, close: () => void): Step[] {
       <button type="button" className="ob-inline" onClick={openBeyinBox}><Icon name="chats" size={13} />{t('Open the Beyin box')}</button>
     </> },
     { key: 'command', title: t('Command Center'), route: `#/${ULTRA_ID}`, target: [row(`#/${ULTRA_ID}`)], body: <p className="ob-lead">{t('All running chats and Beyin\'s team on one map: what works, what waits for you. Open any chat beside it and answer there.')}</p> },
+    labelsStep(),
     { key: 'todo', title: t('To-do'), route: project ? entityHash(project.id, ISSUES_STEP) : '#', target: [rowEnding('/yapilacaklar')], body: <>
       <p className="ob-lead">{t('Work for later, in lists you can sort and close. Tick items and they run one after another, each in a new chat, even while you are away.')}</p>
       {noProject}
@@ -227,7 +248,10 @@ export default function Onboarding() {
   // İlk Beyin (desktop/service/first-beyin.mjs): with an agent signed in and no Beyin yet, the service opens one, once.
   // `ask` only from the user's own click; the tour asks again when an agent was connected on its way.
   // `waiting`: a later launch, which only acts while a first run still waits for an agent.
-  const ensureBeyin = useCallback((how: { ask?: boolean; waiting?: boolean } = {}) => api<FirstBeyin>('/beyin/first', how).then(setFirst).catch(error => { if (how.ask) reportError(error) }), [])
+  // A later check answers 'exists' for the Beyin this tour just opened: keep 'opened', so its step still says so.
+  const ensureBeyin = useCallback((how: { ask?: boolean; waiting?: boolean } = {}) => api<FirstBeyin>('/beyin/first', how)
+    .then(value => setFirst(previous => previous?.opened && previous.beyin === value.beyin ? previous : value))
+    .catch(error => { if (how.ask) reportError(error) }), [])
   const start = useCallback(() => {
     setMode('start'); setStep(0); setOpen(false); setFilm(true); setIntro('pending')
     loadProject().then(setProject).catch(() => setProject(null))
@@ -258,7 +282,8 @@ export default function Onboarding() {
     return () => window.removeEventListener('focus', back)
   }, [waitingAgent, open, ensureBeyin])
 
-  // The first tour: set up (Claude, Codex), then Beyin on the Command Center, then Beyin introduces the Workshop.
+  // The first tour: set up (Claude, Codex), labels and shortcuts, then Beyin on the Command Center, then Beyin
+  // introduces the Workshop.
   const startSteps = (): Step[] => {
     const next = () => setStep(value => value + 1)
     const connect = (key: string, agent: Agent | undefined): Step => ({
@@ -294,13 +319,15 @@ export default function Onboarding() {
         <p className="ob-lead">{t('A workplace for making things with AI agents. You give work to Claude Code and Codex, follow it as it happens and keep everything it makes in one place.')}</p>
         <ol className="ob-road">
           <li><i>1</i><span>{t('Connect Claude and Codex')}</span></li>
-          <li><i>2</i><span>{t('Beyin opens on the Command Center')}</span></li>
-          <li><i>3</i><span>{t('Beyin shows you the Workshop')}</span></li>
+          <li><i>2</i><span>{t('Labels and the first shortcuts')}</span></li>
+          <li><i>3</i><span>{t('Beyin opens on the Command Center')}</span></li>
+          <li><i>4</i><span>{t('Beyin shows you the Workshop')}</span></li>
         </ol>
         <p className="ob-muted">{t('You can skip it now and start it again from Settings › General.')}</p>
       </> },
       connect('claude', claude),
       connect('codex', codex),
+      labelsStep(),
       // Beyin, the Workshop's strongest part, on the Command Center with its chat open: the introduction goes by itself.
       { key: 'beyin', title: t('Meet Beyin'), route: `#/${ULTRA_ID}`, wide: true, target: [BEYIN_PANEL], body: <>
         <div className="ob-beyin-head"><BeyinFace size={44} /><p className="ob-lead"><b>{t('The most effective part of the Workshop.')}</b> {t('Beyin is a chat you lead: you tell it the goal, it runs the work.')}</p></div>
